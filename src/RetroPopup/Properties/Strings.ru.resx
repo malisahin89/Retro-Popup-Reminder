@@ -1,0 +1,635 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    Retro Popup - Rusça (ru) çeviri dosyası.
+  -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- ===== APP / SETTINGS ===== -->
+  <data name="AppTitle" xml:space="preserve">
+    <value>Retro Popup</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Настройки Retro Popup</value>
+  </data>
+  <data name="SettingsSubtitle" xml:space="preserve">
+    <value>Настройте вид окна — изменения сразу видны в предпросмотре справа.</value>
+  </data>
+  <data name="FooterHint" xml:space="preserve">
+    <value>Совет: при выборе темы цвета обновляются автоматически, затем их можно менять по отдельности.</value>
+  </data>
+  <data name="BtnCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="BtnSave" xml:space="preserve">
+    <value>Сохранить и применить</value>
+  </data>
+  <data name="SidebarInfo" xml:space="preserve">
+    <value>Изменения сразу видны в предпросмотре.</value>
+  </data>
+  <data name="PreviewCardTitle" xml:space="preserve">
+    <value>Предпросмотр</value>
+  </data>
+  <data name="PreviewCardSubtitle" xml:space="preserve">
+    <value>Окно обновляется сразу при изменении настроек.</value>
+  </data>
+  <data name="BtnTestPopup" xml:space="preserve">
+    <value>Проверить окно</value>
+  </data>
+
+  <!-- ===== NAVIGATION SECTIONS ===== -->
+  <data name="Nav_General" xml:space="preserve">
+    <value>Общие</value>
+  </data>
+  <data name="Nav_Texts" xml:space="preserve">
+    <value>Тексты</value>
+  </data>
+  <data name="Nav_Colors" xml:space="preserve">
+    <value>Цвета</value>
+  </data>
+  <data name="Nav_Media" xml:space="preserve">
+    <value>Медиа / Звук</value>
+  </data>
+  <data name="Nav_Behavior" xml:space="preserve">
+    <value>Поведение</value>
+  </data>
+  <data name="Nav_Reminders" xml:space="preserve">
+    <value>Напоминания</value>
+  </data>
+  <data name="Nav_App" xml:space="preserve">
+    <value>Приложение</value>
+  </data>
+
+  <!-- ===== GENERAL / APPEARANCE ===== -->
+  <data name="Card_GeneralTitle" xml:space="preserve">
+    <value>Внешний вид</value>
+  </data>
+  <data name="Card_GeneralSubtitle" xml:space="preserve">
+    <value>Тема, положение на экране и основные размеры.</value>
+  </data>
+  <data name="Label_Theme" xml:space="preserve">
+    <value>Тема</value>
+  </data>
+  <data name="Label_Position" xml:space="preserve">
+    <value>Положение</value>
+  </data>
+  <data name="Label_Radius" xml:space="preserve">
+    <value>Скругление углов (px)</value>
+  </data>
+  <data name="Label_Width" xml:space="preserve">
+    <value>Ширина (px)</value>
+  </data>
+  <data name="Label_Height" xml:space="preserve">
+    <value>Высота (px)</value>
+  </data>
+  <data name="Card_ScalingTitle" xml:space="preserve">
+    <value>Масштабирование</value>
+  </data>
+  <data name="Card_ScalingText" xml:space="preserve">
+    <value>Размеры заданы для 1920×1080 и автоматически масштабируются под разрешение экрана.</value>
+  </data>
+
+  <!-- ===== TEXTS ===== -->
+  <data name="Card_TextsTitle" xml:space="preserve">
+    <value>Содержимое</value>
+  </data>
+  <data name="Card_TextsSubtitle" xml:space="preserve">
+    <value>Тексты, отображаемые в окне.</value>
+  </data>
+  <data name="Label_Title" xml:space="preserve">
+    <value>Заголовок</value>
+  </data>
+  <data name="Label_Name" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="Label_Message" xml:space="preserve">
+    <value>Сообщение</value>
+  </data>
+  <data name="Label_ButtonText" xml:space="preserve">
+    <value>Текст кнопки</value>
+  </data>
+
+  <!-- ===== COLORS ===== -->
+  <data name="Card_ColorsTitle" xml:space="preserve">
+    <value>Палитра</value>
+  </data>
+  <data name="Card_ColorsSubtitle" xml:space="preserve">
+    <value>Нажмите на образец, чтобы выбрать цвет.</value>
+  </data>
+  <data name="Label_ColorPrimary" xml:space="preserve">
+    <value>Основной цвет</value>
+  </data>
+  <data name="Label_ColorSecondary" xml:space="preserve">
+    <value>Дополнительный цвет</value>
+  </data>
+  <data name="Label_ColorAccent" xml:space="preserve">
+    <value>Акцентный цвет</value>
+  </data>
+  <data name="Label_ColorText" xml:space="preserve">
+    <value>Текст заголовка</value>
+  </data>
+  <data name="Label_ColorMessage" xml:space="preserve">
+    <value>Текст сообщения</value>
+  </data>
+  <data name="Label_ColorBorder" xml:space="preserve">
+    <value>Рамка</value>
+  </data>
+  <data name="BtnResetColors" xml:space="preserve">
+    <value>Вернуть цвета темы</value>
+  </data>
+
+  <!-- ===== MEDIA / SOUND ===== -->
+  <data name="Card_ImagesTitle" xml:space="preserve">
+    <value>Изображения</value>
+  </data>
+  <data name="Card_ImagesSubtitle" xml:space="preserve">
+    <value>Файл аватара для окна. Введите "default", чтобы использовать встроенное изображение.</value>
+  </data>
+  <data name="Check_UseAvatar" xml:space="preserve">
+    <value>Использовать свой аватар</value>
+  </data>
+  <data name="Label_AvatarFile" xml:space="preserve">
+    <value>Файл аватара</value>
+  </data>
+  <data name="Label_AvatarPreview" xml:space="preserve">
+    <value>Просмотр</value>
+  </data>
+  <data name="BtnBrowse" xml:space="preserve">
+    <value>Обзор</value>
+  </data>
+  <data name="BtnDefaultAvatar" xml:space="preserve">
+    <value>По умолчанию</value>
+  </data>
+  <data name="Card_SoundTitle" xml:space="preserve">
+    <value>Звук уведомления</value>
+  </data>
+  <data name="Card_SoundSubtitle" xml:space="preserve">
+    <value>Звук при появлении окна (WAV или MP3).</value>
+  </data>
+  <data name="Check_PlaySound" xml:space="preserve">
+    <value>Воспроизводить звук</value>
+  </data>
+  <data name="Label_SoundFile" xml:space="preserve">
+    <value>Звуковой файл</value>
+  </data>
+  <data name="BtnListen" xml:space="preserve">
+    <value>Прослушать</value>
+  </data>
+
+  <!-- ===== BEHAVIOR ===== -->
+  <data name="Card_TimingTitle" xml:space="preserve">
+    <value>Время и анимация</value>
+  </data>
+  <data name="Card_TimingSubtitle" xml:space="preserve">
+    <value>Длительность показа и анимация появления.</value>
+  </data>
+  <data name="Label_DisplaySeconds" xml:space="preserve">
+    <value>Показ (сек, 0 = всегда)</value>
+  </data>
+  <data name="Label_AnimationSpeed" xml:space="preserve">
+    <value>Скорость анимации</value>
+  </data>
+  <data name="Label_Opacity" xml:space="preserve">
+    <value>Непрозрачность</value>
+  </data>
+  <data name="Card_FontsTitle" xml:space="preserve">
+    <value>Шрифты</value>
+  </data>
+  <data name="Card_FontsSubtitle" xml:space="preserve">
+    <value>Размеры шрифта текстов в окне.</value>
+  </data>
+  <data name="Label_FontTitle" xml:space="preserve">
+    <value>Размер заголовка</value>
+  </data>
+  <data name="Label_FontName" xml:space="preserve">
+    <value>Размер имени</value>
+  </data>
+  <data name="Label_FontMessage" xml:space="preserve">
+    <value>Размер сообщения</value>
+  </data>
+  <data name="Label_FontButton" xml:space="preserve">
+    <value>Размер кнопки</value>
+  </data>
+
+  <!-- ===== POSITIONS ===== -->
+  <data name="Pos_BottomRight" xml:space="preserve">
+    <value>Снизу справа</value>
+  </data>
+  <data name="Pos_BottomLeft" xml:space="preserve">
+    <value>Снизу слева</value>
+  </data>
+  <data name="Pos_TopRight" xml:space="preserve">
+    <value>Сверху справа</value>
+  </data>
+  <data name="Pos_TopLeft" xml:space="preserve">
+    <value>Сверху слева</value>
+  </data>
+
+  <!-- ===== TRAY MENU ===== -->
+  <data name="Tray_OpenSettings" xml:space="preserve">
+    <value>Открыть настройки</value>
+  </data>
+  <data name="Tray_Reminders" xml:space="preserve">
+    <value>Напоминания...</value>
+  </data>
+  <data name="Tray_TestPopup" xml:space="preserve">
+    <value>Проверить сейчас</value>
+  </data>
+  <data name="Tray_Pause" xml:space="preserve">
+    <value>Приостановить все напоминания</value>
+  </data>
+  <data name="Tray_Startup" xml:space="preserve">
+    <value>Запускать с Windows</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Выход</value>
+  </data>
+  <data name="Tray_TextActive" xml:space="preserve">
+    <value>Retro Popup</value>
+  </data>
+  <data name="Tray_TextPaused" xml:space="preserve">
+    <value>Retro Popup (пауза)</value>
+  </data>
+
+  <!-- ===== POPUP / SNOOZE ===== -->
+  <data name="SnoozeButtonDefault" xml:space="preserve">
+    <value>Отложить</value>
+  </data>
+  <data name="SnoozeHour" xml:space="preserve">
+    <value>{0} ч</value>
+  </data>
+  <data name="SnoozeMinute" xml:space="preserve">
+    <value>{0} мин</value>
+  </data>
+
+  <!-- ===== REMINDER ===== -->
+  <data name="DefaultReminderTitle" xml:space="preserve">
+    <value>Напоминание</value>
+  </data>
+  <data name="DefaultButtonText" xml:space="preserve">
+    <value>ОК</value>
+  </data>
+  <data name="EmptyListText" xml:space="preserve">
+    <value>Напоминаний пока нет.&#xA;Добавьте новое ниже.</value>
+  </data>
+  <data name="BtnRemNew" xml:space="preserve">
+    <value>Создать</value>
+  </data>
+  <data name="BtnRemDelete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="BtnRemTest" xml:space="preserve">
+    <value>Запустить сейчас</value>
+  </data>
+  <data name="Card_RemindersTitle" xml:space="preserve">
+    <value>Список напоминаний</value>
+  </data>
+  <data name="Card_RemindersSubtitle" xml:space="preserve">
+    <value>Выберите и измените напоминание; изменения применяются сразу после нажатия «Сохранить».</value>
+  </data>
+  <data name="Check_RemEnabled" xml:space="preserve">
+    <value>Напоминание включено</value>
+  </data>
+  <data name="BtnRemSave" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="BtnRemRevert" xml:space="preserve">
+    <value>Вернуть</value>
+  </data>
+  <data name="Card_RemEditorTitle" xml:space="preserve">
+    <value>Новое напоминание</value>
+  </data>
+  <data name="Card_RemEditorSubtitle" xml:space="preserve">
+    <value>Время указывайте через запятую: 09:00, 13:30. Пустые поля в окне не показываются.</value>
+  </data>
+  <data name="Label_RemTitle" xml:space="preserve">
+    <value>Заголовок</value>
+  </data>
+  <data name="Label_RemName" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="Label_RemMessage" xml:space="preserve">
+    <value>Сообщение</value>
+  </data>
+  <data name="Label_RemButton" xml:space="preserve">
+    <value>Текст кнопки</value>
+  </data>
+  <data name="Label_RemAction" xml:space="preserve">
+    <value>URL для открытия</value>
+  </data>
+  <data name="Label_RemKind" xml:space="preserve">
+    <value>Расписание</value>
+  </data>
+  <data name="Label_RemDays" xml:space="preserve">
+    <value>Дни</value>
+  </data>
+  <data name="Label_RemInterval" xml:space="preserve">
+    <value>Интервал</value>
+  </data>
+  <data name="Label_RemActiveHours" xml:space="preserve">
+    <value>Активные часы</value>
+  </data>
+  <data name="Label_RemActiveWindow" xml:space="preserve">
+    <value>Начало – конец</value>
+  </data>
+  <data name="Label_RemTimes" xml:space="preserve">
+    <value>Время</value>
+  </data>
+  <data name="Label_RemDateTime" xml:space="preserve">
+    <value>Дата / время</value>
+  </data>
+  <data name="Hint_RemTimes" xml:space="preserve">
+    <value>Время через запятую: 09:00, 13:30</value>
+  </data>
+
+  <!-- Day abbreviations -->
+  <data name="DayShort_Pzt" xml:space="preserve">
+    <value>Пн</value>
+  </data>
+  <data name="DayShort_Sal" xml:space="preserve">
+    <value>Вт</value>
+  </data>
+  <data name="DayShort_Car" xml:space="preserve">
+    <value>Ср</value>
+  </data>
+  <data name="DayShort_Per" xml:space="preserve">
+    <value>Чт</value>
+  </data>
+  <data name="DayShort_Cum" xml:space="preserve">
+    <value>Пт</value>
+  </data>
+  <data name="DayShort_Cmt" xml:space="preserve">
+    <value>Сб</value>
+  </data>
+  <data name="DayShort_Paz" xml:space="preserve">
+    <value>Вс</value>
+  </data>
+
+  <!-- Schedule types -->
+  <data name="RemKind_OneTime" xml:space="preserve">
+    <value>Один раз (дата + время)</value>
+  </data>
+  <data name="RemKind_Daily" xml:space="preserve">
+    <value>Ежедневно / выбранные дни</value>
+  </data>
+  <data name="RemKind_Interval" xml:space="preserve">
+    <value>Через интервалы</value>
+  </data>
+
+  <!-- ===== APPLICATION SECTION ===== -->
+  <data name="Card_AppTitle" xml:space="preserve">
+    <value>Приложение</value>
+  </data>
+  <data name="Card_AppSubtitle" xml:space="preserve">
+    <value>Приложение работает в трее без главного окна.</value>
+  </data>
+  <data name="Label_Language" xml:space="preserve">
+    <value>Язык</value>
+  </data>
+  <data name="Card_HowItWorksTitle" xml:space="preserve">
+    <value>Как это работает</value>
+  </data>
+  <data name="Check_AppStartup" xml:space="preserve">
+    <value>Запускать с Windows (в фоне, в трее)</value>
+  </data>
+  <data name="Check_AppPaused" xml:space="preserve">
+    <value>Приостановить все напоминания</value>
+  </data>
+  <data name="Label_Snooze1" xml:space="preserve">
+    <value>Отсрочка 1 (мин)</value>
+  </data>
+  <data name="Label_Snooze2" xml:space="preserve">
+    <value>Отсрочка 2 (мин, 0 = нет)</value>
+  </data>
+  <data name="Info_AppStartup" xml:space="preserve">
+    <value>При сохранении запуска с Windows добавляется запись автозагрузки только для текущего пользователя; приложение тихо запускается с параметром --tray. Двойной щелчок по значку в трее открывает настройки. Во время паузы или при выключенном напоминании окно не показывается. В окне есть две кнопки отсрочки (например, 5 мин и 1 ч); если вторая длительность равна 0, видна только первая.</value>
+  </data>
+  <data name="Label_Uninstall" xml:space="preserve">
+    <value>Удаление</value>
+  </data>
+  <data name="BtnUninstall" xml:space="preserve">
+    <value>Удалить RetroPopup</value>
+  </data>
+  <data name="Msg_UninstallConfirmTitle" xml:space="preserve">
+    <value>Удалить RetroPopup</value>
+  </data>
+  <data name="Msg_UninstallConfirmBody" xml:space="preserve">
+    <value>RetroPopup будет закрыт, а его параметры, напоминания, запись автозагрузки и пользовательские данные будут удалены. Папка приложения (RetroPopup.exe и uninstall.bat) автоматически не удаляется. Продолжить?</value>
+  </data>
+  <data name="Msg_UninstallManualTitle" xml:space="preserve">
+    <value>Удалить RetroPopup</value>
+  </data>
+  <data name="Msg_UninstallManualBody" xml:space="preserve">
+    <value>Не удалось запустить uninstall.bat. Поместите uninstall.bat рядом с RetroPopup.exe и запустите его вручную.</value>
+  </data>
+
+  <!-- Editor statuses -->
+  <data name="EditorTitleNew" xml:space="preserve">
+    <value>Новое напоминание</value>
+  </data>
+  <data name="EditorTitleEdit" xml:space="preserve">
+    <value>Изменить напоминание</value>
+  </data>
+  <data name="DefaultRemTitleInEditor" xml:space="preserve">
+    <value>Напоминание</value>
+  </data>
+  <data name="DefaultRemMessageInEditor" xml:space="preserve">
+    <value>Время пришло!</value>
+  </data>
+  <data name="DefaultRemButtonInEditor" xml:space="preserve">
+    <value>ОК</value>
+  </data>
+  <data name="Status_NewRem" xml:space="preserve">
+    <value>Новое напоминание — заполните поля и нажмите «Сохранить».</value>
+  </data>
+  <data name="Status_EditRem" xml:space="preserve">
+    <value>Нажмите «Сохранить», чтобы применить изменения.</value>
+  </data>
+  <data name="Status_Saved" xml:space="preserve">
+    <value>Сохранено и применено.</value>
+  </data>
+
+  <!-- List drawing -->
+  <data name="DrawItem_Passive" xml:space="preserve">
+    <value>[Выкл.] </value>
+  </data>
+  <data name="DrawItem_NoTitle" xml:space="preserve">
+    <value>(без названия)</value>
+  </data>
+  <data name="DrawItem_PassiveStatus" xml:space="preserve">
+    <value>Выключено</value>
+  </data>
+  <data name="DrawItem_Now" xml:space="preserve">
+    <value>сейчас</value>
+  </data>
+  <data name="DrawItem_SnoozedUntil" xml:space="preserve">
+    <value>  ·  Отложено до: {0}</value>
+  </data>
+  <data name="DrawItem_Tomorrow" xml:space="preserve">
+    <value>завтра {0:HH:mm}</value>
+  </data>
+  <data name="DrawItem_Yesterday" xml:space="preserve">
+    <value>вчера {0:HH:mm}</value>
+  </data>
+
+  <!-- Schedule descriptions -->
+  <data name="Schedule_OneTimeWithDate" xml:space="preserve">
+    <value>Один раз · {0}</value>
+  </data>
+  <data name="Schedule_OneTimeNoDate" xml:space="preserve">
+    <value>Один раз · без даты</value>
+  </data>
+  <data name="Schedule_Completed" xml:space="preserve">
+    <value> · выполнено</value>
+  </data>
+  <data name="Schedule_EveryDay" xml:space="preserve">
+    <value>Каждый день</value>
+  </data>
+  <data name="Schedule_Weekdays" xml:space="preserve">
+    <value>По будням</value>
+  </data>
+  <data name="Schedule_Weekend" xml:space="preserve">
+    <value>По выходным</value>
+  </data>
+  <data name="Schedule_EveryIntervalHour" xml:space="preserve">
+    <value>Интервал: {0} ч</value>
+  </data>
+  <data name="Schedule_EveryIntervalMinute" xml:space="preserve">
+    <value>Интервал: {0} мин</value>
+  </data>
+  <data name="Schedule_UnitMinute" xml:space="preserve">
+    <value>мин</value>
+  </data>
+  <data name="Schedule_UnitHour" xml:space="preserve">
+    <value>ч</value>
+  </data>
+  <data name="Schedule_Separator" xml:space="preserve">
+    <value>–</value>
+  </data>
+
+  <!-- ===== MESSAGE BOXES ===== -->
+  <data name="Msg_SaveErrorTitle" xml:space="preserve">
+    <value>Retro Popup</value>
+  </data>
+  <data name="Msg_SaveErrorBody" xml:space="preserve">
+    <value>Не удалось сохранить настройки:
+{0}</value>
+  </data>
+  <data name="MsgBox_PastTimeTitle" xml:space="preserve">
+    <value>Время в прошлом</value>
+  </data>
+  <data name="MsgBox_PastTimeBody" xml:space="preserve">
+    <value>Выбранные дата и время уже прошли. После сохранения напоминание появится сразу. Продолжить?</value>
+  </data>
+  <data name="MsgBox_InvalidTimeTitle" xml:space="preserve">
+    <value>Неверное время</value>
+  </data>
+  <data name="MsgBox_InvalidTimeBody" xml:space="preserve">
+    <value>Неверное время: "{0}". Пример: 09:00 или 13:30</value>
+  </data>
+  <data name="MsgBox_MissingTimeTitle" xml:space="preserve">
+    <value>Не указано время</value>
+  </data>
+  <data name="MsgBox_MissingTimeBody" xml:space="preserve">
+    <value>Укажите хотя бы одно время (например, 09:00).</value>
+  </data>
+  <data name="MsgBox_MissingDaysTitle" xml:space="preserve">
+    <value>Не выбраны дни</value>
+  </data>
+  <data name="MsgBox_MissingDaysBody" xml:space="preserve">
+    <value>Выберите хотя бы один день.</value>
+  </data>
+  <data name="MsgBox_SelectReminderTitle" xml:space="preserve">
+    <value>Проверка</value>
+  </data>
+  <data name="MsgBox_SelectReminderBody" xml:space="preserve">
+    <value>Сначала выберите напоминание из списка.</value>
+  </data>
+  <data name="MsgBox_DeleteTitle" xml:space="preserve">
+    <value>Удаление напоминания</value>
+  </data>
+  <data name="MsgBox_DeleteBody" xml:space="preserve">
+    <value>Удалить {0}?</value>
+  </data>
+  <data name="MsgBox_DeleteNameThis" xml:space="preserve">
+    <value>это напоминание</value>
+  </data>
+  <data name="PopupConfig_DefaultTitle" xml:space="preserve">
+    <value>1 новое сообщение</value>
+  </data>
+  <data name="PopupConfig_DefaultMessage" xml:space="preserve">
+    <value>Камера только что включилась.</value>
+  </data>
+  <data name="PopupConfig_DefaultButtonText" xml:space="preserve">
+    <value>Ayça_22 - Беседа</value>
+  </data>
+  <data name="FileFilter_AllFiles" xml:space="preserve">
+    <value>Все файлы|*.*</value>
+  </data>
+  <data name="Dialog_SelectFile" xml:space="preserve">
+    <value>Выберите файл</value>
+  </data>
+  <data name="FileFilter_Image" xml:space="preserve">
+    <value>Изображения|*.png;*.jpg;*.jpeg;*.bmp;*.gif</value>
+  </data>
+  <data name="FileFilter_Sound" xml:space="preserve">
+    <value>Звук|*.wav;*.mp3</value>
+  </data>
+</root>

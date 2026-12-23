@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Product>Retro Popup</Product>
+    <Description>Nostalgic retro reminder popups with background tray scheduling for Windows.</Description>
+    <Authors>Muhammet Ali Şahin</Authors>
+    <Copyright>Copyright © 2026 Muhammet Ali Şahin</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/malisahin89/Retro-Popup-Reminder</RepositoryUrl>
+    <Version>1.0.0</Version>
+    <ApplicationIcon>..\..\assets\RetroPopup.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\assets\queen.jpeg" LogicalName="RetroPopup.queen.jpeg" />
+    <EmbeddedResource Include="..\..\assets\RetroPopup.ico" LogicalName="RetroPopup.app.ico" />
+    <EmbeddedResource Include="..\..\uninstall.bat" LogicalName="RetroPopup.uninstall.bat" />
+  </ItemGroup>
+</Project>

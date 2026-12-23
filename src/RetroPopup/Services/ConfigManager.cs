@@ -1,0 +1,101 @@
+using System.Text.Encodings.Web;
+using System.Text.Json;
+
+using RetroPopup.Models;
+
+namespace RetroPopup.Services;
+
+public static class ConfigManager
+{
+    /// <summary>
+    /// Kullanıcı verilerinin tutulduğu klasör: %APPDATA%\RetroPopup
+    /// </summary>
+    public static string ConfigDirectory { get; } = System.IO.Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RetroPopup");
+
+    private static readonly string ConfigPath =
+        System.IO.Path.Combine(ConfigDirectory, "popup-config.json");
+
+    // Eski sürümler config'i exe'nin yanına yazıyordu; ilk çalıştırmada oradan taşınır.
+    private static readonly string LegacyConfigPath =
+        System.IO.Path.Combine(AppContext.BaseDirectory, "popup-config.json");
+
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        WriteIndented = true,
+        PropertyNameCaseInsensitive = true,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
+    public static PopupConfig Load()
+    {
+        if (!System.IO.File.Exists(ConfigPath) && System.IO.File.Exists(LegacyConfigPath))
+        {
+            try
+            {
+                var legacyJson = System.IO.File.ReadAllText(LegacyConfigPath);
+                var legacy = JsonSerializer.Deserialize<PopupConfig>(legacyJson, Options);
+                if (legacy != null)
+                {
+                    Save(legacy);
+                    return legacy;
+                }
+            }
+            catch
+            {
+                // Eski dosya okunamazsa aşağıdaki varsayılan akışa düşülür.
+            }
+        }
+
+        if (!System.IO.File.Exists(ConfigPath))
+        {
+            var defaults = new PopupConfig();
+            Save(defaults);
+            return defaults;
+        }
+
+        try
+        {
+            var json = System.IO.File.ReadAllText(ConfigPath);
+            var config = JsonSerializer.Deserialize<PopupConfig>(json, Options);
+            return config ?? new PopupConfig();
+        }
+        catch
+        {
+            TryBackupCorruptFile(ConfigPath);
+            return new PopupConfig();
+        }
+    }
+
+    public static void Save(PopupConfig config)
+    {
+        WriteAtomic(ConfigPath, JsonSerializer.Serialize(config, Options));
+    }
+
+    /// <summary>
+    /// Aynı klasörde geçici dosyaya yazıp atomik olarak taşır; yarıda kesilirse mevcut dosya bozulmaz.
+    /// </summary>
+    internal static void WriteAtomic(string path, string content)
+    {
+        string? dir = System.IO.Path.GetDirectoryName(path);
+        if (!string.IsNullOrEmpty(dir))
+            System.IO.Directory.CreateDirectory(dir);
+
+        string temp = path + ".tmp";
+        System.IO.File.WriteAllText(temp, content);
+        System.IO.File.Move(temp, path, true);
+    }
+
+    internal static void TryBackupCorruptFile(string path)
+    {
+        try
+        {
+            if (!System.IO.File.Exists(path)) return;
+            System.IO.File.Copy(path, path + ".bozuk", true);
+        }
+        catch
+        {
+            // Yedekleme başarısız olsa da akış devam etmeli.
+        }
+    }
+}

@@ -1,0 +1,635 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    Retro Popup - Almanca (de) çeviri dosyası.
+  -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- ===== APP / SETTINGS ===== -->
+  <data name="AppTitle" xml:space="preserve">
+    <value>Retro Popup</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Retro Popup – Einstellungen</value>
+  </data>
+  <data name="SettingsSubtitle" xml:space="preserve">
+    <value>Passen Sie das Popup an – Änderungen erscheinen sofort in der Vorschau rechts.</value>
+  </data>
+  <data name="FooterHint" xml:space="preserve">
+    <value>Tipp: Bei der Wahl eines Designs werden die Farben automatisch angepasst; danach können Sie sie einzeln ändern.</value>
+  </data>
+  <data name="BtnCancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="BtnSave" xml:space="preserve">
+    <value>Speichern und anwenden</value>
+  </data>
+  <data name="SidebarInfo" xml:space="preserve">
+    <value>Änderungen erscheinen sofort in der Vorschau.</value>
+  </data>
+  <data name="PreviewCardTitle" xml:space="preserve">
+    <value>Live-Vorschau</value>
+  </data>
+  <data name="PreviewCardSubtitle" xml:space="preserve">
+    <value>Das Popup aktualisiert sich sofort bei jeder Änderung.</value>
+  </data>
+  <data name="BtnTestPopup" xml:space="preserve">
+    <value>Popup testen</value>
+  </data>
+
+  <!-- ===== NAVIGATION SECTIONS ===== -->
+  <data name="Nav_General" xml:space="preserve">
+    <value>Allgemein</value>
+  </data>
+  <data name="Nav_Texts" xml:space="preserve">
+    <value>Texte</value>
+  </data>
+  <data name="Nav_Colors" xml:space="preserve">
+    <value>Farben</value>
+  </data>
+  <data name="Nav_Media" xml:space="preserve">
+    <value>Bild / Ton</value>
+  </data>
+  <data name="Nav_Behavior" xml:space="preserve">
+    <value>Verhalten</value>
+  </data>
+  <data name="Nav_Reminders" xml:space="preserve">
+    <value>Erinnerungen</value>
+  </data>
+  <data name="Nav_App" xml:space="preserve">
+    <value>Anwendung</value>
+  </data>
+
+  <!-- ===== GENERAL / APPEARANCE ===== -->
+  <data name="Card_GeneralTitle" xml:space="preserve">
+    <value>Darstellung</value>
+  </data>
+  <data name="Card_GeneralSubtitle" xml:space="preserve">
+    <value>Design, Bildschirmposition und Grundmaße.</value>
+  </data>
+  <data name="Label_Theme" xml:space="preserve">
+    <value>Design</value>
+  </data>
+  <data name="Label_Position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Label_Radius" xml:space="preserve">
+    <value>Eckenradius (px)</value>
+  </data>
+  <data name="Label_Width" xml:space="preserve">
+    <value>Breite (px)</value>
+  </data>
+  <data name="Label_Height" xml:space="preserve">
+    <value>Höhe (px)</value>
+  </data>
+  <data name="Card_ScalingTitle" xml:space="preserve">
+    <value>Skalierung</value>
+  </data>
+  <data name="Card_ScalingText" xml:space="preserve">
+    <value>Die Maße beziehen sich auf 1920×1080 und werden automatisch an die Auflösung angepasst.</value>
+  </data>
+
+  <!-- ===== TEXTS ===== -->
+  <data name="Card_TextsTitle" xml:space="preserve">
+    <value>Inhalt</value>
+  </data>
+  <data name="Card_TextsSubtitle" xml:space="preserve">
+    <value>Im Popup angezeigte Texte.</value>
+  </data>
+  <data name="Label_Title" xml:space="preserve">
+    <value>Titel</value>
+  </data>
+  <data name="Label_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Label_Message" xml:space="preserve">
+    <value>Nachricht</value>
+  </data>
+  <data name="Label_ButtonText" xml:space="preserve">
+    <value>Schaltflächentext</value>
+  </data>
+
+  <!-- ===== COLORS ===== -->
+  <data name="Card_ColorsTitle" xml:space="preserve">
+    <value>Farbpalette</value>
+  </data>
+  <data name="Card_ColorsSubtitle" xml:space="preserve">
+    <value>Klicken Sie auf ein Farbfeld, um eine Farbe zu wählen.</value>
+  </data>
+  <data name="Label_ColorPrimary" xml:space="preserve">
+    <value>Primärfarbe</value>
+  </data>
+  <data name="Label_ColorSecondary" xml:space="preserve">
+    <value>Sekundärfarbe</value>
+  </data>
+  <data name="Label_ColorAccent" xml:space="preserve">
+    <value>Akzentfarbe</value>
+  </data>
+  <data name="Label_ColorText" xml:space="preserve">
+    <value>Titeltext</value>
+  </data>
+  <data name="Label_ColorMessage" xml:space="preserve">
+    <value>Nachrichtentext</value>
+  </data>
+  <data name="Label_ColorBorder" xml:space="preserve">
+    <value>Rahmen</value>
+  </data>
+  <data name="BtnResetColors" xml:space="preserve">
+    <value>Auf Designfarben zurücksetzen</value>
+  </data>
+
+  <!-- ===== MEDIA / SOUND ===== -->
+  <data name="Card_ImagesTitle" xml:space="preserve">
+    <value>Bilder</value>
+  </data>
+  <data name="Card_ImagesSubtitle" xml:space="preserve">
+    <value>Avatardatei für das Popup. Mit "default" wird das integrierte Standardbild verwendet.</value>
+  </data>
+  <data name="Check_UseAvatar" xml:space="preserve">
+    <value>Eigenen Avatar verwenden</value>
+  </data>
+  <data name="Label_AvatarFile" xml:space="preserve">
+    <value>Avatardatei</value>
+  </data>
+  <data name="Label_AvatarPreview" xml:space="preserve">
+    <value>Vorschau</value>
+  </data>
+  <data name="BtnBrowse" xml:space="preserve">
+    <value>Durchsuchen</value>
+  </data>
+  <data name="BtnDefaultAvatar" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="Card_SoundTitle" xml:space="preserve">
+    <value>Benachrichtigungston</value>
+  </data>
+  <data name="Card_SoundSubtitle" xml:space="preserve">
+    <value>Ton beim Öffnen des Popups (WAV oder MP3).</value>
+  </data>
+  <data name="Check_PlaySound" xml:space="preserve">
+    <value>Ton abspielen</value>
+  </data>
+  <data name="Label_SoundFile" xml:space="preserve">
+    <value>Tondatei</value>
+  </data>
+  <data name="BtnListen" xml:space="preserve">
+    <value>Anhören</value>
+  </data>
+
+  <!-- ===== BEHAVIOR ===== -->
+  <data name="Card_TimingTitle" xml:space="preserve">
+    <value>Zeitverhalten</value>
+  </data>
+  <data name="Card_TimingSubtitle" xml:space="preserve">
+    <value>Anzeigedauer und Einblendanimation.</value>
+  </data>
+  <data name="Label_DisplaySeconds" xml:space="preserve">
+    <value>Anzeige (s, 0 = unbegrenzt)</value>
+  </data>
+  <data name="Label_AnimationSpeed" xml:space="preserve">
+    <value>Animationstempo</value>
+  </data>
+  <data name="Label_Opacity" xml:space="preserve">
+    <value>Deckkraft</value>
+  </data>
+  <data name="Card_FontsTitle" xml:space="preserve">
+    <value>Schriftarten</value>
+  </data>
+  <data name="Card_FontsSubtitle" xml:space="preserve">
+    <value>Schriftgrößen der Texte im Popup.</value>
+  </data>
+  <data name="Label_FontTitle" xml:space="preserve">
+    <value>Titelgröße</value>
+  </data>
+  <data name="Label_FontName" xml:space="preserve">
+    <value>Namensgröße</value>
+  </data>
+  <data name="Label_FontMessage" xml:space="preserve">
+    <value>Nachrichtengröße</value>
+  </data>
+  <data name="Label_FontButton" xml:space="preserve">
+    <value>Schaltflächengröße</value>
+  </data>
+
+  <!-- ===== POSITIONS ===== -->
+  <data name="Pos_BottomRight" xml:space="preserve">
+    <value>Unten rechts</value>
+  </data>
+  <data name="Pos_BottomLeft" xml:space="preserve">
+    <value>Unten links</value>
+  </data>
+  <data name="Pos_TopRight" xml:space="preserve">
+    <value>Oben rechts</value>
+  </data>
+  <data name="Pos_TopLeft" xml:space="preserve">
+    <value>Oben links</value>
+  </data>
+
+  <!-- ===== TRAY MENU ===== -->
+  <data name="Tray_OpenSettings" xml:space="preserve">
+    <value>Einstellungen öffnen</value>
+  </data>
+  <data name="Tray_Reminders" xml:space="preserve">
+    <value>Erinnerungen...</value>
+  </data>
+  <data name="Tray_TestPopup" xml:space="preserve">
+    <value>Jetzt testen</value>
+  </data>
+  <data name="Tray_Pause" xml:space="preserve">
+    <value>Alle Erinnerungen pausieren</value>
+  </data>
+  <data name="Tray_Startup" xml:space="preserve">
+    <value>Mit Windows starten</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Beenden</value>
+  </data>
+  <data name="Tray_TextActive" xml:space="preserve">
+    <value>Retro Popup</value>
+  </data>
+  <data name="Tray_TextPaused" xml:space="preserve">
+    <value>Retro Popup (pausiert)</value>
+  </data>
+
+  <!-- ===== POPUP / SNOOZE ===== -->
+  <data name="SnoozeButtonDefault" xml:space="preserve">
+    <value>Später</value>
+  </data>
+  <data name="SnoozeHour" xml:space="preserve">
+    <value>{0} Std.</value>
+  </data>
+  <data name="SnoozeMinute" xml:space="preserve">
+    <value>{0} Min.</value>
+  </data>
+
+  <!-- ===== REMINDER ===== -->
+  <data name="DefaultReminderTitle" xml:space="preserve">
+    <value>Erinnerung</value>
+  </data>
+  <data name="DefaultButtonText" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="EmptyListText" xml:space="preserve">
+    <value>Noch keine Erinnerungen.&#xA;Fügen Sie unten eine neue hinzu.</value>
+  </data>
+  <data name="BtnRemNew" xml:space="preserve">
+    <value>Neu</value>
+  </data>
+  <data name="BtnRemDelete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="BtnRemTest" xml:space="preserve">
+    <value>Jetzt auslösen</value>
+  </data>
+  <data name="Card_RemindersTitle" xml:space="preserve">
+    <value>Erinnerungsliste</value>
+  </data>
+  <data name="Card_RemindersSubtitle" xml:space="preserve">
+    <value>Erinnerung auswählen und bearbeiten; Änderungen werden sofort nach „Speichern“ übernommen.</value>
+  </data>
+  <data name="Check_RemEnabled" xml:space="preserve">
+    <value>Erinnerung aktiv</value>
+  </data>
+  <data name="BtnRemSave" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="BtnRemRevert" xml:space="preserve">
+    <value>Zurücksetzen</value>
+  </data>
+  <data name="Card_RemEditorTitle" xml:space="preserve">
+    <value>Neue Erinnerung</value>
+  </data>
+  <data name="Card_RemEditorSubtitle" xml:space="preserve">
+    <value>Tägliche Uhrzeiten durch Komma trennen: 09:00, 13:30. Leere Felder erscheinen nicht im Popup.</value>
+  </data>
+  <data name="Label_RemTitle" xml:space="preserve">
+    <value>Titel</value>
+  </data>
+  <data name="Label_RemName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Label_RemMessage" xml:space="preserve">
+    <value>Nachricht</value>
+  </data>
+  <data name="Label_RemButton" xml:space="preserve">
+    <value>Schaltflächentext</value>
+  </data>
+  <data name="Label_RemAction" xml:space="preserve">
+    <value>Zu öffnende URL</value>
+  </data>
+  <data name="Label_RemKind" xml:space="preserve">
+    <value>Zeitplan</value>
+  </data>
+  <data name="Label_RemDays" xml:space="preserve">
+    <value>Tage</value>
+  </data>
+  <data name="Label_RemInterval" xml:space="preserve">
+    <value>Intervall</value>
+  </data>
+  <data name="Label_RemActiveHours" xml:space="preserve">
+    <value>Aktive Stunden</value>
+  </data>
+  <data name="Label_RemActiveWindow" xml:space="preserve">
+    <value>Beginn – Ende</value>
+  </data>
+  <data name="Label_RemTimes" xml:space="preserve">
+    <value>Uhrzeiten</value>
+  </data>
+  <data name="Label_RemDateTime" xml:space="preserve">
+    <value>Datum / Uhrzeit</value>
+  </data>
+  <data name="Hint_RemTimes" xml:space="preserve">
+    <value>Uhrzeiten durch Komma trennen: 09:00, 13:30</value>
+  </data>
+
+  <!-- Day abbreviations -->
+  <data name="DayShort_Pzt" xml:space="preserve">
+    <value>Mo</value>
+  </data>
+  <data name="DayShort_Sal" xml:space="preserve">
+    <value>Di</value>
+  </data>
+  <data name="DayShort_Car" xml:space="preserve">
+    <value>Mi</value>
+  </data>
+  <data name="DayShort_Per" xml:space="preserve">
+    <value>Do</value>
+  </data>
+  <data name="DayShort_Cum" xml:space="preserve">
+    <value>Fr</value>
+  </data>
+  <data name="DayShort_Cmt" xml:space="preserve">
+    <value>Sa</value>
+  </data>
+  <data name="DayShort_Paz" xml:space="preserve">
+    <value>So</value>
+  </data>
+
+  <!-- Schedule types -->
+  <data name="RemKind_OneTime" xml:space="preserve">
+    <value>Einmalig (Datum + Uhrzeit)</value>
+  </data>
+  <data name="RemKind_Daily" xml:space="preserve">
+    <value>Täglich / ausgewählte Tage</value>
+  </data>
+  <data name="RemKind_Interval" xml:space="preserve">
+    <value>In Intervallen</value>
+  </data>
+
+  <!-- ===== APPLICATION SECTION ===== -->
+  <data name="Card_AppTitle" xml:space="preserve">
+    <value>Anwendung</value>
+  </data>
+  <data name="Card_AppSubtitle" xml:space="preserve">
+    <value>Die App läuft im Infobereich und hat kein Hauptfenster.</value>
+  </data>
+  <data name="Label_Language" xml:space="preserve">
+    <value>Sprache</value>
+  </data>
+  <data name="Card_HowItWorksTitle" xml:space="preserve">
+    <value>So funktioniert es</value>
+  </data>
+  <data name="Check_AppStartup" xml:space="preserve">
+    <value>Mit Windows starten (im Hintergrund)</value>
+  </data>
+  <data name="Check_AppPaused" xml:space="preserve">
+    <value>Alle Erinnerungen pausieren</value>
+  </data>
+  <data name="Label_Snooze1" xml:space="preserve">
+    <value>Später 1 (Min.)</value>
+  </data>
+  <data name="Label_Snooze2" xml:space="preserve">
+    <value>Später 2 (Min., 0 = keine)</value>
+  </data>
+  <data name="Info_AppStartup" xml:space="preserve">
+    <value>Wenn „Mit Windows starten“ gespeichert wird, wird ein Autostart-Eintrag nur für den aktuellen Benutzer angelegt; die App startet still mit dem Parameter --tray. Ein Doppelklick auf das Symbol im Infobereich öffnet die Einstellungen. Bei Pause oder inaktiver Erinnerung erscheint kein Popup. Das Popup zeigt zwei Schaltflächen zum Verschieben (z. B. 5 Min. und 1 Std.); ist die zweite Dauer 0, erscheint nur die erste.</value>
+  </data>
+  <data name="Label_Uninstall" xml:space="preserve">
+    <value>Deinstallation</value>
+  </data>
+  <data name="BtnUninstall" xml:space="preserve">
+    <value>RetroPopup deinstallieren</value>
+  </data>
+  <data name="Msg_UninstallConfirmTitle" xml:space="preserve">
+    <value>RetroPopup deinstallieren</value>
+  </data>
+  <data name="Msg_UninstallConfirmBody" xml:space="preserve">
+    <value>RetroPopup wird geschlossen; Einstellungen, Erinnerungen, Autostart-Eintrag und Benutzerdaten werden gelöscht. Der Anwendungsordner (RetroPopup.exe und uninstall.bat) wird nicht automatisch gelöscht. Fortfahren?</value>
+  </data>
+  <data name="Msg_UninstallManualTitle" xml:space="preserve">
+    <value>RetroPopup deinstallieren</value>
+  </data>
+  <data name="Msg_UninstallManualBody" xml:space="preserve">
+    <value>uninstall.bat konnte nicht gestartet werden. Legen Sie uninstall.bat neben RetroPopup.exe und führen Sie sie manuell aus.</value>
+  </data>
+
+  <!-- Editor statuses -->
+  <data name="EditorTitleNew" xml:space="preserve">
+    <value>Neue Erinnerung</value>
+  </data>
+  <data name="EditorTitleEdit" xml:space="preserve">
+    <value>Erinnerung bearbeiten</value>
+  </data>
+  <data name="DefaultRemTitleInEditor" xml:space="preserve">
+    <value>Erinnerung</value>
+  </data>
+  <data name="DefaultRemMessageInEditor" xml:space="preserve">
+    <value>Es ist so weit!</value>
+  </data>
+  <data name="DefaultRemButtonInEditor" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Status_NewRem" xml:space="preserve">
+    <value>Neue Erinnerung – Daten eingeben und auf „Speichern“ klicken.</value>
+  </data>
+  <data name="Status_EditRem" xml:space="preserve">
+    <value>Zum Übernehmen auf „Speichern“ klicken.</value>
+  </data>
+  <data name="Status_Saved" xml:space="preserve">
+    <value>Gespeichert und angewendet.</value>
+  </data>
+
+  <!-- List drawing -->
+  <data name="DrawItem_Passive" xml:space="preserve">
+    <value>[Inaktiv] </value>
+  </data>
+  <data name="DrawItem_NoTitle" xml:space="preserve">
+    <value>(ohne Titel)</value>
+  </data>
+  <data name="DrawItem_PassiveStatus" xml:space="preserve">
+    <value>Inaktiv</value>
+  </data>
+  <data name="DrawItem_Now" xml:space="preserve">
+    <value>jetzt</value>
+  </data>
+  <data name="DrawItem_SnoozedUntil" xml:space="preserve">
+    <value>  ·  Verschoben bis: {0}</value>
+  </data>
+  <data name="DrawItem_Tomorrow" xml:space="preserve">
+    <value>morgen {0:HH:mm}</value>
+  </data>
+  <data name="DrawItem_Yesterday" xml:space="preserve">
+    <value>gestern {0:HH:mm}</value>
+  </data>
+
+  <!-- Schedule descriptions -->
+  <data name="Schedule_OneTimeWithDate" xml:space="preserve">
+    <value>Einmalig · {0}</value>
+  </data>
+  <data name="Schedule_OneTimeNoDate" xml:space="preserve">
+    <value>Einmalig · kein Datum</value>
+  </data>
+  <data name="Schedule_Completed" xml:space="preserve">
+    <value> · erledigt</value>
+  </data>
+  <data name="Schedule_EveryDay" xml:space="preserve">
+    <value>Jeden Tag</value>
+  </data>
+  <data name="Schedule_Weekdays" xml:space="preserve">
+    <value>Werktags</value>
+  </data>
+  <data name="Schedule_Weekend" xml:space="preserve">
+    <value>Wochenende</value>
+  </data>
+  <data name="Schedule_EveryIntervalHour" xml:space="preserve">
+    <value>Intervall: {0} Std.</value>
+  </data>
+  <data name="Schedule_EveryIntervalMinute" xml:space="preserve">
+    <value>Intervall: {0} Min.</value>
+  </data>
+  <data name="Schedule_UnitMinute" xml:space="preserve">
+    <value>Min.</value>
+  </data>
+  <data name="Schedule_UnitHour" xml:space="preserve">
+    <value>Std.</value>
+  </data>
+  <data name="Schedule_Separator" xml:space="preserve">
+    <value>–</value>
+  </data>
+
+  <!-- ===== MESSAGE BOXES ===== -->
+  <data name="Msg_SaveErrorTitle" xml:space="preserve">
+    <value>Retro Popup</value>
+  </data>
+  <data name="Msg_SaveErrorBody" xml:space="preserve">
+    <value>Einstellungen konnten nicht gespeichert werden:
+{0}</value>
+  </data>
+  <data name="MsgBox_PastTimeTitle" xml:space="preserve">
+    <value>Zeit in der Vergangenheit</value>
+  </data>
+  <data name="MsgBox_PastTimeBody" xml:space="preserve">
+    <value>Datum und Uhrzeit liegen in der Vergangenheit. Beim Speichern erscheint die Erinnerung sofort. Fortfahren?</value>
+  </data>
+  <data name="MsgBox_InvalidTimeTitle" xml:space="preserve">
+    <value>Ungültige Uhrzeit</value>
+  </data>
+  <data name="MsgBox_InvalidTimeBody" xml:space="preserve">
+    <value>Ungültige Uhrzeit: "{0}". Beispiel: 09:00 oder 13:30</value>
+  </data>
+  <data name="MsgBox_MissingTimeTitle" xml:space="preserve">
+    <value>Uhrzeit fehlt</value>
+  </data>
+  <data name="MsgBox_MissingTimeBody" xml:space="preserve">
+    <value>Geben Sie mindestens eine Uhrzeit ein (z. B. 09:00).</value>
+  </data>
+  <data name="MsgBox_MissingDaysTitle" xml:space="preserve">
+    <value>Tag fehlt</value>
+  </data>
+  <data name="MsgBox_MissingDaysBody" xml:space="preserve">
+    <value>Wählen Sie mindestens einen Tag.</value>
+  </data>
+  <data name="MsgBox_SelectReminderTitle" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="MsgBox_SelectReminderBody" xml:space="preserve">
+    <value>Wählen Sie zuerst eine Erinnerung aus der Liste.</value>
+  </data>
+  <data name="MsgBox_DeleteTitle" xml:space="preserve">
+    <value>Erinnerung löschen</value>
+  </data>
+  <data name="MsgBox_DeleteBody" xml:space="preserve">
+    <value>{0} löschen?</value>
+  </data>
+  <data name="MsgBox_DeleteNameThis" xml:space="preserve">
+    <value>Diese Erinnerung</value>
+  </data>
+  <data name="PopupConfig_DefaultTitle" xml:space="preserve">
+    <value>1 neue Nachricht für Sie</value>
+  </data>
+  <data name="PopupConfig_DefaultMessage" xml:space="preserve">
+    <value>Kamera wurde gerade eingeschaltet.</value>
+  </data>
+  <data name="PopupConfig_DefaultButtonText" xml:space="preserve">
+    <value>Ayça_22 - Unterhaltung</value>
+  </data>
+  <data name="FileFilter_AllFiles" xml:space="preserve">
+    <value>Alle Dateien|*.*</value>
+  </data>
+  <data name="Dialog_SelectFile" xml:space="preserve">
+    <value>Datei auswählen</value>
+  </data>
+  <data name="FileFilter_Image" xml:space="preserve">
+    <value>Bilder|*.png;*.jpg;*.jpeg;*.bmp;*.gif</value>
+  </data>
+  <data name="FileFilter_Sound" xml:space="preserve">
+    <value>Audio|*.wav;*.mp3</value>
+  </data>
+</root>

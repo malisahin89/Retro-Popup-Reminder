@@ -1,0 +1,636 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    Retro Popup - çok dilli kaynak dizgileri.
+    Neutral kültür (varsayılan) = Türkçe.
+  -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- ===== UYGULAMA / AYARLAR ===== -->
+  <data name="AppTitle" xml:space="preserve">
+    <value>Retro Popup</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Retro Popup Ayarları</value>
+  </data>
+  <data name="SettingsSubtitle" xml:space="preserve">
+    <value>Popup görünümünü kişiselleştirin — değişiklikler sağdaki önizlemede anında görünür.</value>
+  </data>
+  <data name="FooterHint" xml:space="preserve">
+    <value>İpucu: Tema seçtiğinizde renkler otomatik güncellenir; ardından tek tek değiştirebilirsiniz.</value>
+  </data>
+  <data name="BtnCancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="BtnSave" xml:space="preserve">
+    <value>Kaydet ve Uygula</value>
+  </data>
+  <data name="SidebarInfo" xml:space="preserve">
+    <value>Değişiklikler önizlemede anlık görünür.</value>
+  </data>
+  <data name="PreviewCardTitle" xml:space="preserve">
+    <value>Canlı Önizleme</value>
+  </data>
+  <data name="PreviewCardSubtitle" xml:space="preserve">
+    <value>Ayarlar değiştikçe popup anında güncellenir.</value>
+  </data>
+  <data name="BtnTestPopup" xml:space="preserve">
+    <value>Popup'ı Test Et</value>
+  </data>
+
+  <!-- ===== GEZGİN BÖLÜMLERİ ===== -->
+  <data name="Nav_General" xml:space="preserve">
+    <value>Genel</value>
+  </data>
+  <data name="Nav_Texts" xml:space="preserve">
+    <value>Metinler</value>
+  </data>
+  <data name="Nav_Colors" xml:space="preserve">
+    <value>Renkler</value>
+  </data>
+  <data name="Nav_Media" xml:space="preserve">
+    <value>Görsel / Ses</value>
+  </data>
+  <data name="Nav_Behavior" xml:space="preserve">
+    <value>Davranış</value>
+  </data>
+  <data name="Nav_Reminders" xml:space="preserve">
+    <value>Hatırlatıcılar</value>
+  </data>
+  <data name="Nav_App" xml:space="preserve">
+    <value>Uygulama</value>
+  </data>
+
+  <!-- ===== GENEL / GÖRÜNÜM ===== -->
+  <data name="Card_GeneralTitle" xml:space="preserve">
+    <value>Görünüm</value>
+  </data>
+  <data name="Card_GeneralSubtitle" xml:space="preserve">
+    <value>Tema, ekrandaki konum ve temel boyutlar.</value>
+  </data>
+  <data name="Label_Theme" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="Label_Position" xml:space="preserve">
+    <value>Konum</value>
+  </data>
+  <data name="Label_Radius" xml:space="preserve">
+    <value>Köşe yuvarlama (px)</value>
+  </data>
+  <data name="Label_Width" xml:space="preserve">
+    <value>Genişlik (px)</value>
+  </data>
+  <data name="Label_Height" xml:space="preserve">
+    <value>Yükseklik (px)</value>
+  </data>
+  <data name="Card_ScalingTitle" xml:space="preserve">
+    <value>Ölçekleme</value>
+  </data>
+  <data name="Card_ScalingText" xml:space="preserve">
+    <value>Boyutlar 1920×1080 referans alınarak ekran çözünürlüğüne göre otomatik ölçeklenir.</value>
+  </data>
+
+  <!-- ===== METİNLER ===== -->
+  <data name="Card_TextsTitle" xml:space="preserve">
+    <value>İçerik</value>
+  </data>
+  <data name="Card_TextsSubtitle" xml:space="preserve">
+    <value>Popup üzerinde görünen metinler.</value>
+  </data>
+  <data name="Label_Title" xml:space="preserve">
+    <value>Başlık</value>
+  </data>
+  <data name="Label_Name" xml:space="preserve">
+    <value>İsim</value>
+  </data>
+  <data name="Label_Message" xml:space="preserve">
+    <value>Mesaj</value>
+  </data>
+  <data name="Label_ButtonText" xml:space="preserve">
+    <value>Buton yazısı</value>
+  </data>
+
+  <!-- ===== RENKLER ===== -->
+  <data name="Card_ColorsTitle" xml:space="preserve">
+    <value>Renk Paleti</value>
+  </data>
+  <data name="Card_ColorsSubtitle" xml:space="preserve">
+    <value>Renk kutusuna tıklayarak istediğiniz rengi seçin.</value>
+  </data>
+  <data name="Label_ColorPrimary" xml:space="preserve">
+    <value>Ana renk</value>
+  </data>
+  <data name="Label_ColorSecondary" xml:space="preserve">
+    <value>İkincil renk</value>
+  </data>
+  <data name="Label_ColorAccent" xml:space="preserve">
+    <value>Vurgu rengi</value>
+  </data>
+  <data name="Label_ColorText" xml:space="preserve">
+    <value>Başlık yazısı</value>
+  </data>
+  <data name="Label_ColorMessage" xml:space="preserve">
+    <value>Mesaj yazısı</value>
+  </data>
+  <data name="Label_ColorBorder" xml:space="preserve">
+    <value>Kenarlık</value>
+  </data>
+  <data name="BtnResetColors" xml:space="preserve">
+    <value>Tema renklerine sıfırla</value>
+  </data>
+
+  <!-- ===== GÖRSEL / SES ===== -->
+  <data name="Card_ImagesTitle" xml:space="preserve">
+    <value>Görseller</value>
+  </data>
+  <data name="Card_ImagesSubtitle" xml:space="preserve">
+    <value>Popup'ta kullanılacak avatar dosyası. "default" yazarsanız gömülü varsayılan resim kullanılır.</value>
+  </data>
+  <data name="Check_UseAvatar" xml:space="preserve">
+    <value>Özel avatar kullan</value>
+  </data>
+  <data name="Label_AvatarFile" xml:space="preserve">
+    <value>Avatar dosyası</value>
+  </data>
+  <data name="Label_AvatarPreview" xml:space="preserve">
+    <value>Önizleme</value>
+  </data>
+  <data name="BtnBrowse" xml:space="preserve">
+    <value>Gözat</value>
+  </data>
+  <data name="BtnDefaultAvatar" xml:space="preserve">
+    <value>Varsayılan</value>
+  </data>
+  <data name="Card_SoundTitle" xml:space="preserve">
+    <value>Bildirim Sesi</value>
+  </data>
+  <data name="Card_SoundSubtitle" xml:space="preserve">
+    <value>Popup açılırken çalınacak ses (WAV veya MP3).</value>
+  </data>
+  <data name="Check_PlaySound" xml:space="preserve">
+    <value>Bildirim sesi çal</value>
+  </data>
+  <data name="Label_SoundFile" xml:space="preserve">
+    <value>Ses dosyası</value>
+  </data>
+  <data name="BtnListen" xml:space="preserve">
+    <value>Dinle</value>
+  </data>
+
+  <!-- ===== DAVRANIŞ ===== -->
+  <data name="Card_TimingTitle" xml:space="preserve">
+    <value>Zamanlama</value>
+  </data>
+  <data name="Card_TimingSubtitle" xml:space="preserve">
+    <value>Ekranda kalma süresi ve giriş animasyonu.</value>
+  </data>
+  <data name="Label_DisplaySeconds" xml:space="preserve">
+    <value>Gösterim (sn, 0 = süresiz)</value>
+  </data>
+  <data name="Label_AnimationSpeed" xml:space="preserve">
+    <value>Animasyon hızı</value>
+  </data>
+  <data name="Label_Opacity" xml:space="preserve">
+    <value>Opaklık</value>
+  </data>
+  <data name="Card_FontsTitle" xml:space="preserve">
+    <value>Yazı Tipleri</value>
+  </data>
+  <data name="Card_FontsSubtitle" xml:space="preserve">
+    <value>Popup üzerindeki metinlerin punto boyutları.</value>
+  </data>
+  <data name="Label_FontTitle" xml:space="preserve">
+    <value>Başlık boyutu</value>
+  </data>
+  <data name="Label_FontName" xml:space="preserve">
+    <value>İsim boyutu</value>
+  </data>
+  <data name="Label_FontMessage" xml:space="preserve">
+    <value>Mesaj boyutu</value>
+  </data>
+  <data name="Label_FontButton" xml:space="preserve">
+    <value>Buton boyutu</value>
+  </data>
+
+  <!-- ===== KONUMLAR ===== -->
+  <data name="Pos_BottomRight" xml:space="preserve">
+    <value>Sağ Alt</value>
+  </data>
+  <data name="Pos_BottomLeft" xml:space="preserve">
+    <value>Sol Alt</value>
+  </data>
+  <data name="Pos_TopRight" xml:space="preserve">
+    <value>Sağ Üst</value>
+  </data>
+  <data name="Pos_TopLeft" xml:space="preserve">
+    <value>Sol Üst</value>
+  </data>
+
+  <!-- ===== TEPSİ MENÜSÜ ===== -->
+  <data name="Tray_OpenSettings" xml:space="preserve">
+    <value>Ayarları aç</value>
+  </data>
+  <data name="Tray_Reminders" xml:space="preserve">
+    <value>Hatırlatıcılar...</value>
+  </data>
+  <data name="Tray_TestPopup" xml:space="preserve">
+    <value>Şimdi test et</value>
+  </data>
+  <data name="Tray_Pause" xml:space="preserve">
+    <value>Tüm hatırlatıcıları duraklat</value>
+  </data>
+  <data name="Tray_Startup" xml:space="preserve">
+    <value>Windows ile başlat</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Çıkış</value>
+  </data>
+  <data name="Tray_TextActive" xml:space="preserve">
+    <value>Retro Popup</value>
+  </data>
+  <data name="Tray_TextPaused" xml:space="preserve">
+    <value>Retro Popup (duraklatıldı)</value>
+  </data>
+
+  <!-- ===== POPUP / SNOOZE ===== -->
+  <data name="SnoozeButtonDefault" xml:space="preserve">
+    <value>Ertele</value>
+  </data>
+  <data name="SnoozeHour" xml:space="preserve">
+    <value>{0} saat</value>
+  </data>
+  <data name="SnoozeMinute" xml:space="preserve">
+    <value>{0} dk</value>
+  </data>
+
+  <!-- ===== HATIRLATICI / REMINDER ===== -->
+  <data name="DefaultReminderTitle" xml:space="preserve">
+    <value>Hatırlatıcı</value>
+  </data>
+  <data name="DefaultButtonText" xml:space="preserve">
+    <value>Tamam</value>
+  </data>
+  <data name="EmptyListText" xml:space="preserve">
+    <value>Henüz hatırlatıcı yok.&#xA;Aşağıdan yeni bir hatırlatıcı ekleyin.</value>
+  </data>
+  <data name="BtnRemNew" xml:space="preserve">
+    <value>Yeni</value>
+  </data>
+  <data name="BtnRemDelete" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="BtnRemTest" xml:space="preserve">
+    <value>Şimdi Tetikle</value>
+  </data>
+  <data name="Card_RemindersTitle" xml:space="preserve">
+    <value>Hatırlatıcı Listesi</value>
+  </data>
+  <data name="Card_RemindersSubtitle" xml:space="preserve">
+    <value>Bir hatırlatıcı seçip düzenleyin; değişiklikler Kaydet'e basınca hemen uygulanır.</value>
+  </data>
+  <data name="Check_RemEnabled" xml:space="preserve">
+    <value>Hatırlatıcı etkin</value>
+  </data>
+  <data name="BtnRemSave" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
+  <data name="BtnRemRevert" xml:space="preserve">
+    <value>Geri Al</value>
+  </data>
+  <data name="Card_RemEditorTitle" xml:space="preserve">
+    <value>Yeni Hatırlatıcı</value>
+  </data>
+  <data name="Card_RemEditorSubtitle" xml:space="preserve">
+    <value>Günlük saatleri virgülle ayırın: 09:00, 13:30. Boş bırakılan alanlar popup'ta görünmez.</value>
+  </data>
+  <data name="Label_RemTitle" xml:space="preserve">
+    <value>Başlık</value>
+  </data>
+  <data name="Label_RemName" xml:space="preserve">
+    <value>İsim</value>
+  </data>
+  <data name="Label_RemMessage" xml:space="preserve">
+    <value>Mesaj</value>
+  </data>
+  <data name="Label_RemButton" xml:space="preserve">
+    <value>Buton yazısı</value>
+  </data>
+  <data name="Label_RemAction" xml:space="preserve">
+    <value>Açılacak URL</value>
+  </data>
+  <data name="Label_RemKind" xml:space="preserve">
+    <value>Zamanlama</value>
+  </data>
+  <data name="Label_RemDays" xml:space="preserve">
+    <value>Günler</value>
+  </data>
+  <data name="Label_RemInterval" xml:space="preserve">
+    <value>Aralık</value>
+  </data>
+  <data name="Label_RemActiveHours" xml:space="preserve">
+    <value>Aktif saatler</value>
+  </data>
+  <data name="Label_RemActiveWindow" xml:space="preserve">
+    <value>Başlangıç – bitiş</value>
+  </data>
+  <data name="Label_RemTimes" xml:space="preserve">
+    <value>Saatler</value>
+  </data>
+  <data name="Label_RemDateTime" xml:space="preserve">
+    <value>Tarih / saat</value>
+  </data>
+  <data name="Hint_RemTimes" xml:space="preserve">
+    <value>Saatleri virgülle ayırın: 09:00, 13:30</value>
+  </data>
+
+  <!-- Gün kısaltmaları -->
+  <data name="DayShort_Pzt" xml:space="preserve">
+    <value>Pzt</value>
+  </data>
+  <data name="DayShort_Sal" xml:space="preserve">
+    <value>Sal</value>
+  </data>
+  <data name="DayShort_Car" xml:space="preserve">
+    <value>Çar</value>
+  </data>
+  <data name="DayShort_Per" xml:space="preserve">
+    <value>Per</value>
+  </data>
+  <data name="DayShort_Cum" xml:space="preserve">
+    <value>Cum</value>
+  </data>
+  <data name="DayShort_Cmt" xml:space="preserve">
+    <value>Cmt</value>
+  </data>
+  <data name="DayShort_Paz" xml:space="preserve">
+    <value>Paz</value>
+  </data>
+
+  <!-- Zamanlama türleri -->
+  <data name="RemKind_OneTime" xml:space="preserve">
+    <value>Tek seferlik (tarih + saat)</value>
+  </data>
+  <data name="RemKind_Daily" xml:space="preserve">
+    <value>Her gün / seçili günler</value>
+  </data>
+  <data name="RemKind_Interval" xml:space="preserve">
+    <value>Belirli aralıklarla</value>
+  </data>
+
+  <!-- ===== UYGULAMA BÖLÜMÜ ===== -->
+  <data name="Card_AppTitle" xml:space="preserve">
+    <value>Uygulama</value>
+  </data>
+  <data name="Card_AppSubtitle" xml:space="preserve">
+    <value>Uygulama tepside çalışır; ana penceresi yoktur.</value>
+  </data>
+  <data name="Label_Language" xml:space="preserve">
+    <value>Dil</value>
+  </data>
+  <data name="Card_HowItWorksTitle" xml:space="preserve">
+    <value>Nasıl çalışır?</value>
+  </data>
+  <data name="Check_AppStartup" xml:space="preserve">
+    <value>Windows ile birlikte başlat (arka planda, tepside)</value>
+  </data>
+  <data name="Check_AppPaused" xml:space="preserve">
+    <value>Tüm hatırlatıcıları duraklat</value>
+  </data>
+  <data name="Label_Snooze1" xml:space="preserve">
+    <value>Erteleme 1 (dk)</value>
+  </data>
+  <data name="Label_Snooze2" xml:space="preserve">
+    <value>Erteleme 2 (dk, 0 = yok)</value>
+  </data>
+  <data name="Info_AppStartup" xml:space="preserve">
+    <value>Windows ile başlat seçeneği kaydedildiğinde yalnızca bu kullanıcı için otomatik başlatma kaydı eklenir; uygulama --tray parametresiyle sessizce açılır. Tepsi simgesine çift tıklayarak bu ayarları her zaman açabilirsiniz. Duraklat seçeneği açıkken veya hatırlatıcı pasifken popup gösterilmez. Popup'ta iki erteleme düğmesi gösterilir (ör. 5 dk ve 1 saat); ikinci süre 0 ise yalnızca ilki görünür.</value>
+  </data>
+  <data name="Label_Uninstall" xml:space="preserve">
+    <value>Kaldırma</value>
+  </data>
+  <data name="BtnUninstall" xml:space="preserve">
+    <value>RetroPopup'ı Kaldır</value>
+  </data>
+  <data name="Msg_UninstallConfirmTitle" xml:space="preserve">
+    <value>RetroPopup'ı Kaldır</value>
+  </data>
+  <data name="Msg_UninstallConfirmBody" xml:space="preserve">
+    <value>RetroPopup kapatılacak; ayarları, hatırlatıcıları, başlangıç kaydı ve kullanıcı verileri silinecek. Uygulama klasörü (RetroPopup.exe ve uninstall.bat) otomatik silinmez. Devam edilsin mi?</value>
+  </data>
+  <data name="Msg_UninstallManualTitle" xml:space="preserve">
+    <value>RetroPopup'ı Kaldır</value>
+  </data>
+  <data name="Msg_UninstallManualBody" xml:space="preserve">
+    <value>uninstall.bat başlatılamadı. uninstall.bat dosyasını RetroPopup.exe'nin yanına koyup elle çalıştırın.</value>
+  </data>
+
+  <!-- Editör durumları -->
+  <data name="EditorTitleNew" xml:space="preserve">
+    <value>Yeni Hatırlatıcı</value>
+  </data>
+  <data name="EditorTitleEdit" xml:space="preserve">
+    <value>Hatırlatıcıyı Düzenle</value>
+  </data>
+  <data name="DefaultRemTitleInEditor" xml:space="preserve">
+    <value>Hatırlatıcı</value>
+  </data>
+  <data name="DefaultRemMessageInEditor" xml:space="preserve">
+    <value>Zamanı geldi!</value>
+  </data>
+  <data name="DefaultRemButtonInEditor" xml:space="preserve">
+    <value>Tamam</value>
+  </data>
+  <data name="Status_NewRem" xml:space="preserve">
+    <value>Yeni hatırlatıcı — bilgileri girip Kaydet'e basın.</value>
+  </data>
+  <data name="Status_EditRem" xml:space="preserve">
+    <value>Değişiklikleri Kaydet'e basarak uygulayın.</value>
+  </data>
+  <data name="Status_Saved" xml:space="preserve">
+    <value>Kaydedildi ve hemen uygulandı.</value>
+  </data>
+
+  <!-- Liste çizimi -->
+  <data name="DrawItem_Passive" xml:space="preserve">
+    <value>[Pasif] </value>
+  </data>
+  <data name="DrawItem_NoTitle" xml:space="preserve">
+    <value>(başlıksız)</value>
+  </data>
+  <data name="DrawItem_PassiveStatus" xml:space="preserve">
+    <value>Pasif</value>
+  </data>
+  <data name="DrawItem_Now" xml:space="preserve">
+    <value>şimdi</value>
+  </data>
+  <data name="DrawItem_SnoozedUntil" xml:space="preserve">
+    <value>  ·  Ertelendi: {0}</value>
+  </data>
+  <data name="DrawItem_Tomorrow" xml:space="preserve">
+    <value>yarın {0:HH:mm}</value>
+  </data>
+  <data name="DrawItem_Yesterday" xml:space="preserve">
+    <value>dün {0:HH:mm}</value>
+  </data>
+
+  <!-- Zamanlama açıklamaları -->
+  <data name="Schedule_OneTimeWithDate" xml:space="preserve">
+    <value>Tek seferlik · {0}</value>
+  </data>
+  <data name="Schedule_OneTimeNoDate" xml:space="preserve">
+    <value>Tek seferlik · tarih yok</value>
+  </data>
+  <data name="Schedule_Completed" xml:space="preserve">
+    <value> · tamamlandı</value>
+  </data>
+  <data name="Schedule_EveryDay" xml:space="preserve">
+    <value>Her gün</value>
+  </data>
+  <data name="Schedule_Weekdays" xml:space="preserve">
+    <value>Hafta içi</value>
+  </data>
+  <data name="Schedule_Weekend" xml:space="preserve">
+    <value>Hafta sonu</value>
+  </data>
+  <data name="Schedule_EveryIntervalHour" xml:space="preserve">
+    <value>Her {0} saatte bir</value>
+  </data>
+  <data name="Schedule_EveryIntervalMinute" xml:space="preserve">
+    <value>Her {0} dakikada bir</value>
+  </data>
+  <data name="Schedule_UnitMinute" xml:space="preserve">
+    <value>dakika</value>
+  </data>
+  <data name="Schedule_UnitHour" xml:space="preserve">
+    <value>saat</value>
+  </data>
+  <data name="Schedule_Separator" xml:space="preserve">
+    <value>–</value>
+  </data>
+
+  <!-- ===== MESAJ KUTULARI ===== -->
+  <data name="Msg_SaveErrorTitle" xml:space="preserve">
+    <value>Retro Popup</value>
+  </data>
+  <data name="Msg_SaveErrorBody" xml:space="preserve">
+    <value>Ayarlar kaydedilemedi:
+{0}</value>
+  </data>
+  <data name="MsgBox_PastTimeTitle" xml:space="preserve">
+    <value>Geçmiş zaman</value>
+  </data>
+  <data name="MsgBox_PastTimeBody" xml:space="preserve">
+    <value>Seçilen tarih ve saat geçmişte. Kaydedilirse hatırlatıcı hemen gösterilir. Devam edilsin mi?</value>
+  </data>
+  <data name="MsgBox_InvalidTimeTitle" xml:space="preserve">
+    <value>Geçersiz saat</value>
+  </data>
+  <data name="MsgBox_InvalidTimeBody" xml:space="preserve">
+    <value>Geçersiz saat: "{0}". Örnek biçim: 09:00 veya 13:30</value>
+  </data>
+  <data name="MsgBox_MissingTimeTitle" xml:space="preserve">
+    <value>Eksik saat</value>
+  </data>
+  <data name="MsgBox_MissingTimeBody" xml:space="preserve">
+    <value>En az bir saat girin (ör. 09:00).</value>
+  </data>
+  <data name="MsgBox_MissingDaysTitle" xml:space="preserve">
+    <value>Eksik gün</value>
+  </data>
+  <data name="MsgBox_MissingDaysBody" xml:space="preserve">
+    <value>En az bir gün seçin.</value>
+  </data>
+  <data name="MsgBox_SelectReminderTitle" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="MsgBox_SelectReminderBody" xml:space="preserve">
+    <value>Önce listeden bir hatırlatıcı seçin.</value>
+  </data>
+  <data name="MsgBox_DeleteTitle" xml:space="preserve">
+    <value>Hatırlatıcıyı sil</value>
+  </data>
+  <data name="MsgBox_DeleteBody" xml:space="preserve">
+    <value>{0} silinsin mi?</value>
+  </data>
+  <data name="MsgBox_DeleteNameThis" xml:space="preserve">
+    <value>Bu hatırlatıcı</value>
+  </data>
+  <data name="PopupConfig_DefaultTitle" xml:space="preserve">
+    <value>1 Yeni iletiniz var</value>
+  </data>
+  <data name="PopupConfig_DefaultMessage" xml:space="preserve">
+    <value>Şimdi kamera açtı.</value>
+  </data>
+  <data name="PopupConfig_DefaultButtonText" xml:space="preserve">
+    <value>Ayça_22 - Konuşma</value>
+  </data>
+  <data name="FileFilter_AllFiles" xml:space="preserve">
+    <value>Tüm Dosyalar|*.*</value>
+  </data>
+  <data name="Dialog_SelectFile" xml:space="preserve">
+    <value>Dosya seç</value>
+  </data>
+  <data name="FileFilter_Image" xml:space="preserve">
+    <value>Resim|*.png;*.jpg;*.jpeg;*.bmp;*.gif</value>
+  </data>
+  <data name="FileFilter_Sound" xml:space="preserve">
+    <value>Ses|*.wav;*.mp3</value>
+  </data>
+</root>
