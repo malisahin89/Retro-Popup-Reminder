@@ -870,7 +870,7 @@ public sealed partial class SettingsForm
             ForeColor = MutedColor,
             Font = EditorFontHint,
         };
-        Add(string.Empty, hint, 34);
+        Add(string.Empty, hint, 72);
     }
 
     private void AddScheduleRow(int row, string label, Control input)
