@@ -57,12 +57,12 @@ The result is `publish/RetroPopup.exe`.
 
 ### Prebuilt download
 
-The [`build`](https://github.com/malisahin89/Retro-Popup-Reminder/tree/build) branch holds version 1.0.0 as [`RetroPopup.zip`](https://github.com/malisahin89/Retro-Popup-Reminder/raw/build/RetroPopup.zip). **It may be older than the source and lack features described here.**
+The [`build`](https://github.com/malisahin89/Retro-Popup-Reminder/tree/build) branch holds a prebuilt, self-contained build of version 1.0.0 (source commit `b87c60f`) as [`RetroPopup.zip`](https://github.com/malisahin89/Retro-Popup-Reminder/raw/build/RetroPopup.zip). Unzip it and run `RetroPopup.exe`.
 
 | File | Size (bytes) | MD5 |
 |------|--------------|-----|
-| `RetroPopup.zip` | 66,691,065 | `499F71E757DAF55E9DED7B0A20115B85` |
-| `RetroPopup.exe` | 163,483,366 | `9F8706B96E9813BDC54D93655493CBC6` |
+| `RetroPopup.zip` | 66,640,775 | `F7EED377E36CAED9E3892E2393EEF772` |
+| `RetroPopup.exe` | 163,909,350 | `87810883A4A744E3E7BDA987E4073F19` |
 
 ```powershell
 Get-FileHash .\RetroPopup.zip -Algorithm MD5
