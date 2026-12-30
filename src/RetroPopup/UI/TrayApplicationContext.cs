@@ -37,6 +37,9 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private SettingsForm? _settingsForm;
     private bool _exiting;
 
+    /// <summary>En son uygulanan duraklatma durumu; ayarlar uygulanınca devam edilip edilmediğini anlamak için.</summary>
+    private bool _appliedPaused;
+
     public TrayApplicationContext()
     {
         _appliedLanguage = Strings.CurrentLanguageCode;
@@ -92,9 +95,10 @@ internal sealed class TrayApplicationContext : ApplicationContext
             old.Dispose();
         }
 
-        _menuPause = new ToolStripMenuItem(Strings.Get("Tray_Pause"));
+        // İşaretler burada atanır: menü her yeniden kurulduğunda doğru durumu göstersin.
+        _menuPause = new ToolStripMenuItem(Strings.Get("Tray_Pause")) { Checked = _store.Paused };
         _menuPause.Click += (_, _) => TogglePause();
-        _menuStartup = new ToolStripMenuItem(Strings.Get("Tray_Startup"));
+        _menuStartup = new ToolStripMenuItem(Strings.Get("Tray_Startup")) { Checked = StartupManager.IsEnabled() };
         _menuStartup.Click += (_, _) => ToggleStartup();
 
         _menuBoldFont?.Dispose();
@@ -134,6 +138,8 @@ internal sealed class TrayApplicationContext : ApplicationContext
     {
         bool newPaused = !_store.Paused;
         _store.Paused = newPaused;
+        _appliedPaused = newPaused;
+        _settingsForm?.SetPaused(newPaused);
 
         if (!newPaused)
             SuppressMissed(DateTime.Now);
@@ -174,6 +180,9 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
     private void TrySaveStore()
     {
+        // Ayarlar açıkken oluşan durum, kaydedilecek kopyada da bulunsun; yoksa kaydedince kaybolur.
+        _settingsForm?.SyncRuntimeState(_store);
+
         try
         {
             ReminderStoreManager.Save(_store);
@@ -195,7 +204,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private void OnReminderDue(ReminderDueEventArgs e)
     {
         if (_exiting) return;
-        if (_queue.TryEnqueue(e.Reminder, e.SnoozeReopened, _activeReminderId))
+        if (_queue.TryEnqueue(e.Reminder, e.SnoozeReopened, _activeReminderId, e.PreviousTriggeredAt))
             PumpQueue();
     }
 
@@ -207,7 +216,9 @@ internal sealed class TrayApplicationContext : ApplicationContext
         var queued = _queue.Dequeue();
         var reminder = queued.Reminder;
 
-        var resolved = PopupConfigResolver.ResolveForDisplay(_style, reminder, _store);
+        var context = PlaceholderContext.ForReminder(reminder, _store.Tags);
+        context.LastTriggeredAt = queued.PreviousTriggeredAt;
+        var resolved = PopupConfigResolver.ResolveForDisplay(_style, reminder, _store, context);
         var cfg = resolved.Config;
 
         Guid reminderId = reminder.Id;
@@ -274,8 +285,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         switch (action.Kind)
         {
             case ReminderActionKind.Url:
-                if (!string.IsNullOrWhiteSpace(action.Target))
-                    OpenUrl(action.Target.Trim());
+                OpenUrl(action);
                 break;
 
             case ReminderActionKind.Program:
@@ -307,9 +317,10 @@ internal sealed class TrayApplicationContext : ApplicationContext
         string args = action.Arguments ?? string.Empty;
 
         string confirmText = Strings.Get("Action_ConfirmProgramBody",
-            string.IsNullOrWhiteSpace(action.Label) ? target : action.Label, target, args);
+            LaunchPolicy.ForDisplay(string.IsNullOrWhiteSpace(action.Label) ? target : action.Label, 80),
+            LaunchPolicy.ForDisplay(target), LaunchPolicy.ForDisplay(args));
         DialogResult answer = MessageBox.Show(confirmText, Strings.Get("Action_ConfirmProgramTitle"),
-            MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
         if (answer != DialogResult.Yes) return;
 
         try
@@ -333,10 +344,25 @@ internal sealed class TrayApplicationContext : ApplicationContext
         string target = Environment.ExpandEnvironmentVariables((action.Target ?? string.Empty).Trim());
         if (target.Length == 0) return;
 
-        if (!File.Exists(target) && !Directory.Exists(target))
+        // Ağ yolunda varlık kontrolü bile sunucuya bağlanır; önce onay alınır.
+        bool network = LaunchPolicy.IsNetworkPath(target);
+        if (network && !ConfirmOpen(target)) return;
+
+        bool isDirectory = Directory.Exists(target);
+        if (!isDirectory && !File.Exists(target))
         {
             MessageBox.Show(Strings.Get("Action_TargetMissingBody", target),
                 Strings.Get("Action_WarningTitle"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        if (isDirectory)
+        {
+            // Sondaki ayırıcı, "klasör" yerine yanındaki "klasör.exe"nin çalışmasını engeller.
+            if (!Path.EndsInDirectorySeparator(target)) target += Path.DirectorySeparatorChar;
+        }
+        else if (!network && LaunchPolicy.FileNeedsConfirmation(target) && !ConfirmOpen(target))
+        {
             return;
         }
 
@@ -350,6 +376,10 @@ internal sealed class TrayApplicationContext : ApplicationContext
                 Strings.Get("Action_ErrorTitle"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
+
+    private static bool ConfirmOpen(string target) =>
+        MessageBox.Show(Strings.Get("Action_ConfirmOpenBody", LaunchPolicy.ForDisplay(target)), Strings.Get("Action_ConfirmOpenTitle"),
+            MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
 
     private void CloseAllPopups()
     {
@@ -402,7 +432,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         var styleEdit = CloneConfig(_style);
         var storeEdit = ReminderStoreManager.Clone(_store);
         bool startup = StartupManager.IsEnabled();
-        bool wasPaused = _store.Paused;
+        _appliedPaused = _store.Paused;
 
         var form = new SettingsForm(styleEdit, storeEdit, startup, section);
         form.LanguagePreviewChanged += ApplyLanguageLive;
@@ -425,15 +455,33 @@ internal sealed class TrayApplicationContext : ApplicationContext
             // böylece 'Kaydet ve Uygula' eski durumu geri yükleyip aynı popup'ı tekrar açmaz.
             _store = storeEdit;
 
-            if (wasPaused && !_store.Paused)
+            if (_appliedPaused && !_store.Paused)
                 SuppressMissed(DateTime.Now);
-            wasPaused = _store.Paused;
+            _appliedPaused = _store.Paused;
 
             _scheduler.OnResumedFromPause();
             RefreshTrayState();
             BuildMenu();
         }
+        void ApplyImportedStyle()
+        {
+            try
+            {
+                ConfigManager.Save(styleEdit);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(Strings.Get("Msg_SaveErrorBody", ex.Message), Strings.Get("Msg_SaveErrorTitle"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // Kopya: formda sonradan yapılan kaydedilmemiş değişiklikler popup'lara sızmasın.
+            _style = CloneConfig(styleEdit);
+            ApplyLanguageLive(_style.Language);
+        }
         form.RemindersApplied += ApplyRemindersLive;
+        form.GlobalSettingsImported += ApplyImportedStyle;
         _settingsForm = form;
         try
         {
@@ -461,7 +509,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
                 ApplyLanguageLive(_style.Language);
 
-                if (wasPaused && !_store.Paused)
+                if (_appliedPaused && !_store.Paused)
                     SuppressMissed(DateTime.Now);
 
                 _scheduler.OnResumedFromPause();
@@ -472,6 +520,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         {
             form.LanguagePreviewChanged -= ApplyLanguageLive;
             form.RemindersApplied -= ApplyRemindersLive;
+            form.GlobalSettingsImported -= ApplyImportedStyle;
             _settingsForm = null;
             try { form.Dispose(); } catch { }
         }
@@ -520,8 +569,12 @@ internal sealed class TrayApplicationContext : ApplicationContext
         return JsonSerializer.Deserialize<PopupConfig>(json) ?? new PopupConfig();
     }
 
-    private static void OpenUrl(string url)
+    private static void OpenUrl(PopupActionItem action)
     {
+        string url = (action.Target ?? string.Empty).Trim();
+        if (url.Length == 0) return;
+        if (LaunchPolicy.UrlNeedsConfirmation(url) && !ConfirmOpen(url)) return;
+
         try
         {
             Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });

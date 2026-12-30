@@ -320,24 +320,16 @@ public sealed partial class SettingsForm
     private List<ReminderAction> CloneEditorActions()
     {
         var list = _remActions.Where(a => a != null).Select(a => a.Clone()).ToList();
-        if (list.Count == 0)
-        {
-            string label = _txtRemButton?.Text ?? Strings.Get("DefaultButtonText");
-            string url = (_txtRemAction?.Text ?? string.Empty).Trim();
-            list.Add(new ReminderAction
-            {
-                Kind = url.Length > 0 ? ReminderActionKind.Url : ReminderActionKind.Close,
-                Label = label,
-                Target = url,
-            });
-        }
-        var first = list[0];
-        if (_txtRemButton != null)
-            first.Label = _txtRemButton.Text;
-        if (first.Kind == ReminderActionKind.Url && _txtRemAction != null)
-            first.Target = _txtRemAction.Text;
+        ReminderActionSync.ApplyFieldsToFirst(list, _txtRemButton?.Text, _txtRemAction?.Text);
         return list;
     }
+
+    /// <summary>
+    /// Buton metni ve adres alanlarına yazılanları ilk aksiyona işler. Listeyi değiştiren her
+    /// işlemden önce çağrılır; yoksa alanlar eski aksiyonla doldurulup yazılanlar kaybolur.
+    /// </summary>
+    private void SyncFirstActionFromFields() =>
+        ReminderActionSync.ApplyFieldsToFirst(_remActions, _txtRemButton?.Text, _txtRemAction?.Text);
 
     private string DescribeAction(ReminderAction action)
     {
@@ -387,6 +379,10 @@ public sealed partial class SettingsForm
         _loadingReminder = true;
         try
         {
+            // Close'da da açık kalır: adres yazılınca aksiyon Url'ye dönüşür.
+            if (_txtRemAction != null)
+                _txtRemAction.Enabled = _remActions.Count == 0 || ReminderActionSync.UsesUrlField(_remActions[0].Kind);
+
             if (syncLegacy && _txtRemButton != null && _txtRemAction != null)
             {
                 var first = _remActions.Count > 0 ? _remActions[0] : null;
@@ -394,7 +390,6 @@ public sealed partial class SettingsForm
                 {
                     _txtRemButton.Text = first.Label ?? string.Empty;
                     _txtRemAction.Text = first.Kind == ReminderActionKind.Url ? first.Target ?? string.Empty : string.Empty;
-                    _txtRemAction.Enabled = first.Kind == ReminderActionKind.Url;
                 }
             }
         }
@@ -425,10 +420,11 @@ public sealed partial class SettingsForm
     {
         var action = new ReminderAction { Kind = ReminderActionKind.Url };
         if (!ShowActionDialog(action, isNew: true)) return;
+        SyncFirstActionFromFields();
         _remActions.Add(action);
+        // Önce liste yenilenir; yeni öğe eklenmeden seçilirse SelectedIndex hata verir.
+        RefreshActionList(syncLegacy: false);
         _lstRemActions.SelectedIndex = _remActions.Count - 1;
-        RefreshActionList(syncLegacy: _remActions.Count == 1);
-        UpdatePlaceholderWarning();
         RefreshPreviewIfReminders();
     }
 
@@ -436,6 +432,7 @@ public sealed partial class SettingsForm
     {
         int index = _lstRemActions?.SelectedIndex ?? -1;
         if (index < 0 || index >= _remActions.Count) return;
+        SyncFirstActionFromFields();
         var copy = _remActions[index].Clone();
         if (!ShowActionDialog(copy, isNew: false)) return;
         bool first = index == 0;
@@ -449,18 +446,9 @@ public sealed partial class SettingsForm
     {
         int index = _lstRemActions?.SelectedIndex ?? -1;
         if (index < 0 || index >= _remActions.Count) return;
+        SyncFirstActionFromFields();
         _remActions.RemoveAt(index);
-        if (_remActions.Count == 0)
-        {
-            string label = _txtRemButton?.Text ?? Strings.Get("DefaultButtonText");
-            string url = _txtRemAction?.Text ?? string.Empty;
-            _remActions.Add(new ReminderAction
-            {
-                Kind = string.IsNullOrWhiteSpace(url) ? ReminderActionKind.Close : ReminderActionKind.Url,
-                Label = label,
-                Target = url,
-            });
-        }
+        if (_remActions.Count == 0) SyncFirstActionFromFields(); // en az bir düğme kalır
         RefreshActionList(syncLegacy: index == 0 || _remActions.Count == 1);
         UpdatePlaceholderWarning();
         RefreshPreviewIfReminders();
@@ -471,6 +459,7 @@ public sealed partial class SettingsForm
         int index = _lstRemActions?.SelectedIndex ?? -1;
         int target = index + delta;
         if (index < 0 || target < 0 || target >= _remActions.Count) return;
+        SyncFirstActionFromFields();
         (_remActions[index], _remActions[target]) = (_remActions[target], _remActions[index]);
         _lstRemActions!.SelectedIndex = target;
         RefreshActionList(syncLegacy: index == 0 || target == 0);

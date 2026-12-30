@@ -71,10 +71,12 @@ public static class PopupConfigResolver
                 },
             };
 
+        var plan = SnoozeService.Resolve(store, reminder);
         var actions = new List<PopupActionItem>();
         foreach (var action in rawActions)
         {
-            if (action == null) continue;
+            // Sınır dolduysa Ertele aksiyonu popup'ı kapatır ama ertelemez; hiç gösterilmez.
+            if (plan.MaxReached && action.Kind == ReminderActionKind.Snooze) continue;
             CollectUnknown(action.Label);
             CollectUnknown(action.Target);
             CollectUnknown(action.Arguments);
@@ -93,7 +95,15 @@ public static class PopupConfigResolver
             });
         }
 
-        var plan = SnoozeService.Resolve(store, reminder);
+        if (actions.Count == 0)
+        {
+            actions.Add(new PopupActionItem
+            {
+                Kind = ReminderActionKind.Close,
+                Label = DefaultActionLabel(ReminderActionKind.Close),
+            });
+        }
+
         var snoozes = new List<PopupSnoozeItem>();
         foreach (var snooze in plan.Buttons)
         {

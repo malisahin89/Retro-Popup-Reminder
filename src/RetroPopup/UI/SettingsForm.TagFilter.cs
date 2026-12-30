@@ -258,19 +258,25 @@ public sealed partial class SettingsForm
         return result;
     }
 
+    /// <summary>
+    /// Toplu işlem düzenleyiciyi yeniden yükleyecekse kaydedilmemiş değişiklikleri sorar.
+    /// Seçim önceden alınmış olmalı: "Evet" listeyi yenileyip seçimi değiştirir.
+    /// </summary>
+    private bool ConfirmBulkOverEditor(List<Reminder> selected) =>
+        _editingReminder == null || !selected.Contains(_editingReminder) || ConfirmDiscardEditorChanges();
+
     private void BulkSetEnabled(bool enabled)
     {
         var selected = GetSelectedReminders();
         if (selected.Count == 0) return;
+        if (!ConfirmBulkOverEditor(selected)) return;
         var now = DateTime.Now;
         foreach (var reminder in selected)
         {
             if (!enabled) { reminder.Enabled = false; continue; }
             if (reminder.Enabled) continue;
             reminder.Enabled = true;
-            reminder.LastTriggeredAt = now;
-            if (reminder.SnoozeUntil.HasValue && reminder.SnoozeUntil.Value <= now)
-                reminder.SnoozeUntil = null;
+            ReminderRuntimeState.ResetForReenable(reminder, now);
         }
         RemindersApplied?.Invoke();
         RefreshReminderList(selected[0].Id);
@@ -283,6 +289,8 @@ public sealed partial class SettingsForm
     {
         var selected = GetSelectedReminders();
         if (selected.Count == 0) return;
+        // Silme, seçimden bağımsız olarak düzenleyiciyi her zaman yeniden yükler.
+        if (!ConfirmDiscardEditorChanges()) return;
         if (MessageBox.Show(this, Strings.Get("MsgBox_BulkDeleteBody", selected.Count),
                 Strings.Get("MsgBox_BulkDeleteTitle"), MessageBoxButtons.YesNo, MessageBoxIcon.Question)
             != DialogResult.Yes) return;
@@ -327,6 +335,7 @@ public sealed partial class SettingsForm
                 Strings.Get("MsgBox_SelectReminderTitle"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
+        if (!ConfirmBulkOverEditor(selected)) return;
 
         using var dialog = new Form
         {
@@ -397,6 +406,7 @@ public sealed partial class SettingsForm
                 Strings.Get("MsgBox_SelectReminderTitle"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
+        if (!ConfirmBulkOverEditor(selected)) return;
 
         using var dialog = new Form
         {

@@ -16,7 +16,7 @@ public static class NotificationSound
 
     public static void Play(string? path)
     {
-        if (string.IsNullOrWhiteSpace(path)) return;
+        if (string.IsNullOrWhiteSpace(path) || LaunchPolicy.IsNetworkPath(path)) return;
 
         string fullPath;
         try

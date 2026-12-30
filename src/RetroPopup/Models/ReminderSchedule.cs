@@ -65,6 +65,15 @@ public static class ReminderSchedule
         return Math.Clamp(seconds, 1, MaxIntervalSeconds);
     }
 
+    /// <summary>Zamanlama kuralının özeti; iki kaydın aynı kurala sahip olup olmadığını karşılaştırmak için.</summary>
+    public static string Signature(Reminder reminder) => reminder.Kind switch
+    {
+        ScheduleKind.OneTime => $"O|{reminder.OneTimeAt:yyyyMMddHHmmss}",
+        ScheduleKind.Daily => $"D|{string.Join(",", GetTimes(reminder).Select(FormatTime))}|{string.Join(",", GetDays(reminder).OrderBy(d => (int)d))}",
+        ScheduleKind.Interval => $"I|{GetIntervalSeconds(reminder)}|{reminder.UseActiveHours}|{(reminder.UseActiveHours ? reminder.ActiveFrom + "-" + reminder.ActiveTo : string.Empty)}",
+        _ => $"C|{string.Join(",", (reminder.Sources ?? new List<Guid>()).Distinct().OrderBy(s => s))}|{reminder.SourceRule}|{reminder.DelaySeconds}|{reminder.CountFrom}|{reminder.CountAutoDismiss}",
+    };
+
     public static List<TimeSpan> GetTimes(Reminder reminder)
     {
         var result = new List<TimeSpan>();

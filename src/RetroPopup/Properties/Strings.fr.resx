@@ -1013,6 +1013,12 @@
   <data name="ActionKind_CloseAll" xml:space="preserve">
     <value>Fermer tous les popups</value>
   </data>
+  <data name="Action_ConfirmOpenBody" xml:space="preserve">
+    <value>Ouvrir cette cible ? Continuez uniquement si vous faites confiance à sa source.&#10;&#10;{0}</value>
+  </data>
+  <data name="Action_ConfirmOpenTitle" xml:space="preserve">
+    <value>Ouvrir la cible</value>
+  </data>
   <data name="Action_ConfirmProgramBody" xml:space="preserve">
     <value>Exécuter « {0} » ?&#10;&#10;Programme : {1}&#10;Arguments : {2}</value>
   </data>
@@ -1488,7 +1494,7 @@
     <value>Une étiquette portant ce nom existe déjà.</value>
   </data>
   <data name="Check_ExportShareMode" xml:space="preserve">
-    <value>Pour partager : ne pas exporter report, compteurs et état de pause</value>
+    <value>Partage : sans état personnel ni chemins son/image</value>
   </data>
   <data name="ThemeName_Windows95" xml:space="preserve">
     <value>Windows 95/98</value>

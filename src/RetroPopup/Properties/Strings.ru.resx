@@ -1013,6 +1013,12 @@
   <data name="ActionKind_CloseAll" xml:space="preserve">
     <value>Закрыть все окна</value>
   </data>
+  <data name="Action_ConfirmOpenBody" xml:space="preserve">
+    <value>Открыть этот объект? Продолжайте, только если доверяете источнику.&#10;&#10;{0}</value>
+  </data>
+  <data name="Action_ConfirmOpenTitle" xml:space="preserve">
+    <value>Открытие объекта</value>
+  </data>
   <data name="Action_ConfirmProgramBody" xml:space="preserve">
     <value>Запустить «{0}»?&#10;&#10;Программа: {1}&#10;Аргументы: {2}</value>
   </data>
@@ -1488,7 +1494,7 @@
     <value>Метка с таким именем уже существует.</value>
   </data>
   <data name="Check_ExportShareMode" xml:space="preserve">
-    <value>Для передачи: не экспортировать отсрочку, счётчики и паузу</value>
+    <value>Для отправки: без личного состояния и путей к звуку/фото</value>
   </data>
   <data name="ThemeName_Windows95" xml:space="preserve">
     <value>Windows 95/98</value>

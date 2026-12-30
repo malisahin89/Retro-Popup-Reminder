@@ -81,7 +81,7 @@ public class LocalizationTests
 
         var baseline = maps["Strings.en.resx"].Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray();
         Assert.NotEmpty(baseline);
-        Assert.Equal(527, baseline.Length);
+        Assert.Equal(529, baseline.Length);
 
         foreach (string file in files)
         {

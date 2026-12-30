@@ -52,11 +52,7 @@ public sealed partial class SettingsForm
         _config.ButtonText = Strings.LocalizeDefault("PopupConfig_DefaultButtonText", _config.ButtonText);
 
         foreach (var reminder in _store.Reminders)
-        {
-            reminder.Title = Strings.LocalizeDefault(new[] { "DefaultReminderTitle", "DefaultRemTitleInEditor" }, reminder.Title);
-            reminder.Message = Strings.LocalizeDefault(new[] { "DefaultRemMessageInEditor" }, reminder.Message);
-            reminder.ButtonText = Strings.LocalizeDefault(new[] { "DefaultButtonText", "DefaultRemButtonInEditor" }, reminder.ButtonText);
-        }
+            ReminderActionSync.LocalizeDefaults(reminder);
     }
 
     /// <summary>
@@ -66,6 +62,13 @@ public sealed partial class SettingsForm
     private void RebuildUiForLanguage()
     {
         var draft = CaptureReminderDraft();
+        // Kontrollerde hâlâ eski dildeki varsayılanlar var; çevrilmezse geri yazılırlar.
+        draft.Title = ReminderActionSync.LocalizeTitle(draft.Title);
+        draft.Message = ReminderActionSync.LocalizeMessage(draft.Message);
+        draft.ButtonText = ReminderActionSync.LocalizeButton(draft.ButtonText);
+        ReminderActionSync.LocalizeLabels(draft.Actions);
+
+        bool moreOpen = _remMoreOpen;
         string section = _currentSection;
 
         SuspendLayout();
@@ -84,10 +87,12 @@ public sealed partial class SettingsForm
             _sections.Clear();
 
             Text = Strings.Get("SettingsTitle");
+            _remMoreOpen = false; // yeni kart kapalı kurulur
             BuildUi();
             LoadValues();
             InitializeRemindersUi();
             RestoreReminderDraft(draft);
+            SetRemindersMore(moreOpen);
             SelectSection(_sections.ContainsKey(section) ? section : SectionGeneral);
             RefreshPreview();
 
@@ -276,7 +281,7 @@ public sealed partial class SettingsForm
     {
         using var dlg = new OpenFileDialog { Filter = filter, Title = Strings.Get("Dialog_SelectFile") };
         string current = PopupRenderer.ResolveImagePath(box.Text);
-        if (File.Exists(current))
+        if (!LaunchPolicy.IsNetworkPath(box.Text) && File.Exists(current))
         {
             try
             {
@@ -292,7 +297,7 @@ public sealed partial class SettingsForm
     private void PlaySoundPreview()
     {
         var path = _txtSound.Text.Trim();
-        if (!File.Exists(path)) return;
+        if (!LaunchPolicy.LocalFileExists(path)) return;
         NotificationSound.Play(path);
     }
 }

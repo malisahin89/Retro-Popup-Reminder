@@ -111,6 +111,43 @@ public class ReviewFixTests
     }
 
     [Fact]
+    public void Export_ShareMode_StripsFilePaths_AndImportKeepsReceiversOwn()
+    {
+        var store = new ReminderStore();
+        var preset = new ThemePreset
+        {
+            Id = Guid.NewGuid(), Name = "p",
+            Config = new PopupConfig { SoundPath = @"C:\Users\sender\p.wav", AvatarImagePath = @"C:\Users\sender\p.png" },
+        };
+        store.Presets.Add(preset);
+        store.Reminders.Add(new Reminder
+        {
+            Id = Guid.NewGuid(), Title = "x", Kind = ScheduleKind.Daily, PresetId = preset.Id,
+            AppearanceOverride = new AppearanceOverride { SoundPath = @"C:\Users\sender\r.wav", AvatarImagePath = "default" },
+        });
+        var config = new PopupConfig { SoundPath = @"C:\Users\sender\g.wav", AvatarImagePath = @"C:\Users\sender\g.png" };
+
+        var share = TransferService.BuildExport(store, config,
+            new ExportRequest { IncludeReminders = true, IncludePresets = true, IncludeGlobalSettings = true, ShareMode = true });
+        string json = TransferService.Serialize(share.Envelope);
+        Assert.DoesNotContain("sender", json);
+        // Gönderenin kendi ayarları değişmez.
+        Assert.Equal(@"C:\Users\sender\g.wav", config.SoundPath);
+        Assert.Equal(@"C:\Users\sender\p.wav", preset.Config.SoundPath);
+
+        var target = new ReminderStore();
+        var targetConfig = new PopupConfig { SoundPath = @"D:\mine.wav", AvatarImagePath = @"D:\mine.png" };
+        Assert.True(TransferService.ImportJson(target, targetConfig, json).Success);
+
+        Assert.Equal(@"D:\mine.wav", targetConfig.SoundPath);
+        Assert.Equal(@"D:\mine.png", targetConfig.AvatarImagePath);
+        Assert.Equal(@"D:\mine.wav", Assert.Single(target.Presets).Config.SoundPath);
+        var imported = Assert.Single(target.Reminders).AppearanceOverride!;
+        Assert.Null(imported.SoundPath);
+        Assert.Equal("default", imported.AvatarImagePath);
+    }
+
+    [Fact]
     public void AllThemes_HaveUniqueIdsAndDistinctPalettes()
     {
         var themes = ThemeCatalog.Themes;

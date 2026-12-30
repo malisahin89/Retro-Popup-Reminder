@@ -256,7 +256,7 @@ public sealed partial class SettingsForm
         listenSound.Click += (_, _) =>
         {
             var path = ResolveCurrentAppearanceConfig().SoundPath;
-            if (!string.IsNullOrWhiteSpace(path) && System.IO.File.Exists(path))
+            if (!string.IsNullOrWhiteSpace(path) && LaunchPolicy.LocalFileExists(path))
                 NotificationSound.Play(path);
         };
         var soundRow = MakePathRow(_txtRemSound, browseSound, listenSound);

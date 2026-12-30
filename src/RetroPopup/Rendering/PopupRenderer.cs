@@ -5,6 +5,7 @@ using System.IO;
 using RetroPopup.Properties;
 
 using RetroPopup.Models;
+using RetroPopup.Services;
 
 namespace RetroPopup.Rendering;
 
@@ -119,7 +120,8 @@ public sealed partial class PopupRenderer
             return LoadDefaultImage();
 
         string resolved = ResolveImagePath(trimmed);
-        if (File.Exists(resolved))
+        // Ham girdiye bakılır: uygulama ağ paylaşımından çalışıyorsa göreli yollar yine açılır.
+        if (!LaunchPolicy.IsNetworkPath(trimmed) && File.Exists(resolved))
         {
             try { return Image.FromFile(resolved); } catch { return null; }
         }

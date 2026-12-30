@@ -1013,6 +1013,12 @@
   <data name="ActionKind_CloseAll" xml:space="preserve">
     <value>Alle Popups schließen</value>
   </data>
+  <data name="Action_ConfirmOpenBody" xml:space="preserve">
+    <value>Dieses Ziel öffnen? Fahren Sie nur fort, wenn Sie der Quelle vertrauen.&#10;&#10;{0}</value>
+  </data>
+  <data name="Action_ConfirmOpenTitle" xml:space="preserve">
+    <value>Ziel öffnen</value>
+  </data>
   <data name="Action_ConfirmProgramBody" xml:space="preserve">
     <value>"{0}" ausführen?&#10;&#10;Programm: {1}&#10;Argumente: {2}</value>
   </data>
@@ -1488,7 +1494,7 @@
     <value>Ein Tag mit diesem Namen existiert bereits.</value>
   </data>
   <data name="Check_ExportShareMode" xml:space="preserve">
-    <value>Zum Teilen: Schlummern, Zähler und Pausenstatus nicht exportieren</value>
+    <value>Zum Teilen: ohne persönlichen Status und Ton-/Bildpfade</value>
   </data>
   <data name="ThemeName_Windows95" xml:space="preserve">
     <value>Windows 95/98</value>

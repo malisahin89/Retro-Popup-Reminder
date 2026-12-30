@@ -172,11 +172,7 @@ public sealed partial class SettingsForm
         }
 
         var target = reminder!;
-        string oldSignature = isNew ? string.Empty : ScheduleSignature(target);
-        string newSignature = ScheduleSignature(kind, oneTimeAt, times, days, intervalSeconds,
-            useActiveHours, activeFrom, activeTo, chainSources, sourceRule, delaySeconds,
-            countFrom, countAutoDismiss);
-        bool scheduleChanged = isNew || oldSignature != newSignature;
+        string oldSignature = isNew ? string.Empty : ReminderSchedule.Signature(target);
         bool wasEnabled = !isNew && target.Enabled;
 
         target.Title = title;
@@ -232,27 +228,15 @@ public sealed partial class SettingsForm
             target.CountAutoDismiss = true;
         }
 
-        if (scheduleChanged)
-        {
-            target.LastTriggeredAt = now;
-            target.SnoozeUntil = null;
-            target.Completed = false;
-            if (kind == ScheduleKind.Interval)
-                target.Anchor = ReminderSchedule.AlignAnchor(now, intervalSeconds);
-            if (kind == ScheduleKind.Chained)
-            {
-                target.PendingTriggers.Clear();
-                target.SatisfiedSources.Clear();
-            }
-        }
+        if (isNew || oldSignature != ReminderSchedule.Signature(target))
+            ReminderRuntimeState.ResetForScheduleChange(target, now);
 
+        // Pasifken kaçırılan tetiklemeleri toplu göstermemek için.
         if (!wasEnabled && target.Enabled)
-        {
-            // Pasifken kaçırılan tekrarlayan tetiklemeleri toplu göstermemek için.
-            target.LastTriggeredAt = now;
-            if (target.SnoozeUntil.HasValue && target.SnoozeUntil.Value <= now)
-                target.SnoozeUntil = null;
-        }
+            ReminderRuntimeState.ResetForReenable(target, now);
+
+        // Alanlara yazılanlar liste kopyasına da geçsin; yoksa aşağıdaki yenileme eskisini geri yazar.
+        _remActions = editorActions.Select(a => a.Clone()).ToList();
 
         _editingReminder = target;
         bool previous = _loadingReminder;
@@ -277,28 +261,6 @@ public sealed partial class SettingsForm
         HideReminderEditor();
     }
 
-    private List<Reminder> GetTransitiveDependents(Guid sourceId)
-    {
-        var result = new List<Reminder>();
-        var seen = new HashSet<Guid>();
-        var queue = new Queue<Guid>();
-        queue.Enqueue(sourceId);
-        while (queue.Count > 0)
-        {
-            var current = queue.Dequeue();
-            foreach (var r in _store.Reminders)
-            {
-                if (r.Id == current || !seen.Add(r.Id)) continue;
-                if (r.Sources != null && r.Sources.Contains(current))
-                {
-                    result.Add(r);
-                    queue.Enqueue(r.Id);
-                }
-            }
-        }
-        return result;
-    }
-
     private void DeleteSelectedReminder()
     {
         if (_lstReminders.SelectedIndices.Count > 1)
@@ -311,7 +273,7 @@ public sealed partial class SettingsForm
         var reminder = GetReminderAtListIndex(index);
         if (reminder == null) return;
         string name = string.IsNullOrWhiteSpace(reminder.Title) ? Strings.Get("MsgBox_DeleteNameThis") : $"\"{reminder.Title}\"";
-        var dependents = GetTransitiveDependents(reminder.Id);
+        var dependents = ChainEngine.GetTransitiveDependents(_store.Reminders, reminder.Id);
         var directDependents = dependents
             .Where(d => d.Sources != null && d.Sources.Contains(reminder.Id))
             .ToList();
@@ -426,25 +388,5 @@ public sealed partial class SettingsForm
 
         using var popup = new Program.PopupForm(display.Config, resolved: display);
         popup.ShowDialog(this);
-    }
-
-    private static string ScheduleSignature(Reminder reminder) =>
-        ScheduleSignature(reminder.Kind, reminder.OneTimeAt, reminder.Times, reminder.Days,
-            ReminderSchedule.GetIntervalSeconds(reminder), reminder.UseActiveHours,
-            reminder.ActiveFrom, reminder.ActiveTo, reminder.Sources, reminder.SourceRule,
-            reminder.DelaySeconds, reminder.CountFrom, reminder.CountAutoDismiss);
-
-    private static string ScheduleSignature(ScheduleKind kind, DateTime? oneTimeAt, List<string> times,
-        List<DayOfWeek> days, int intervalSeconds, bool useActiveHours, string activeFrom, string activeTo,
-        IEnumerable<Guid> sources, ChainSourceRule sourceRule, int delaySeconds,
-        ChainCountFrom countFrom, bool countAutoDismiss)
-    {
-        return kind switch
-        {
-            ScheduleKind.OneTime => $"O|{oneTimeAt:yyyyMMddHHmmss}",
-            ScheduleKind.Daily => $"D|{string.Join(",", times)}|{string.Join(",", days.OrderBy(d => (int)d))}",
-            ScheduleKind.Interval => $"I|{intervalSeconds}|{useActiveHours}|{(useActiveHours ? activeFrom + "-" + activeTo : string.Empty)}",
-            _ => $"C|{string.Join(",", sources.OrderBy(s => s))}|{sourceRule}|{delaySeconds}|{countFrom}|{countAutoDismiss}",
-        };
     }
 }

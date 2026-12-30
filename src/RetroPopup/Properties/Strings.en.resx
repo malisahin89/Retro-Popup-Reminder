@@ -1015,6 +1015,12 @@
   <data name="ActionKind_CloseAll" xml:space="preserve">
     <value>Close all popups</value>
   </data>
+  <data name="Action_ConfirmOpenBody" xml:space="preserve">
+    <value>Open this target? Continue only if you trust where it came from.&#10;&#10;{0}</value>
+  </data>
+  <data name="Action_ConfirmOpenTitle" xml:space="preserve">
+    <value>Open target</value>
+  </data>
   <data name="Action_ConfirmProgramBody" xml:space="preserve">
     <value>"{0}" is about to run.&#10;&#10;Program: {1}&#10;Arguments: {2}</value>
   </data>
@@ -1490,7 +1496,7 @@
     <value>A tag with this name already exists.</value>
   </data>
   <data name="Check_ExportShareMode" xml:space="preserve">
-    <value>For sharing: do not export snooze, counters and paused state</value>
+    <value>For sharing: leave out personal state and sound/image paths</value>
   </data>
   <data name="ThemeName_Windows95" xml:space="preserve">
     <value>Windows 95/98</value>

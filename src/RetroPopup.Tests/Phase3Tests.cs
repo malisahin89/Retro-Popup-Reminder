@@ -741,7 +741,8 @@ public class TransferServiceTests
         Assert.Equal(presetId, source.PresetId);
         Assert.Equal(7, source.TriggerCount);
         Assert.Equal(2, source.SnoozeCount);
-        Assert.Equal(new DateTime(2026, 3, 1, 8, 0, 0), source.LastTriggeredAt);
+        // Tekrarlayan kayıtta dosyadaki eski an korunmaz; yoksa içe aktarınca hemen açılır.
+        Assert.True(source.LastTriggeredAt > DateTime.Now.AddMinutes(-1));
 
         var dependent = targetStore.Reminders.Single(r => r.Id == dependentId);
         Assert.Equal(new List<Guid> { sourceId }, dependent.Sources);
@@ -962,7 +963,7 @@ public class TransferServiceTests
         Assert.Equal(new List<Guid> { tagId }, merged.TagIds);
         Assert.Equal(9, merged.TriggerCount);
         Assert.Equal(4, merged.SnoozeCount);
-        Assert.True(merged.Completed);
+        Assert.False(merged.Completed); // zamanlama değişti: eski kuralın tamamlanmışlığı taşınmaz
         Assert.Null(merged.OneTimeAt); // tanım alanı: içe aktarılan Daily kuralıyla gelir
         Assert.NotNull(merged.PendingTriggers);
 

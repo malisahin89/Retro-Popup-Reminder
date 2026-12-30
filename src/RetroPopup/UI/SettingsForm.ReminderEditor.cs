@@ -641,7 +641,8 @@ public sealed partial class SettingsForm
 
     private void BuildOneTimeRows(Reminder? source, Action<string, Control, int> Add)
     {
-        DateTime initial = source?.OneTimeAt ?? NextRoundHour();
+        // Seçici, Kind bilgisini kendi penceresi oluşunca düşürür; baştan düşürülmezse düzenleyici değişmiş görünür.
+        DateTime initial = DateTime.SpecifyKind(source?.OneTimeAt ?? NextRoundHour(), DateTimeKind.Unspecified);
         _dtpRemDate = new DateTimePicker
         {
             Format = DateTimePickerFormat.Short,

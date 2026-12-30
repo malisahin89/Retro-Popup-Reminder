@@ -162,7 +162,7 @@ internal static class Program
             _actionInvoked = actionInvoked;
             _avatarImage = PopupRenderer.LoadImage(config.AvatarImagePath);
 
-            if (_config.PlaySound && !string.IsNullOrWhiteSpace(config.SoundPath) && File.Exists(config.SoundPath))
+            if (_config.PlaySound && !string.IsNullOrWhiteSpace(config.SoundPath) && LaunchPolicy.LocalFileExists(config.SoundPath))
             {
                 NotificationSound.Play(config.SoundPath);
             }
@@ -199,6 +199,7 @@ internal static class Program
             animation.Tick += (_, _) => OnAnimationTick();
             dismiss.Tick += (_, _) =>
             {
+                if (closing) return;
                 PopupAutoDismissed?.Invoke();
                 CloseAnimated();
             };
@@ -226,6 +227,8 @@ internal static class Program
 
             MouseUp += (_, e) =>
             {
+                // Kapanış animasyonu sürerken gelen ikinci tık işlemi tekrarlamasın.
+                if (closing) return;
                 if (e.Button != MouseButtons.Left) return;
 
                 if (GetCloseRect().Contains(e.Location))
@@ -388,6 +391,12 @@ internal static class Program
         private const byte AC_SRC_OVER = 0x00;
         private const byte AC_SRC_ALPHA = 0x01;
         private const int DIB_RGB_COLORS = 0;
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetForegroundWindow();
+
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr hWnd);
 
         // ===== Yüzey yönetimi =====
 
@@ -607,6 +616,7 @@ internal static class Program
 
         private void ActivateSnooze(PopupSnoozeHit hit)
         {
+            if (closing) return;
             if (_resolved != null)
             {
                 PopupSnoozed?.Invoke(hit.Snooze.Seconds);
@@ -626,10 +636,13 @@ internal static class Program
 
         private void ActivateAction(PopupActionItem action, int index)
         {
+            if (closing) return;
             if (_resolved != null)
             {
                 var itemCallback = _actionRequested;
                 PopupActionInvoked?.Invoke();
+                // Ertelemede popup geri geleceği için kapanmış sayılmaz.
+                if (action.Kind != ReminderActionKind.Snooze) PopupClosed?.Invoke();
                 CloseAnimated();
                 itemCallback?.Invoke(action);
                 return;
@@ -637,6 +650,7 @@ internal static class Program
 
             var callback = _actionInvoked;
             PopupActionInvoked?.Invoke();
+            PopupClosed?.Invoke();
             CloseAnimated();
             callback?.Invoke();
         }
@@ -654,7 +668,22 @@ internal static class Program
                 menu.Items.Add(item);
             }
             if (menu.Items.Count == 0) { menu.Dispose(); return; }
-            menu.Closed += (_, _) => BeginInvoke(new Action(menu.Dispose));
+            // Menü açıkken süre dolup popup kapanmasın; menü kapanınca sayaç baştan başlar.
+            dismiss.Stop();
+            // Popup odak almadığı için menü dışarıdaki tıklamayı göremez; menü süresince
+            // odak popup'a alınır (NotifyIcon'un tepsi menüsünde yaptığı gibi).
+            IntPtr previousWindow = GetForegroundWindow();
+            SetForegroundWindow(Handle);
+            menu.Closed += (_, e) =>
+            {
+                if (IsDisposed || !IsHandleCreated) return;
+                // Esc ile kapandıysa odak eski pencereye döner. Öğe seçildiyse dokunulmaz:
+                // açılacak program öne gelebilsin.
+                if (e.CloseReason != ToolStripDropDownCloseReason.ItemClicked && GetForegroundWindow() == Handle)
+                    SetForegroundWindow(previousWindow);
+                if (!closing && _config.DisplaySeconds > 0) dismiss.Start();
+                BeginInvoke(new Action(menu.Dispose));
+            };
             menu.Show(this, location);
         }
 

@@ -518,8 +518,11 @@ public sealed partial class PopupRenderer
     private Color? ApproxTitleSurface() => _config.Theme switch
     {
         ThemeCatalog.WindowsXp => Color.FromArgb(38, 122, 230),
-        ThemeCatalog.Windows95 => Color.FromArgb(8, 36, 140),
-        ThemeCatalog.Pixel => Color.FromArgb(233, 69, 96),
+        // Şerit Primary'den maviye geçer; metin sol tarafta, Primary'ye yakın.
+        ThemeCatalog.Windows95 => Mix(Primary, Color.FromArgb(16, 132, 208), 0.25f),
+        ThemeCatalog.Pixel => Primary,
+        // Başlık beyaz iç panelin üstünde, dış yüzeyde durur.
+        ThemeCatalog.Windows11 => ColSecondary(Color.FromArgb(243, 243, 243)),
         _ when XS is { TitleBar: not XTitleBar.None } => Primary,
         _ => null,
     };
@@ -533,20 +536,20 @@ public sealed partial class PopupRenderer
         ThemeCatalog.WindowsVista => Color.FromArgb(16, 56, 104),
         ThemeCatalog.Windows7 => Color.FromArgb(30, 92, 160),
         ThemeCatalog.GlassAero => Color.FromArgb(34, 48, 66),
-        ThemeCatalog.Windows95 => Color.FromArgb(192, 192, 192),
-        ThemeCatalog.Windows11 => Color.FromArgb(255, 255, 255),
-        ThemeCatalog.Dark => Color.FromArgb(35, 36, 39),
-        ThemeCatalog.Terminal => Color.FromArgb(5, 10, 5),
-        ThemeCatalog.Neon => Color.FromArgb(22, 12, 46),
-        ThemeCatalog.StickyNote => Color.FromArgb(255, 243, 168),
-        ThemeCatalog.Pixel => Color.FromArgb(26, 26, 46),
-        ThemeCatalog.Sunset => Color.FromArgb(190, 80, 160),
-        ThemeCatalog.Minecraft => Color.FromArgb(110, 76, 46),
-        ThemeCatalog.Cs2 => Color.FromArgb(27, 32, 38),
-        ThemeCatalog.Pubg => Color.FromArgb(58, 67, 42),
-        ThemeCatalog.Dota2 => Color.FromArgb(24, 24, 27),
-        ThemeCatalog.Metin2 => Color.FromArgb(50, 32, 18),
-        ThemeCatalog.Fortnite => Color.FromArgb(34, 22, 92),
+        ThemeCatalog.Windows95 => ColSecondary(Color.FromArgb(192, 192, 192)),
+        ThemeCatalog.Windows11 => Color.FromArgb(255, 255, 255), // iç panel ColorSecondary'den bağımsız, hep beyaz
+        ThemeCatalog.Dark => ColSecondary(Color.FromArgb(35, 36, 39)),
+        ThemeCatalog.Terminal => ColSecondary(Color.FromArgb(5, 10, 5)),
+        ThemeCatalog.Neon => ColSecondary(Color.FromArgb(22, 12, 46)),
+        ThemeCatalog.StickyNote => ColSecondary(Color.FromArgb(255, 243, 168)),
+        ThemeCatalog.Pixel => ColSecondary(Color.FromArgb(26, 26, 46)),
+        ThemeCatalog.Sunset => Mix(Primary, ColSecondary(Color.FromArgb(123, 47, 247)), 0.5f),
+        ThemeCatalog.Minecraft => ColSecondary(Color.FromArgb(110, 76, 46)),
+        ThemeCatalog.Cs2 => ColSecondary(Color.FromArgb(27, 32, 38)),
+        ThemeCatalog.Pubg => ColSecondary(Color.FromArgb(58, 67, 42)),
+        ThemeCatalog.Dota2 => ColSecondary(Color.FromArgb(24, 24, 27)),
+        ThemeCatalog.Metin2 => ColSecondary(Color.FromArgb(50, 32, 18)),
+        ThemeCatalog.Fortnite => ColSecondary(Color.FromArgb(34, 22, 92)),
         _ when XS != null => ColSecondary(Color.Gray),
         _ => Mix(Primary, Secondary, 0.6f),
     };

@@ -119,6 +119,20 @@ public sealed partial class SettingsForm
             return;
         }
 
+        bool languageChanged = false;
+        if (result.Summary.GlobalSettingsApplied)
+        {
+            string code = Strings.NormalizeLanguageCode(_config.Language);
+            languageChanged = !string.Equals(code, Strings.CurrentLanguageCode, StringComparison.Ordinal);
+            if (languageChanged)
+            {
+                Strings.ApplyLanguage(code);
+                LocalizeDefaultTexts();
+            }
+            // Dil artık kaydedilmiş sayılır; İptal eski dile dönmesin.
+            _initialLanguageCode = code;
+        }
+
         LoadValues();
         RefreshFilterBar();
         _editingReminder = null;
@@ -134,6 +148,7 @@ public sealed partial class SettingsForm
             LoadReminderIntoEditor(null);
         }
         RemindersApplied?.Invoke();
+        if (result.Summary.GlobalSettingsApplied) GlobalSettingsImported?.Invoke();
         RefreshPreview();
 
         var s = result.Summary;
@@ -145,6 +160,9 @@ public sealed partial class SettingsForm
             summary += Environment.NewLine + Strings.Get("Msg_ImportGlobalApplied");
         MessageBox.Show(this, summary, Strings.Get("Msg_ImportSuccessTitle"),
             MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+        // Tıklanan düğme de yeniden kurulacağı için olay bittikten sonra çalıştırılır.
+        if (languageChanged) BeginInvoke(new Action(RebuildUiForLanguage));
     }
 
     private sealed class ExportOptionsDialog : Form

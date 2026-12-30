@@ -83,6 +83,9 @@ public sealed partial class SettingsForm : Form
     /// <summary>Hatırlatıcı kaydedildiğinde/silindiğinde değişikliklerin hemen uygulanmasını ister.</summary>
     public event Action? RemindersApplied;
 
+    /// <summary>İçe aktarma genel ayarları değiştirdiğinde bunların hemen kaydedilip uygulanmasını ister.</summary>
+    public event Action? GlobalSettingsImported;
+
     public SettingsForm(PopupConfig config, ReminderStore? store = null, bool startupWithWindows = false, string? initialSection = null)
     {
         _config = config;
@@ -118,6 +121,20 @@ public sealed partial class SettingsForm : Form
     {
         if (_sections.ContainsKey(id))
             SelectSection(id);
+    }
+
+    /// <summary>Pencere açıkken canlı depoda oluşan tetikleme/erteleme durumunu düzenlenen kopyaya aktarır.</summary>
+    public void SyncRuntimeState(ReminderStore live)
+    {
+        ReminderRuntimeState.CopyMatching(live, _store);
+        _lstReminders.Invalidate();
+    }
+
+    /// <summary>Tepsi menüsünden yapılan duraklatmayı forma yansıtır; kaydedince eski değer geri yazılmaz.</summary>
+    public void SetPaused(bool paused)
+    {
+        _store.Paused = paused;
+        _chkPaused.Checked = paused;
     }
 
     /// <summary>"Windows ile başlat" kutusunun kaydedilecek değeri.</summary>

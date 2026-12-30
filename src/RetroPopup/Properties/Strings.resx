@@ -1014,6 +1014,12 @@
   <data name="ActionKind_CloseAll" xml:space="preserve">
     <value>Tüm popup'ları kapat</value>
   </data>
+  <data name="Action_ConfirmOpenBody" xml:space="preserve">
+    <value>Bu hedef açılsın mı? Yalnızca kaynağına güveniyorsan devam et.&#10;&#10;{0}</value>
+  </data>
+  <data name="Action_ConfirmOpenTitle" xml:space="preserve">
+    <value>Hedefi aç</value>
+  </data>
   <data name="Action_ConfirmProgramBody" xml:space="preserve">
     <value>"{0}" çalıştırılsın mı?&#10;&#10;Program: {1}&#10;Bağımsız değişkenler: {2}</value>
   </data>
@@ -1489,7 +1495,7 @@
     <value>Bu adda bir etiket zaten var.</value>
   </data>
   <data name="Check_ExportShareMode" xml:space="preserve">
-    <value>Paylaşım için: erteleme, sayaç ve duraklatma durumunu dışa aktarma</value>
+    <value>Paylaşım için: kişisel durumu ve ses/resim yollarını çıkar</value>
   </data>
   <data name="ThemeName_Windows95" xml:space="preserve">
     <value>Windows 95/98</value>

@@ -3,6 +3,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using RetroPopup.Models;
+using RetroPopup.Rendering;
 using RetroPopup.Properties;
 
 namespace RetroPopup.Services;
@@ -322,8 +323,21 @@ public static class TransferService
                 reminder.TriggerCount = 0;
                 reminder.PendingTriggers = new List<PendingTrigger>();
                 reminder.SatisfiedSources = new Dictionary<Guid, DateTime>();
+
+                if (reminder.AppearanceOverride is { } appearance)
+                {
+                    appearance.SoundPath = WithoutLocalPath(appearance.SoundPath);
+                    appearance.AvatarImagePath = WithoutLocalPath(appearance.AvatarImagePath);
+                    appearance.MsnLogoPath = WithoutLocalPath(appearance.MsnLogoPath);
+                }
             }
+
+            foreach (var preset in selectedPresets)
+                StripLocalPaths(preset.Config);
         }
+
+        var exportedConfig = request.IncludeGlobalSettings ? config.Clone() : null;
+        if (request.ShareMode && exportedConfig != null) StripLocalPaths(exportedConfig);
 
         var envelope = new ExportEnvelope
         {
@@ -343,10 +357,10 @@ public static class TransferService
             Reminders = selectedReminders,
             Presets = selectedPresets,
             Tags = selectedTags,
-            GlobalSettings = request.IncludeGlobalSettings
+            GlobalSettings = exportedConfig != null
                 ? new ExportGlobalSettings
                 {
-                    Config = config.Clone(),
+                    Config = exportedConfig,
                     SnoozeMinutes = store.SnoozeMinutes,
                     SnoozeMinutesSecondary = store.SnoozeMinutesSecondary,
                     Paused = !request.ShareMode && store.Paused,
@@ -535,6 +549,7 @@ public static class TransferService
         foreach (var preset in importedPresets)
         {
             var existing = candidate.Presets.FirstOrDefault(p => p != null && p.Id == preset.Id);
+            KeepLocalPaths(preset.Config, existing?.Config ?? targetConfig);
             if (existing == null)
             {
                 candidate.Presets.Add(preset);
@@ -599,6 +614,7 @@ public static class TransferService
         Guid MapPreset(Guid oldId) => presetMap.TryGetValue(oldId, out var mapped) ? mapped : oldId;
         Guid MapTag(Guid oldId) => tagMap.TryGetValue(oldId, out var mapped) ? mapped : oldId;
 
+        var now = DateTime.Now;
         foreach (var entry in entries)
         {
             var reminder = entry.Reminder;
@@ -632,6 +648,9 @@ public static class TransferService
                 }
             }
 
+            if (entry.Mode != ImportCollisionPolicy.Merge)
+                ReminderRuntimeState.PrepareImported(reminder, now);
+
             if (entry.Existing == null)
             {
                 candidate.Reminders.Add(reminder);
@@ -650,9 +669,11 @@ public static class TransferService
                 if (index >= 0) candidate.Reminders[index] = reminder;
                 summary.RemindersReplaced++;
             }
-            else // Merge: tanım alanlarını güncelle, mevcut çalışma durumunu koru.
+            else // Merge: tanım alanlarını güncelle; zamanlama aynıysa mevcut çalışma durumunu koru.
             {
                 var existing = entry.Existing;
+                string oldSignature = ReminderSchedule.Signature(existing);
+                bool reenabled = !existing.Enabled && reminder.Enabled;
                 existing.Title = reminder.Title;
                 existing.Name = reminder.Name;
                 existing.Message = reminder.Message;
@@ -679,6 +700,12 @@ public static class TransferService
                 existing.Actions = reminder.Actions;
                 existing.Snooze = reminder.Snooze;
                 existing.TagIds = reminder.TagIds;
+
+                // Eski kurala ait durum yeni kuralı susturmasın (ör. tamamlanmış kayda yeni tarih).
+                bool scheduleChanged = oldSignature != ReminderSchedule.Signature(existing);
+                if (scheduleChanged) ReminderRuntimeState.ResetForScheduleChange(existing, now);
+                if (reenabled) ReminderRuntimeState.ResetForReenable(existing, now);
+                if (scheduleChanged || reenabled) ReminderRuntimeState.CompletePastOneTime(existing, now);
                 summary.RemindersUpdated++;
             }
         }
@@ -687,7 +714,9 @@ public static class TransferService
         if (envelope.GlobalSettings != null)
         {
             var g = envelope.GlobalSettings;
-            CopyConfig(g.Config ?? new PopupConfig(), candidateConfig);
+            var importedConfig = (g.Config ?? new PopupConfig()).Clone();
+            KeepLocalPaths(importedConfig, targetConfig);
+            CopyConfig(importedConfig, candidateConfig);
             candidate.SnoozeMinutes = g.SnoozeMinutes;
             candidate.SnoozeMinutesSecondary = g.SnoozeMinutesSecondary;
             candidate.Paused = g.Paused;
@@ -711,6 +740,28 @@ public static class TransferService
 
     private sealed record ReminderImportEntry(Reminder Reminder, Reminder? Existing,
         ImportCollisionPolicy Mode, Guid TargetId);
+
+    // Boş metin ("ses/avatar yok") ve gömülü avatar anahtarı dosya yolu değildir, aynen gider.
+    private static string? WithoutLocalPath(string? path) =>
+        string.IsNullOrWhiteSpace(path) ||
+        string.Equals(path.Trim(), PopupRenderer.DefaultImageKey, StringComparison.OrdinalIgnoreCase)
+            ? path
+            : null;
+
+    // Paylaşım modunda çıkarılan yol dosyaya null yazılır; içe aktaran kendi ayarını korur.
+    private static void StripLocalPaths(PopupConfig config)
+    {
+        config.SoundPath = WithoutLocalPath(config.SoundPath)!;
+        config.AvatarImagePath = WithoutLocalPath(config.AvatarImagePath)!;
+        config.MsnLogoPath = WithoutLocalPath(config.MsnLogoPath)!;
+    }
+
+    private static void KeepLocalPaths(PopupConfig imported, PopupConfig local)
+    {
+        imported.SoundPath ??= local.SoundPath;
+        imported.AvatarImagePath ??= local.AvatarImagePath;
+        imported.MsnLogoPath ??= local.MsnLogoPath;
+    }
 
     private static void CopyConfig(PopupConfig source, PopupConfig target)
     {

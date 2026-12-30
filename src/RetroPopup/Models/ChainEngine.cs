@@ -24,6 +24,28 @@ public static class ChainEngine
     public static List<Reminder> GetDependents(IEnumerable<Reminder> reminders, Guid sourceId) =>
         reminders.Where(r => r.Id != sourceId && (r.Sources?.Contains(sourceId) ?? false)).ToList();
 
+    /// <summary>Kaynağa doğrudan veya dolaylı (A→B→C) bağımlı tüm hatırlatıcılar; kaynağın kendisi dahil değildir.</summary>
+    public static List<Reminder> GetTransitiveDependents(IEnumerable<Reminder> reminders, Guid sourceId)
+    {
+        var all = reminders.ToList();
+        var result = new List<Reminder>();
+        var seen = new HashSet<Guid> { sourceId };
+        var queue = new Queue<Guid>();
+        queue.Enqueue(sourceId);
+        while (queue.Count > 0)
+        {
+            var current = queue.Dequeue();
+            foreach (var r in all)
+            {
+                // Önce bağımlılık: ilgisiz kayıt "görüldü" sayılırsa dolaylı bağımlılar atlanır.
+                if (r.Sources == null || !r.Sources.Contains(current) || !seen.Add(r.Id)) continue;
+                result.Add(r);
+                queue.Enqueue(r.Id);
+            }
+        }
+        return result;
+    }
+
     /// <summary>
     /// Kaynak olayını tüm etkin bağımlılara uygular. Değişiklik olduysa true döner.
     /// Kaynak pasif/duraklatılmışsa olay üretilmemesi çağıranın sorumluluğundadır.

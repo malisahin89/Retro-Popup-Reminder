@@ -7,18 +7,23 @@ namespace RetroPopup.Services;
 /// <summary>Scheduler'ın UI thread'ine ilettiği tetikleme bilgisi.</summary>
 public sealed class ReminderDueEventArgs : EventArgs
 {
-    public ReminderDueEventArgs(Reminder reminder, bool snoozeReopened, bool fromChainPending, PendingTrigger? pendingTrigger)
+    public ReminderDueEventArgs(Reminder reminder, bool snoozeReopened, bool fromChainPending, PendingTrigger? pendingTrigger,
+        DateTime? previousTriggeredAt = null)
     {
         Reminder = reminder;
         SnoozeReopened = snoozeReopened;
         FromChainPending = fromChainPending;
         PendingTrigger = pendingTrigger;
+        PreviousTriggeredAt = previousTriggeredAt;
     }
 
     public Reminder Reminder { get; }
     public bool SnoozeReopened { get; }
     public bool FromChainPending { get; }
     public PendingTrigger? PendingTrigger { get; }
+
+    /// <summary>LastTriggeredAt'in bu tetiklemeyle üzerine yazılmadan önceki değeri.</summary>
+    public DateTime? PreviousTriggeredAt { get; }
 }
 
 /// <summary>
@@ -110,6 +115,7 @@ public sealed class ReminderScheduler : IDisposable
         public bool SnoozeReopened;
         public bool FromChainPending;
         public PendingTrigger? Pending;
+        public DateTime? PreviousTriggeredAt;
     }
 
     private void CheckNow()
@@ -138,6 +144,7 @@ public sealed class ReminderScheduler : IDisposable
                     DateTime snoozeAt = reminder.SnoozeUntil.Value;
                     if (snoozeAt <= now)
                     {
+                        DateTime? previousAt = reminder.LastTriggeredAt;
                         reminder.SnoozeUntil = null;
                         reminder.LastTriggeredAt = now;
                         stateChanged = true;
@@ -147,6 +154,7 @@ public sealed class ReminderScheduler : IDisposable
                             ReminderOrder = order,
                             Reminder = reminder,
                             SnoozeReopened = true,
+                            PreviousTriggeredAt = previousAt,
                         });
                     }
                     continue;
@@ -162,6 +170,7 @@ public sealed class ReminderScheduler : IDisposable
                 if (!trigger.HasValue || trigger.Value > now) continue;
 
                 if (reminder.Kind == ScheduleKind.OneTime) reminder.Completed = true;
+                DateTime? previousTriggeredAt = reminder.LastTriggeredAt;
                 reminder.LastTriggeredAt = now;
                 reminder.SnoozeCount = 0;
                 reminder.TriggerCount = Math.Max(0, reminder.TriggerCount) + 1;
@@ -172,6 +181,7 @@ public sealed class ReminderScheduler : IDisposable
                     SortDue = trigger.Value,
                     ReminderOrder = order,
                     Reminder = reminder,
+                    PreviousTriggeredAt = previousTriggeredAt,
                 });
             }
         }
@@ -192,7 +202,8 @@ public sealed class ReminderScheduler : IDisposable
                 try
                 {
                     ReminderDue?.Invoke(new ReminderDueEventArgs(
-                        due.Reminder, due.SnoozeReopened, due.FromChainPending, due.Pending));
+                        due.Reminder, due.SnoozeReopened, due.FromChainPending, due.Pending,
+                        due.PreviousTriggeredAt));
                 }
                 catch { }
             }
@@ -212,6 +223,7 @@ public sealed class ReminderScheduler : IDisposable
             reminder.PendingTriggers!.Remove(pending);
 
         var latest = duePending[^1];
+        DateTime? previousTriggeredAt = reminder.LastTriggeredAt;
         reminder.LastTriggeredAt = now;
         reminder.SnoozeCount = 0;
         reminder.TriggerCount = Math.Max(0, reminder.TriggerCount) + 1;
@@ -224,6 +236,7 @@ public sealed class ReminderScheduler : IDisposable
             Reminder = reminder,
             FromChainPending = true,
             Pending = latest,
+            PreviousTriggeredAt = previousTriggeredAt,
         });
     }
 

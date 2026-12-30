@@ -19,4 +19,7 @@
     <EmbeddedResource Include="..\..\assets\RetroPopup.ico" LogicalName="RetroPopup.app.ico" />
     <EmbeddedResource Include="..\..\uninstall.bat" LogicalName="RetroPopup.uninstall.bat" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RetroPopup.Tests" />
+  </ItemGroup>
 </Project>
