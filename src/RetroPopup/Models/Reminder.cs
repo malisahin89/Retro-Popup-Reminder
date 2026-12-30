@@ -11,8 +11,48 @@ public enum ScheduleKind
     /// <summary>Seçili günlerde, bir veya daha fazla saatte.</summary>
     Daily = 1,
 
-    /// <summary>Belirli dakika/saat aralıklarıyla, isteğe bağlı aktif saat aralığında.</summary>
+    /// <summary>Belirli saniye/dakika/saat aralıklarıyla, isteğe bağlı aktif saat aralığında.</summary>
     Interval = 2,
+
+    /// <summary>Bir veya daha fazla kaynak hatırlatıcının olayından sonra gecikmeli tetiklenir.</summary>
+    Chained = 3,
+}
+
+/// <summary>Çoklu kaynaklarda tetikleme kuralı.</summary>
+public enum ChainSourceRule
+{
+    Any = 0,
+    All = 1,
+}
+
+/// <summary>Zincir gecikme sayacının hangi popup yaşam döngüsü olayında başlayacağı.</summary>
+public enum ChainCountFrom
+{
+    Opened = 0,
+    Closed = 1,
+    ActionInvoked = 2,
+    SnoozeReopened = 3,
+}
+
+/// <summary>Popup'ın yaydığı yaşam döngüsü olayları.</summary>
+public enum ChainEventKind
+{
+    Opened = 0,
+    Closed = 1,
+    AutoDismissed = 2,
+    Snoozed = 3,
+    ActionInvoked = 4,
+    SnoozeReopened = 5,
+}
+
+/// <summary>Bir kaynak olayı sonucunda oluşmuş, vadesi beklenen zincir tetiklemesi.</summary>
+public sealed class PendingTrigger
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public DateTime DueAt { get; set; }
+    public Guid? SourceId { get; set; }
+    public ChainEventKind Reason { get; set; }
+    public DateTime CreatedAt { get; set; }
 }
 
 /// <summary>
@@ -38,17 +78,21 @@ public sealed class Reminder
     // Zamanlama
     public ScheduleKind Kind { get; set; } = ScheduleKind.OneTime;
 
-    /// <summary>Tek seferlik hatırlatıcı zamanı (yerel saat).</summary>
+    /// <summary>Tek seferlik hatırlatıcı zamanı (yerel saat, saniye dahil).</summary>
     public DateTime? OneTimeAt { get; set; }
 
-    /// <summary>Günlük hatırlatıcı saatleri, "HH:mm" biçiminde.</summary>
+    /// <summary>Günlük hatırlatıcı saatleri, "HH:mm" veya "HH:mm:ss" biçiminde.</summary>
     public List<string> Times { get; set; } = new() { "09:00" };
 
     /// <summary>Günlük hatırlatıcının çalışacağı günler. Boş liste = her gün.</summary>
     public List<DayOfWeek> Days { get; set; } = new();
 
-    /// <summary>Aralıklı hatırlatıcıda iki tetikleme arasındaki süre (dakika).</summary>
+    /// <summary>Aralıklı hatırlatıcıda iki tetikleme arasındaki süre (dakika). Tam dakikaysa güncel tutulur.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int IntervalMinutes { get; set; } = 60;
+
+    /// <summary>Aralıklı hatırlatıcıda iki tetikleme arasındaki süre (saniye, esas alan).</summary>
+    public int IntervalSeconds { get; set; } = 0;
 
     public bool UseActiveHours { get; set; }
     public string ActiveFrom { get; set; } = "09:00";
@@ -56,6 +100,26 @@ public sealed class Reminder
 
     /// <summary>Aralıklı hatırlatıcının başlangıç çapası; uygulama yeniden başlasa da sayaç sıfırlanmaz.</summary>
     public DateTime? Anchor { get; set; }
+
+    // Bağımlı / zincir hatırlatıcılar
+    /// <summary>Bağımlı hatırlatıcının kaynak kimlikleri. Boşsa Chained geçersizdir.</summary>
+    public List<Guid> Sources { get; set; } = new();
+
+    public ChainSourceRule SourceRule { get; set; } = ChainSourceRule.Any;
+
+    /// <summary>Kaynak olayından sonra tetiklemeye kalan gecikme (saniye).</summary>
+    public int DelaySeconds { get; set; }
+
+    public ChainCountFrom CountFrom { get; set; } = ChainCountFrom.Opened;
+
+    /// <summary>Closed sayacında otomatik kapanışın da kapanış sayılıp sayılmayacağı.</summary>
+    public bool CountAutoDismiss { get; set; } = true;
+
+    /// <summary>All kuralı için mevcut turda tetiklenen kaynaklar ve olay zamanları (kalıcı).</summary>
+    public Dictionary<Guid, DateTime> SatisfiedSources { get; set; } = new();
+
+    /// <summary>Oluşmuş ve vadesi beklenen zincir tetiklemeleri (kalıcı).</summary>
+    public List<PendingTrigger> PendingTriggers { get; set; } = new();
 
     // Durum
     /// <summary>En son tetiklendiği an. Bu andan önceki zamanlamalar kaçırılmış sayılmaz.</summary>

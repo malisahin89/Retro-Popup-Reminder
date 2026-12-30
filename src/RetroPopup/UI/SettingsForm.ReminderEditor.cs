@@ -31,6 +31,14 @@ public sealed partial class SettingsForm
     private NumericUpDown? _numRemInterval;
     private ComboBox? _cmbRemUnit;
     private CheckBox? _chkRemActiveHours;
+    private CheckedListBox? _clbRemSources;
+    private readonly List<Reminder> _sourceChoices = new();
+    private ComboBox? _cmbRemSourceRule;
+    private NumericUpDown? _numRemDelay;
+    private ComboBox? _cmbRemDelayUnit;
+    private ComboBox? _cmbRemCountFrom;
+    private CheckBox? _chkRemCountAutoDismiss;
+
     private const int EditorTabContentHeight = 470;
 
     // Paylaşılan yazı tipleri: her yeniden kurulumda yeni GDI nesnesi üretmemek için.
@@ -105,6 +113,12 @@ public sealed partial class SettingsForm
         public bool ActiveHours;
         public DateTime? From;
         public DateTime? To;
+        public List<Guid> Sources = new();
+        public int SourceRuleIndex;
+        public decimal? Delay;
+        public int DelayUnitIndex;
+        public int CountFromIndex;
+        public bool CountAutoDismiss;
         public int TabIndex;
         public Guid? PresetId;
         public AppearanceOverride? AppearanceOverride;
@@ -134,6 +148,11 @@ public sealed partial class SettingsForm
             Time = _dtpRemTime?.Value,
             From = _dtpRemFrom?.Value,
             To = _dtpRemTo?.Value,
+            SourceRuleIndex = Math.Max(0, _cmbRemSourceRule?.SelectedIndex ?? 0),
+            Delay = _numRemDelay?.Value,
+            DelayUnitIndex = _cmbRemDelayUnit?.SelectedIndex ?? 0,
+            CountFromIndex = Math.Max(0, _cmbRemCountFrom?.SelectedIndex ?? 0),
+            CountAutoDismiss = _chkRemCountAutoDismiss?.Checked ?? true,
             TabIndex = _remTabs?.SelectedIndex ?? 0,
             PresetId = _remPresetId,
             AppearanceOverride = _remOverride?.Clone(),
@@ -144,6 +163,14 @@ public sealed partial class SettingsForm
         };
         for (int i = 0; i < draft.Days.Length; i++)
             draft.Days[i] = _chkRemDays[i]?.Checked == true;
+        if (_clbRemSources != null)
+        {
+            for (int i = 0; i < _clbRemSources.Items.Count && i < _sourceChoices.Count; i++)
+            {
+                if (_clbRemSources.GetItemChecked(i))
+                    draft.Sources.Add(_sourceChoices[i].Id);
+            }
+        }
         return draft;
     }
 
@@ -196,6 +223,28 @@ public sealed partial class SettingsForm
             }
             if (_dtpRemFrom != null && draft.From.HasValue) _dtpRemFrom.Value = draft.From.Value;
             if (_dtpRemTo != null && draft.To.HasValue) _dtpRemTo.Value = draft.To.Value;
+            if (_cmbRemSourceRule != null && draft.SourceRuleIndex >= 0 &&
+                draft.SourceRuleIndex < _cmbRemSourceRule.Items.Count)
+                _cmbRemSourceRule.SelectedIndex = draft.SourceRuleIndex;
+            if (_numRemDelay != null && draft.Delay.HasValue)
+                _numRemDelay.Value = Clamp(draft.Delay.Value, _numRemDelay);
+            if (_cmbRemDelayUnit != null && draft.DelayUnitIndex >= 0 &&
+                draft.DelayUnitIndex < _cmbRemDelayUnit.Items.Count)
+                _cmbRemDelayUnit.SelectedIndex = draft.DelayUnitIndex;
+            if (_cmbRemCountFrom != null && draft.CountFromIndex >= 0 &&
+                draft.CountFromIndex < _cmbRemCountFrom.Items.Count)
+                _cmbRemCountFrom.SelectedIndex = draft.CountFromIndex;
+            if (_chkRemCountAutoDismiss != null)
+            {
+                _chkRemCountAutoDismiss.Checked = draft.CountAutoDismiss;
+                _chkRemCountAutoDismiss.Enabled = (_cmbRemCountFrom?.SelectedIndex ?? 0) == (int)ChainCountFrom.Closed;
+            }
+            if (_clbRemSources != null)
+            {
+                for (int i = 0; i < _sourceChoices.Count; i++)
+                    _clbRemSources.SetItemChecked(i, draft.Sources.Contains(_sourceChoices[i].Id));
+            }
+
             _remPresetId = draft.PresetId;
             _remOverride = draft.AppearanceOverride?.Clone();
             _remUseGlobalColors = draft.UseGlobalColorsWithTheme;
@@ -435,7 +484,11 @@ public sealed partial class SettingsForm
         {
             case ScheduleKind.OneTime:
                 if (draft.Date.HasValue && draft.Time.HasValue)
-                    template.OneTimeAt = draft.Date.Value.Date + draft.Time.Value.TimeOfDay;
+                {
+                    DateTime d = draft.Date.Value.Date;
+                    DateTime t = draft.Time.Value;
+                    template.OneTimeAt = new DateTime(d.Year, d.Month, d.Day, t.Hour, t.Minute, t.Second);
+                }
                 break;
 
             case ScheduleKind.Daily:
@@ -449,14 +502,24 @@ public sealed partial class SettingsForm
                     if (draft.Days[i]) template.Days.Add(ReminderDayOrder[i]);
                 break;
 
-            default:
-                int interval = Math.Max(1, (int)(draft.Interval ?? 30));
-                template.IntervalMinutes = Math.Max(1, draft.UnitIndex == 1 ? interval * 60 : interval);
+            case ScheduleKind.Interval:
+                int value = Math.Max(1, (int)(draft.Interval ?? 30));
+                int seconds = Math.Clamp(value * UnitMultiplier(draft.UnitIndex), 1, ReminderSchedule.MaxIntervalSeconds);
+                template.IntervalSeconds = seconds;
+                template.IntervalMinutes = seconds % 60 == 0 ? seconds / 60 : 0;
                 template.UseActiveHours = draft.ActiveHours;
-                if (draft.From.HasValue)
-                    template.ActiveFrom = $"{draft.From.Value.Hour:00}:{draft.From.Value.Minute:00}";
-                if (draft.To.HasValue)
-                    template.ActiveTo = $"{draft.To.Value.Hour:00}:{draft.To.Value.Minute:00}";
+                if (draft.From.HasValue) template.ActiveFrom = ReminderSchedule.FormatTime(draft.From.Value.TimeOfDay);
+                if (draft.To.HasValue) template.ActiveTo = ReminderSchedule.FormatTime(draft.To.Value.TimeOfDay);
+                break;
+
+            case ScheduleKind.Chained:
+                template.Sources = draft.Sources.Distinct().ToList();
+                template.SourceRule = (ChainSourceRule)Math.Clamp(draft.SourceRuleIndex, 0, 1);
+                int delayValue = Math.Max(0, (int)(draft.Delay ?? 0));
+                long delaySeconds = (long)delayValue * UnitMultiplier(draft.DelayUnitIndex);
+                template.DelaySeconds = (int)Math.Clamp(delaySeconds, 0, ReminderSchedule.MaxDelaySeconds);
+                template.CountFrom = (ChainCountFrom)Math.Clamp(draft.CountFromIndex, 0, 3);
+                template.CountAutoDismiss = draft.CountAutoDismiss;
                 break;
         }
         return template;
@@ -515,7 +578,7 @@ public sealed partial class SettingsForm
         {
             _remScheduleHost.Controls.Clear();
             _remScheduleHost.RowStyles.Clear();
-            _remScheduleHost.RowCount = 3;
+            _remScheduleHost.RowCount = 0;
 
             _dtpRemDate = null;
             _dtpRemTime = null;
@@ -525,148 +588,47 @@ public sealed partial class SettingsForm
             _numRemInterval = null;
             _cmbRemUnit = null;
             _chkRemActiveHours = null;
+            _clbRemSources = null;
+            _cmbRemSourceRule = null;
+            _numRemDelay = null;
+            _cmbRemDelayUnit = null;
+            _cmbRemCountFrom = null;
+            _chkRemCountAutoDismiss = null;
+            _sourceChoices.Clear();
             for (int i = 0; i < _chkRemDays.Length; i++) _chkRemDays[i] = null!;
 
-            _remScheduleHost.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
-            _remScheduleHost.RowStyles.Add(new RowStyle(SizeType.Absolute, 50));
-            _remScheduleHost.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+            int row = 0;
+            int totalHeight = 0;
+            void Add(string label, Control input, int height = 44)
+            {
+                _remScheduleHost.RowCount = row + 1;
+                _remScheduleHost.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
+                AddScheduleRow(row, label, input);
+                row++;
+                totalHeight += height;
+            }
 
             switch (kind)
             {
                 case ScheduleKind.OneTime:
-                {
-                    DateTime initial = source?.OneTimeAt ?? NextRoundHour();
-                    _dtpRemDate = new DateTimePicker
-                    {
-                        Format = DateTimePickerFormat.Custom,
-                        CustomFormat = "dd.MM.yyyy",
-                        Width = 132,
-                        Font = new Font("Segoe UI", 9.5f),
-                        Value = initial.Date >= DateTimePicker.MinDateTime ? initial.Date : DateTime.Today,
-                        Margin = new Padding(0, 8, 8, 8),
-                        Anchor = AnchorStyles.Left,
-                    };
-                    _dtpRemTime = new DateTimePicker
-                    {
-                        Format = DateTimePickerFormat.Custom,
-                        CustomFormat = "HH:mm",
-                        ShowUpDown = true,
-                        Width = 86,
-                        Font = new Font("Segoe UI", 9.5f),
-                        Value = new DateTime(2000, 1, 1, initial.Hour, initial.Minute, 0),
-                        Margin = new Padding(0, 8, 0, 8),
-                        Anchor = AnchorStyles.Left,
-                    };
-                    AddScheduleRow(0, Strings.Get("Label_RemDateTime"), MakeFlowRow(_dtpRemDate, _dtpRemTime));
+                    BuildOneTimeRows(source, Add);
                     break;
-                }
-
                 case ScheduleKind.Daily:
-                {
-                    var parsedTimes = source != null ? ReminderSchedule.GetTimes(source) : new List<TimeSpan>();
-                    string timesText = parsedTimes.Count > 0
-                        ? string.Join(", ", parsedTimes.Select(ReminderSchedule.FormatTime))
-                        : "09:00";
-                    _txtRemTimes = MakeTextBox();
-                    _txtRemTimes.Text = timesText;
-                    _txtRemTimes.Margin = new Padding(0, 7, 0, 7);
-                    AddScheduleRow(0, Strings.Get("Label_RemTimes"), _txtRemTimes);
-
-                    var daysFlow = new FlowLayoutPanel
-                    {
-                        Dock = DockStyle.Fill,
-                        FlowDirection = FlowDirection.LeftToRight,
-                        WrapContents = true,
-                        BackColor = Color.White,
-                        Margin = Padding.Empty,
-                        Padding = Padding.Empty,
-                    };
-                    HashSet<DayOfWeek>? selectedDays = source?.Days is { Count: > 0 } list
-                        ? new HashSet<DayOfWeek>(list)
-                        : null;
-                    for (int i = 0; i < ReminderDayOrder.Length; i++)
-                    {
-                        var check = new CheckBox
-                        {
-                            Text = GetReminderDayShortName(i),
-                            AutoSize = true,
-                            Font = new Font("Segoe UI", 9f),
-                            ForeColor = InkColor,
-                            Checked = selectedDays == null || selectedDays.Contains(ReminderDayOrder[i]),
-                            Margin = new Padding(0, 3, 8, 0),
-                        };
-                        _chkRemDays[i] = check;
-                        daysFlow.Controls.Add(check);
-                    }
-                    AddScheduleRow(1, Strings.Get("Label_RemDays"), daysFlow);
-
-                    var hint = new Label
-                    {
-                        Text = Strings.Get("Hint_RemTimes"),
-                        Dock = DockStyle.Fill,
-                        TextAlign = ContentAlignment.MiddleLeft,
-                        ForeColor = MutedColor,
-                        Font = new Font("Segoe UI", 8.5f),
-                    };
-                    AddScheduleRow(2, string.Empty, hint);
+                    BuildDailyRows(source, Add);
                     break;
-                }
-
-                default:
-                {
-                    int minutes = Math.Max(1, source?.IntervalMinutes ?? 30);
-                    bool useHours = source != null && minutes >= 60 && minutes % 60 == 0;
-
-                    _numRemInterval = MakeNumber(1, 999, 1, 0);
-                    _numRemInterval.Value = Clamp(useHours ? minutes / 60 : minutes, _numRemInterval);
-                    _numRemInterval.Margin = new Padding(0, 8, 6, 8);
-
-                    _cmbRemUnit = MakeCombo(new[] { Strings.Get("Schedule_UnitMinute"), Strings.Get("Schedule_UnitHour") });
-                    _cmbRemUnit.Width = 92;
-                    _cmbRemUnit.Anchor = AnchorStyles.Left;
-                    _cmbRemUnit.Margin = new Padding(0, 8, 0, 8);
-                    _cmbRemUnit.SelectedIndex = useHours ? 1 : 0;
-                    AddScheduleRow(0, Strings.Get("Label_RemInterval"), MakeFlowRow(_numRemInterval, _cmbRemUnit));
-
-                    bool useWindow = source?.UseActiveHours ?? false;
-                    _chkRemActiveHours = MakeCheck(Strings.Get("Label_RemActiveHours"));
-                    _chkRemActiveHours.Checked = useWindow;
-                    AddScheduleRow(1, Strings.Get("Label_RemActiveHours"), _chkRemActiveHours);
-
-                    TimeSpan from = ReminderSchedule.TryParseTimeOfDay(source?.ActiveFrom, out var parsedFrom)
-                        ? parsedFrom
-                        : new TimeSpan(9, 0, 0);
-                    TimeSpan to = ReminderSchedule.TryParseTimeOfDay(source?.ActiveTo, out var parsedTo)
-                        ? parsedTo
-                        : new TimeSpan(18, 0, 0);
-
-                    _dtpRemFrom = MakeTimePicker(from);
-                    _dtpRemTo = MakeTimePicker(to);
-                    _dtpRemFrom.Enabled = useWindow;
-                    _dtpRemTo.Enabled = useWindow;
-                    var activeCheck = _chkRemActiveHours;
-                    activeCheck.CheckedChanged += (_, _) =>
-                    {
-                        if (_dtpRemFrom != null) _dtpRemFrom.Enabled = activeCheck.Checked;
-                        if (_dtpRemTo != null) _dtpRemTo.Enabled = activeCheck.Checked;
-                    };
-
-                    var separator = new Label
-                    {
-                        Text = Strings.Get("Schedule_Separator"),
-                        AutoSize = true,
-                        ForeColor = MutedColor,
-                        Margin = new Padding(3, 9, 3, 0),
-                    };
-                    AddScheduleRow(2, Strings.Get("Label_RemActiveWindow"), MakeFlowRow(_dtpRemFrom, separator, _dtpRemTo));
+                case ScheduleKind.Interval:
+                    BuildIntervalRows(source, Add);
                     break;
-                }
+                default: // Chained
+                    BuildChainedRows(source, Add);
+                    break;
             }
 
-            _remScheduleHost.Height = 136;
+            _remScheduleHost.Height = totalHeight;
             if (_remTimingTable != null && _remTimingTable.RowStyles.Count > 1)
             {
-                _remTimingTable.RowStyles[1].Height = 136;
+                _remTimingTable.RowStyles[1].Height = totalHeight;
+                _remScheduleHost.Height = totalHeight;
                 _remTimingTable.PerformLayout();
                 _remTimingPanel?.PerformLayout();
             }
@@ -675,6 +637,240 @@ public sealed partial class SettingsForm
         {
             _remScheduleHost.ResumeLayout(true);
         }
+    }
+
+    private void BuildOneTimeRows(Reminder? source, Action<string, Control, int> Add)
+    {
+        DateTime initial = source?.OneTimeAt ?? NextRoundHour();
+        _dtpRemDate = new DateTimePicker
+        {
+            Format = DateTimePickerFormat.Short,
+            Width = 132,
+            Font = EditorFontBody,
+            Value = initial.Date >= DateTimePicker.MinDateTime ? initial.Date : DateTime.Today,
+            Margin = new Padding(0, 8, 8, 8),
+            Anchor = AnchorStyles.Left,
+        };
+        _dtpRemTime = new DateTimePicker
+        {
+            Format = DateTimePickerFormat.Custom,
+            CustomFormat = "HH:mm:ss",
+            ShowUpDown = true,
+            Width = 104,
+            Font = EditorFontBody,
+            Value = new DateTime(2000, 1, 1, initial.Hour, initial.Minute, initial.Second),
+            Margin = new Padding(0, 8, 0, 8),
+            Anchor = AnchorStyles.Left,
+        };
+        Add(Strings.Get("Label_RemDateTime"), MakeFlowRow(_dtpRemDate, _dtpRemTime), 46);
+    }
+
+    private void BuildDailyRows(Reminder? source, Action<string, Control, int> Add)
+    {
+        var parsedTimes = source != null ? ReminderSchedule.GetTimes(source) : new List<TimeSpan>();
+        string timesText = parsedTimes.Count > 0
+            ? string.Join(", ", parsedTimes.Select(ReminderSchedule.FormatTime))
+            : "09:00";
+        _txtRemTimes = MakeTextBox();
+        _txtRemTimes.Text = timesText;
+        _txtRemTimes.Margin = new Padding(0, 7, 0, 7);
+        Add(Strings.Get("Label_RemTimes"), _txtRemTimes, 42);
+
+        var daysFlow = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = true,
+            BackColor = Color.White,
+            Margin = Padding.Empty,
+            Padding = Padding.Empty,
+        };
+        HashSet<DayOfWeek>? selectedDays = source?.Days is { Count: > 0 } list
+            ? new HashSet<DayOfWeek>(list)
+            : null;
+        for (int i = 0; i < ReminderDayOrder.Length; i++)
+        {
+            var check = new CheckBox
+            {
+                Text = GetReminderDayShortName(i),
+                AutoSize = true,
+                Font = EditorFontSmall,
+                ForeColor = InkColor,
+                Checked = selectedDays == null || selectedDays.Contains(ReminderDayOrder[i]),
+                Margin = new Padding(0, 3, 8, 0),
+            };
+            _chkRemDays[i] = check;
+            daysFlow.Controls.Add(check);
+        }
+        Add(Strings.Get("Label_RemDays"), daysFlow, 50);
+
+        var hint = new Label
+        {
+            Text = Strings.Get("Hint_RemTimes"),
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft,
+            ForeColor = MutedColor,
+            Font = EditorFontHint,
+        };
+        Add(string.Empty, hint, 34);
+    }
+
+    private void BuildIntervalRows(Reminder? source, Action<string, Control, int> Add)
+    {
+        int seconds = source != null ? ReminderSchedule.GetIntervalSeconds(source) : 30 * 60;
+        int unitIndex = seconds % 3600 == 0 && seconds >= 3600 ? 2
+            : seconds % 60 == 0 ? 1 : 0;
+        int unitValue = seconds / UnitMultiplier(unitIndex);
+
+        _numRemInterval = MakeNumber(1, ReminderSchedule.MaxIntervalSeconds, 1, 0);
+        _numRemInterval.Value = Clamp(unitValue, _numRemInterval);
+        _numRemInterval.Margin = new Padding(0, 8, 6, 8);
+        _numRemInterval.Width = 100;
+
+        _cmbRemUnit = MakeCombo(new[]
+        {
+            Strings.Get("Schedule_UnitSecond"),
+            Strings.Get("Schedule_UnitMinute"),
+            Strings.Get("Schedule_UnitHour"),
+        });
+        _cmbRemUnit.Width = 100;
+        _cmbRemUnit.Anchor = AnchorStyles.Left;
+        _cmbRemUnit.Margin = new Padding(0, 8, 0, 8);
+        _cmbRemUnit.SelectedIndex = unitIndex;
+        Add(Strings.Get("Label_RemInterval"), MakeFlowRow(_numRemInterval, _cmbRemUnit), 44);
+
+        bool useWindow = source?.UseActiveHours ?? false;
+        _chkRemActiveHours = MakeCheck(Strings.Get("Label_RemActiveHours"));
+        _chkRemActiveHours.Checked = useWindow;
+        Add(Strings.Get("Label_RemActiveHours"), _chkRemActiveHours, 42);
+
+        TimeSpan from = ReminderSchedule.TryParseTimeOfDay(source?.ActiveFrom, out var parsedFrom)
+            ? parsedFrom
+            : new TimeSpan(9, 0, 0);
+        TimeSpan to = ReminderSchedule.TryParseTimeOfDay(source?.ActiveTo, out var parsedTo)
+            ? parsedTo
+            : new TimeSpan(18, 0, 0);
+
+        _dtpRemFrom = MakeTimePicker(from);
+        _dtpRemTo = MakeTimePicker(to);
+        _dtpRemFrom.Enabled = useWindow;
+        _dtpRemTo.Enabled = useWindow;
+        var activeCheck = _chkRemActiveHours;
+        activeCheck.CheckedChanged += (_, _) =>
+        {
+            if (_dtpRemFrom != null) _dtpRemFrom.Enabled = activeCheck.Checked;
+            if (_dtpRemTo != null) _dtpRemTo.Enabled = activeCheck.Checked;
+        };
+
+        var separator = new Label
+        {
+            Text = Strings.Get("Schedule_Separator"),
+            AutoSize = true,
+            ForeColor = MutedColor,
+            Margin = new Padding(3, 9, 3, 0),
+        };
+        Add(Strings.Get("Label_RemActiveWindow"), MakeFlowRow(_dtpRemFrom, separator, _dtpRemTo), 46);
+    }
+
+    private void BuildChainedRows(Reminder? source, Action<string, Control, int> Add)
+    {
+        Guid ownerId = source != null && source.Id != Guid.Empty
+            ? source.Id
+            : _editingReminder?.Id ?? Guid.Empty;
+        var excluded = new HashSet<Guid>();
+        if (ownerId != Guid.Empty && _store.Reminders.Any(r => r.Id == ownerId))
+        {
+            excluded.Add(ownerId);
+            foreach (var candidate in _store.Reminders)
+            {
+                if (candidate.Id == ownerId) continue;
+                if (ChainEngine.WouldCreateCycle(_store.Reminders, ownerId, new[] { candidate.Id }))
+                    excluded.Add(candidate.Id);
+            }
+        }
+
+        _sourceChoices.AddRange(_store.Reminders
+            .Where(r => !excluded.Contains(r.Id) && r.Id != Guid.Empty)
+            .OrderBy(r => string.IsNullOrWhiteSpace(r.Title) ? 1 : 0)
+            .ThenBy(r => r.Title, StringComparer.CurrentCultureIgnoreCase));
+
+        _clbRemSources = new CheckedListBox
+        {
+            CheckOnClick = true,
+            IntegralHeight = false,
+            Height = 76,
+            Anchor = AnchorStyles.Left | AnchorStyles.Right,
+            Font = EditorFontSmall,
+            BorderStyle = BorderStyle.FixedSingle,
+        };
+        foreach (var candidate in _sourceChoices)
+        {
+            string label = string.IsNullOrWhiteSpace(candidate.Title)
+                ? Strings.Get("DrawItem_NoTitle")
+                : candidate.Title;
+            _clbRemSources.Items.Add(label, source?.Sources?.Contains(candidate.Id) == true);
+        }
+        Add(Strings.Get("Label_RemSources"), _clbRemSources, 84);
+
+        _cmbRemSourceRule = MakeCombo(new[]
+        {
+            Strings.Get("Rule_Any"),
+            Strings.Get("Rule_All"),
+        });
+        _cmbRemSourceRule.SelectedIndex = (int)(source?.SourceRule ?? ChainSourceRule.Any);
+        Add(Strings.Get("Label_RemSourceRule"), _cmbRemSourceRule, 42);
+
+        int delaySeconds = source == null ? 30 : Math.Max(0, source.DelaySeconds);
+        var (delayValue, delayUnit) = DecomposeDuration(delaySeconds);
+        _numRemDelay = MakeNumber(0, 100000, 1, 0);
+        _numRemDelay.Value = Clamp(delayValue, _numRemDelay);
+        _numRemDelay.Width = 100;
+        _numRemDelay.Margin = new Padding(0, 8, 6, 8);
+        _cmbRemDelayUnit = MakeCombo(new[]
+        {
+            Strings.Get("Schedule_UnitSecond"),
+            Strings.Get("Schedule_UnitMinute"),
+            Strings.Get("Schedule_UnitHour"),
+            Strings.Get("Schedule_UnitDay"),
+        });
+        _cmbRemDelayUnit.Width = 100;
+        _cmbRemDelayUnit.Anchor = AnchorStyles.Left;
+        _cmbRemDelayUnit.Margin = new Padding(0, 8, 0, 8);
+        _cmbRemDelayUnit.SelectedIndex = delayUnit;
+        Add(Strings.Get("Label_RemDelay"), MakeFlowRow(_numRemDelay, _cmbRemDelayUnit), 42);
+
+        _cmbRemCountFrom = MakeCombo(new[]
+        {
+            Strings.Get("CountFrom_Opened"),
+            Strings.Get("CountFrom_Closed"),
+            Strings.Get("CountFrom_ActionInvoked"),
+            Strings.Get("CountFrom_SnoozeReopened"),
+        });
+        int countFrom = (int)(source?.CountFrom ?? ChainCountFrom.Opened);
+        if (countFrom < 0 || countFrom >= _cmbRemCountFrom.Items.Count) countFrom = 0;
+        _cmbRemCountFrom.SelectedIndex = countFrom;
+        Add(Strings.Get("Label_RemCountFrom"), _cmbRemCountFrom, 42);
+
+        _chkRemCountAutoDismiss = MakeCheck(Strings.Get("Label_RemCountAutoDismiss"));
+        _chkRemCountAutoDismiss.Checked = source?.CountAutoDismiss ?? true;
+        _chkRemCountAutoDismiss.Enabled = countFrom == (int)ChainCountFrom.Closed;
+        _cmbRemCountFrom.SelectedIndexChanged += (_, _) =>
+        {
+            if (_chkRemCountAutoDismiss != null)
+                _chkRemCountAutoDismiss.Enabled =
+                    (_cmbRemCountFrom?.SelectedIndex ?? 0) == (int)ChainCountFrom.Closed;
+        };
+        Add(string.Empty, _chkRemCountAutoDismiss, 36);
+
+        var hint = new Label
+        {
+            Text = Strings.Get("Hint_RemChainAll"),
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft,
+            ForeColor = MutedColor,
+            Font = EditorFontHint,
+        };
+        Add(string.Empty, hint, 34);
     }
 
     private void AddScheduleRow(int row, string label, Control input)
@@ -686,7 +882,7 @@ public sealed partial class SettingsForm
             BackColor = Color.White,
             TextAlign = ContentAlignment.MiddleLeft,
             ForeColor = InkColor,
-            Font = new Font("Segoe UI", 9.3f),
+            Font = EditorFontLabel,
             Margin = new Padding(0, 0, 8, 0),
             AutoSize = false,
         };
@@ -714,11 +910,11 @@ public sealed partial class SettingsForm
     private static DateTimePicker MakeTimePicker(TimeSpan time) => new()
     {
         Format = DateTimePickerFormat.Custom,
-        CustomFormat = "HH:mm",
+        CustomFormat = "HH:mm:ss",
         ShowUpDown = true,
-        Width = 78,
-        Font = new Font("Segoe UI", 9.5f),
-        Value = new DateTime(2000, 1, 1, time.Hours, time.Minutes, 0),
+        Width = 96,
+        Font = EditorFontBody,
+        Value = new DateTime(2000, 1, 1, time.Hours, time.Minutes, time.Seconds),
         Margin = new Padding(0, 8, 0, 8),
         Anchor = AnchorStyles.Left,
     };

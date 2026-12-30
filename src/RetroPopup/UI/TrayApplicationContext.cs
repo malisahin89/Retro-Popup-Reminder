@@ -22,7 +22,9 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private readonly ReminderScheduler _scheduler;
     private readonly EventWaitHandle _showSettingsEvent;
     private readonly RegisteredWaitHandle _showSettingsWait;
-    private readonly Queue<Reminder> _queue = new();
+    private readonly Queue<QueuedPopup> _queue = new();
+
+    private sealed record QueuedPopup(Reminder Reminder, bool SnoozeReopened);
     private ToolStripMenuItem _menuPause = null!;
     private ToolStripMenuItem _menuStartup = null!;
     private Font? _menuBoldFont;
@@ -164,6 +166,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
             if (!r.Enabled) continue;
             if (!r.LastTriggeredAt.HasValue || r.LastTriggeredAt.Value < now)
                 r.LastTriggeredAt = now;
+            r.PendingTriggers?.RemoveAll(p => p.DueAt <= now);
         }
     }
 
@@ -189,10 +192,10 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
     // ===== POPUP KUYRUĞU =====
 
-    private void OnReminderDue(Reminder reminder)
+    private void OnReminderDue(ReminderDueEventArgs e)
     {
         if (_exiting) return;
-        _queue.Enqueue(reminder);
+        _queue.Enqueue(new QueuedPopup(e.Reminder, e.SnoozeReopened));
         PumpQueue();
     }
 
@@ -201,7 +204,8 @@ internal sealed class TrayApplicationContext : ApplicationContext
         if (_exiting || _activePopup != null) return;
         if (_queue.Count == 0) return;
 
-        var reminder = _queue.Dequeue();
+        var queued = _queue.Dequeue();
+        var reminder = queued.Reminder;
 
         var resolved = PopupConfigResolver.ResolveForDisplay(_style, reminder, _store);
         var cfg = resolved.Config;
@@ -214,8 +218,16 @@ internal sealed class TrayApplicationContext : ApplicationContext
         };
         Action<PopupActionItem> onActionItem = action => ExecuteAction(reminderId, action);
 
-        var popup = new Program.PopupForm(cfg, 0, 0, null, null,
+        var popup = new Program.PopupForm(cfg, 0, 0, null, null, queued.SnoozeReopened,
             resolved, onActionItem, onSnoozeItem);
+
+        // Popup yaşam döngüsü olaylarını zincir motoruna ilet.
+        popup.PopupOpened += () => DispatchChainEvent(reminderId, ChainEventKind.Opened);
+        popup.PopupClosed += () => DispatchChainEvent(reminderId, ChainEventKind.Closed);
+        popup.PopupAutoDismissed += () => DispatchChainEvent(reminderId, ChainEventKind.AutoDismissed);
+        popup.PopupSnoozed += _ => DispatchChainEvent(reminderId, ChainEventKind.Snoozed);
+        popup.PopupActionInvoked += () => DispatchChainEvent(reminderId, ChainEventKind.ActionInvoked);
+        popup.PopupSnoozeReopened += () => DispatchChainEvent(reminderId, ChainEventKind.SnoozeReopened);
 
         popup.FormClosed += (_, _) =>
         {
@@ -274,6 +286,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
             case ReminderActionKind.Snooze:
                 ApplySnoozeSeconds(reminderId, action.SnoozeSeconds);
+                DispatchChainEvent(reminderId, ChainEventKind.Snoozed);
                 break;
 
             case ReminderActionKind.CloseAll:
@@ -337,6 +350,21 @@ internal sealed class TrayApplicationContext : ApplicationContext
     {
         _queue.Clear();
         try { _activePopup?.Dismiss(); } catch { }
+    }
+
+    /// <summary>Bir popup olayını zincir motoruna iletir; değişiklik varsa kaydeder ve zamanlayıcıyı uyarır.</summary>
+    private void DispatchChainEvent(Guid sourceId, ChainEventKind evt)
+    {
+        if (_exiting) return;
+        if (_store.Paused) return;
+        var source = _store.Reminders.FirstOrDefault(r => r.Id == sourceId);
+        if (source == null || !source.Enabled) return;
+
+        bool changed = ChainEngine.ApplySourceEvent(_store, sourceId, evt, DateTime.Now);
+        if (!changed) return;
+
+        TrySaveStore();
+        _scheduler.Reschedule();
     }
 
     private void ShowTestPopup()

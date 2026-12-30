@@ -625,7 +625,7 @@ public class TransferServiceTests
             Name = "SourceName",
             Message = "SourceMessage",
             Kind = ScheduleKind.Daily,
-            Times = new List<string> { "09:00", "10:30" },
+            Times = new List<string> { "09:00", "10:30:15" },
             Days = new List<DayOfWeek> { DayOfWeek.Monday },
             Enabled = true,
             Actions = new List<ReminderAction>
@@ -644,7 +644,10 @@ public class TransferServiceTests
         {
             Id = dependentId,
             Title = "Dependent",
-            Kind = ScheduleKind.Daily,
+            Kind = ScheduleKind.Chained,
+            Sources = new List<Guid> { sourceId },
+            DelaySeconds = 30,
+            SourceRule = ChainSourceRule.All,
         };
         var store = new ReminderStore
         {
@@ -741,6 +744,9 @@ public class TransferServiceTests
         Assert.Equal(new DateTime(2026, 3, 1, 8, 0, 0), source.LastTriggeredAt);
 
         var dependent = targetStore.Reminders.Single(r => r.Id == dependentId);
+        Assert.Equal(new List<Guid> { sourceId }, dependent.Sources);
+        Assert.Equal(30, dependent.DelaySeconds);
+        Assert.Equal(ChainSourceRule.All, dependent.SourceRule);
 
         Assert.Equal("MyPreset", targetStore.Presets.Single().Name);
         Assert.Equal(ThemeCatalog.Windows10, targetStore.Presets.Single().Config.Theme);
@@ -754,7 +760,7 @@ public class TransferServiceTests
     }
 
     [Fact]
-    public void Export_SelectedReminderAddsPresetAndTagWhenEnabled()
+    public void Export_SelectedReminderAddsDependenciesWhenEnabled()
     {
         var store = BuildSourceStore(out var config, out var sourceId, out var dependentId, out var tagId, out var presetId);
         var withDeps = TransferService.BuildExport(store, config, new ExportRequest
@@ -763,10 +769,12 @@ public class TransferServiceTests
             IncludePresets = false,
             IncludeTags = false,
             IncludeDependencies = true,
-            SelectedReminderIds = new List<Guid> { sourceId },
+            SelectedReminderIds = new List<Guid> { dependentId },
         });
-        Assert.Single(withDeps.Envelope.Reminders);
+        Assert.Equal(2, withDeps.Envelope.Reminders.Count);
         Assert.Contains(withDeps.Envelope.Reminders, r => r.Id == sourceId);
+        Assert.Contains(withDeps.Envelope.Reminders, r => r.Id == dependentId);
+        Assert.Contains(sourceId, withDeps.Dependencies.AddedReminderIds);
         Assert.Contains(presetId, withDeps.Dependencies.AddedPresetIds);
         Assert.Contains(tagId, withDeps.Dependencies.AddedTagIds);
         Assert.Equal(presetId, withDeps.Envelope.Reminders.Single(r => r.Id == sourceId).PresetId);
@@ -778,12 +786,14 @@ public class TransferServiceTests
             IncludePresets = false,
             IncludeTags = false,
             IncludeDependencies = false,
-            SelectedReminderIds = new List<Guid> { sourceId },
+            SelectedReminderIds = new List<Guid> { dependentId },
         });
-        var only = Assert.Single(withoutDeps.Envelope.Reminders);
-        Assert.Equal(sourceId, only.Id);
+        var onlyDependent = Assert.Single(withoutDeps.Envelope.Reminders);
+        Assert.Equal(dependentId, onlyDependent.Id);
+        Assert.Empty(onlyDependent.Sources);
         Assert.Empty(withoutDeps.Envelope.Presets);
         Assert.Empty(withoutDeps.Envelope.Tags);
+        Assert.Contains(sourceId, withoutDeps.Dependencies.SkippedSourceRefs);
         Assert.False(withoutDeps.Dependencies.AddedAny);
     }
 
@@ -854,6 +864,11 @@ public class TransferServiceTests
                     Completed = true,
                     Kind = ScheduleKind.OneTime,
                     OneTimeAt = new DateTime(2026, 1, 1, 12, 0, 0),
+                    SatisfiedSources = new Dictionary<Guid, DateTime> { [dependentId] = new DateTime(2026, 1, 1, 11, 0, 0) },
+                    PendingTriggers = new List<PendingTrigger>
+                    {
+                        new() { Id = Guid.NewGuid(), DueAt = new DateTime(2026, 1, 1, 12, 0, 10), SourceId = dependentId },
+                    },
                 },
                 new() { Id = dependentId, Title = "OldDependent", Kind = ScheduleKind.Daily },
             },
@@ -904,6 +919,7 @@ public class TransferServiceTests
         Assert.Equal("Source", importedSource.Title);
         Assert.Equal(summary.TagIdMap[tagId], Assert.Single(importedSource.TagIds));
         Assert.Equal(summary.PresetIdMap[presetId], importedSource.PresetId);
+        Assert.Equal(new List<Guid> { newSourceId }, importedDependent.Sources);
         Assert.DoesNotContain(newSourceId, existingIds);
 
         Assert.Equal(2, targetStore.Tags.Count);
@@ -948,8 +964,10 @@ public class TransferServiceTests
         Assert.Equal(4, merged.SnoozeCount);
         Assert.True(merged.Completed);
         Assert.Null(merged.OneTimeAt); // tanım alanı: içe aktarılan Daily kuralıyla gelir
+        Assert.NotNull(merged.PendingTriggers);
 
         var importedDependent = targetStore.Reminders.Single(r => r.Id == dependentId);
+        Assert.Equal(new List<Guid> { sourceId }, importedDependent.Sources);
 
         Assert.Equal("Work", targetStore.Tags.Single(t => t.Id == tagId).Name);
         Assert.Equal("#123456", targetStore.Tags.Single(t => t.Id == tagId).Color);
@@ -1145,6 +1163,7 @@ public class TransferServiceTests
                     TagIds = new List<Guid> { Guid.NewGuid(), Guid.Empty },
                     Kind = ScheduleKind.Interval,
                     IntervalMinutes = 5,
+                    IntervalSeconds = 0,
                 },
             },
         };
@@ -1163,6 +1182,7 @@ public class TransferServiceTests
         Assert.Equal(0, imported.Snooze.MaxCount);
         Assert.Equal("A", imported.Snooze.Label);
         Assert.Empty(imported.TagIds);
+        Assert.Equal(300, imported.IntervalSeconds);
         Assert.Equal(5, imported.IntervalMinutes);
     }
 
@@ -1388,7 +1408,7 @@ public class LegacyNormalizationTests
                     Id = Guid.NewGuid(),
                     Title = "Roundtrip",
                     Kind = ScheduleKind.Interval,
-                    IntervalMinutes = 90,
+                    IntervalSeconds = 90,
                     Actions = new List<ReminderAction>
                     {
                         new() { Kind = ReminderActionKind.Url, Label = "Site", Target = "https://example.com", AccentColor = "#00AA00", Icon = "link" },

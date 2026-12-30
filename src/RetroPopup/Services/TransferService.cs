@@ -210,6 +210,42 @@ public static class TransferService
             }
             else
                 selectedReminders = clone.Reminders.ToList();
+
+            var selectedIds = new HashSet<Guid>(selectedReminders.Select(r => r.Id));
+            var queue = new Queue<Reminder>(selectedReminders);
+            while (queue.Count > 0)
+            {
+                var current = queue.Dequeue();
+                var currentSources = current.Sources ??= new List<Guid>();
+                foreach (var sourceId in currentSources.Distinct().ToList())
+                {
+                    if (selectedIds.Contains(sourceId)) continue;
+                    var source = clone.Reminders.FirstOrDefault(r => r.Id == sourceId);
+                    if (source == null)
+                    {
+                        currentSources.Remove(sourceId);
+                        current.SatisfiedSources?.Remove(sourceId);
+                        current.PendingTriggers?.RemoveAll(p => p.SourceId == sourceId);
+                        report.SkippedSourceRefs.Add(sourceId);
+                        continue;
+                    }
+
+                    if (request.IncludeDependencies)
+                    {
+                        selectedIds.Add(source.Id);
+                        selectedReminders.Add(source);
+                        queue.Enqueue(source);
+                        report.AddedReminderIds.Add(source.Id);
+                    }
+                    else
+                    {
+                        currentSources.Remove(sourceId);
+                        current.SatisfiedSources?.Remove(sourceId);
+                        current.PendingTriggers?.RemoveAll(p => p.SourceId == sourceId);
+                        report.SkippedSourceRefs.Add(sourceId);
+                    }
+                }
+            }
         }
 
         // Presetler: istenen tüm presetler veya hatırlatıcıların bağımlı oldukları.
@@ -284,6 +320,8 @@ public static class TransferService
                 reminder.SnoozeUntil = null;
                 reminder.SnoozeCount = 0;
                 reminder.TriggerCount = 0;
+                reminder.PendingTriggers = new List<PendingTrigger>();
+                reminder.SatisfiedSources = new Dictionary<Guid, DateTime>();
             }
         }
 
@@ -557,6 +595,7 @@ public static class TransferService
             entries.Add(new ReminderImportEntry(reminder, existing, mode, targetId));
         }
 
+        Guid MapReminder(Guid oldId) => reminderMap.TryGetValue(oldId, out var mapped) ? mapped : oldId;
         Guid MapPreset(Guid oldId) => presetMap.TryGetValue(oldId, out var mapped) ? mapped : oldId;
         Guid MapTag(Guid oldId) => tagMap.TryGetValue(oldId, out var mapped) ? mapped : oldId;
 
@@ -570,6 +609,28 @@ public static class TransferService
                 .Select(MapTag)
                 .Distinct()
                 .ToList();
+
+            reminder.Sources = (reminder.Sources ?? new List<Guid>())
+                .Select(MapReminder)
+                .Where(id => id != reminder.Id)
+                .Distinct()
+                .ToList();
+
+            if (reminder.SatisfiedSources != null)
+            {
+                var mappedSatisfied = new Dictionary<Guid, DateTime>();
+                foreach (var pair in reminder.SatisfiedSources)
+                    mappedSatisfied[MapReminder(pair.Key)] = pair.Value;
+                reminder.SatisfiedSources = mappedSatisfied;
+            }
+            if (reminder.PendingTriggers != null)
+            {
+                foreach (var pending in reminder.PendingTriggers)
+                {
+                    if (pending.Id == Guid.Empty) pending.Id = Guid.NewGuid();
+                    if (pending.SourceId.HasValue) pending.SourceId = MapReminder(pending.SourceId.Value);
+                }
+            }
 
             if (entry.Existing == null)
             {
@@ -603,9 +664,15 @@ public static class TransferService
                 existing.Times = reminder.Times;
                 existing.Days = reminder.Days;
                 existing.IntervalMinutes = reminder.IntervalMinutes;
+                existing.IntervalSeconds = reminder.IntervalSeconds;
                 existing.UseActiveHours = reminder.UseActiveHours;
                 existing.ActiveFrom = reminder.ActiveFrom;
                 existing.ActiveTo = reminder.ActiveTo;
+                existing.Sources = reminder.Sources;
+                existing.SourceRule = reminder.SourceRule;
+                existing.DelaySeconds = reminder.DelaySeconds;
+                existing.CountFrom = reminder.CountFrom;
+                existing.CountAutoDismiss = reminder.CountAutoDismiss;
                 existing.PresetId = reminder.PresetId;
                 existing.AppearanceOverride = reminder.AppearanceOverride;
                 existing.UseGlobalColorsWithTheme = reminder.UseGlobalColorsWithTheme;

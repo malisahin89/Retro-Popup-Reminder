@@ -4,10 +4,27 @@ using RetroPopup.Models;
 
 namespace RetroPopup.Services;
 
+/// <summary>Scheduler'ın UI thread'ine ilettiği tetikleme bilgisi.</summary>
+public sealed class ReminderDueEventArgs : EventArgs
+{
+    public ReminderDueEventArgs(Reminder reminder, bool snoozeReopened, bool fromChainPending, PendingTrigger? pendingTrigger)
+    {
+        Reminder = reminder;
+        SnoozeReopened = snoozeReopened;
+        FromChainPending = fromChainPending;
+        PendingTrigger = pendingTrigger;
+    }
+
+    public Reminder Reminder { get; }
+    public bool SnoozeReopened { get; }
+    public bool FromChainPending { get; }
+    public PendingTrigger? PendingTrigger { get; }
+}
+
 /// <summary>
 /// UI thread üzerinde çalışan zamanlayıcı. Sıradaki tetiklemeye kalan süre kadar uyur
 /// (en fazla 30 sn), böylece uyku/geri yükleme ve saat değişiklikleri de yakalanır.
-/// Vadesi geçmiş (kaçırılmış) tetiklemeler de bir kez gösterilmek üzere kuyruğa verilir.
+/// Vadesi geçmiş (kaçırılmış) tetiklemeler de gösterilmek üzere kuyruğa verilir.
 /// </summary>
 public sealed class ReminderScheduler : IDisposable
 {
@@ -23,7 +40,7 @@ public sealed class ReminderScheduler : IDisposable
     private bool _disposed;
 
     /// <summary>Vadesi gelen hatırlatıcı; UI thread'inde tetiklenir.</summary>
-    public event Action<Reminder>? ReminderDue;
+    public event Action<ReminderDueEventArgs>? ReminderDue;
 
     public ReminderScheduler(Func<ReminderStore> getStore, Action save, Action<Action> postToUi)
     {
@@ -85,6 +102,17 @@ public sealed class ReminderScheduler : IDisposable
         Reschedule();
     }
 
+    private sealed class DueEvent
+    {
+        public DateTime SortDue;
+        public int ReminderOrder;
+        public int SubOrder;
+        public Reminder Reminder = null!;
+        public bool SnoozeReopened;
+        public bool FromChainPending;
+        public PendingTrigger? Pending;
+    }
+
     private void CheckNow()
     {
         if (_disposed) return;
@@ -92,41 +120,115 @@ public sealed class ReminderScheduler : IDisposable
         _timer.Stop();
         var now = DateTime.Now;
         var store = _getStore();
+        var events = new List<DueEvent>();
+        bool stateChanged = false;
 
         if (!store.Paused && _notBefore <= now)
         {
+            int reminderOrder = 0;
             // Olay işleyicileri listeyi değiştirebileceği için anlık kopya üzerinde dönülür.
             foreach (var reminder in store.Reminders.ToArray())
             {
                 if (_disposed) return;
+                int order = reminderOrder++;
                 if (!reminder.Enabled) continue;
 
-                var trigger = ReminderSchedule.GetNextTrigger(reminder, now);
+                // Erteleme aktifse yalnızca erteleme bitişi işlenir.
+                if (reminder.SnoozeUntil.HasValue)
+                {
+                    DateTime snoozeAt = reminder.SnoozeUntil.Value;
+                    if (snoozeAt <= now)
+                    {
+                        reminder.SnoozeUntil = null;
+                        reminder.LastTriggeredAt = now;
+                        stateChanged = true;
+                        events.Add(new DueEvent
+                        {
+                            SortDue = snoozeAt,
+                            ReminderOrder = order,
+                            Reminder = reminder,
+                            SnoozeReopened = true,
+                        });
+                    }
+                    continue;
+                }
+
+                if (reminder.Kind == ScheduleKind.Chained)
+                {
+                    ProcessPendingTriggers(reminder, now, order, events, ref stateChanged);
+                    continue;
+                }
+
+                var trigger = ReminderSchedule.GetScheduledTrigger(reminder, now);
                 if (!trigger.HasValue || trigger.Value > now) continue;
 
-                if (reminder.SnoozeUntil.HasValue && reminder.SnoozeUntil.Value <= now)
-                {
-                    reminder.SnoozeUntil = null;
-                }
-                else
-                {
-                    // Yeni tetikleme turu: erteleme sayacı sıfırlanır.
-                    reminder.SnoozeCount = 0;
-                    reminder.TriggerCount = Math.Max(0, reminder.TriggerCount) + 1;
-                }
-
-                if (reminder.Kind == ScheduleKind.OneTime)
-                    reminder.Completed = true;
-
+                if (reminder.Kind == ScheduleKind.OneTime) reminder.Completed = true;
                 reminder.LastTriggeredAt = now;
+                reminder.SnoozeCount = 0;
+                reminder.TriggerCount = Math.Max(0, reminder.TriggerCount) + 1;
+                stateChanged = true;
 
-                try { _save(); } catch { /* kayıt hatası gösterimi engellemesin */ }
+                events.Add(new DueEvent
+                {
+                    SortDue = trigger.Value,
+                    ReminderOrder = order,
+                    SubOrder = 0,
+                    Reminder = reminder,
+                });
+            }
+        }
 
-                try { ReminderDue?.Invoke(reminder); } catch { }
+        if (stateChanged)
+        {
+            // Durum güncellemeleri tek kayıt noktasında toplanır.
+            try { _save(); } catch { /* kayıt hatası gösterimi engellemesin */ }
+        }
+
+        if (events.Count > 0)
+        {
+            foreach (var due in events
+                         .OrderBy(e => e.SortDue)
+                         .ThenBy(e => e.ReminderOrder)
+                         .ThenBy(e => e.SubOrder))
+            {
+                if (_disposed) return;
+                try
+                {
+                    ReminderDue?.Invoke(new ReminderDueEventArgs(
+                        due.Reminder, due.SnoozeReopened, due.FromChainPending, due.Pending));
+                }
+                catch { }
             }
         }
 
         Reschedule();
+    }
+
+    private static void ProcessPendingTriggers(Reminder reminder, DateTime now, int reminderOrder,
+        List<DueEvent> events, ref bool stateChanged)
+    {
+        var duePending = ReminderSchedule.GetPendingTriggersDue(reminder, now);
+        if (duePending.Count == 0) return;
+
+        int subOrder = 0;
+        foreach (var pending in duePending)
+        {
+            reminder.PendingTriggers!.Remove(pending);
+            reminder.LastTriggeredAt = now;
+            reminder.SnoozeCount = 0;
+            reminder.TriggerCount = Math.Max(0, reminder.TriggerCount) + 1;
+            stateChanged = true;
+
+            events.Add(new DueEvent
+            {
+                SortDue = pending.DueAt,
+                ReminderOrder = reminderOrder,
+                SubOrder = subOrder++,
+                Reminder = reminder,
+                FromChainPending = true,
+                Pending = pending,
+            });
+        }
     }
 
     private void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e)

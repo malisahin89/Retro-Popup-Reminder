@@ -60,6 +60,30 @@ public class ReviewFixTests
         Assert.False(TagService.IsNameTaken(tags, "  ", Guid.NewGuid()));
     }
 
+    [Fact]
+    public void Interval_WithActiveHours_SkipsToWindowEdgesForSecondIntervals()
+    {
+        var r = new Reminder
+        {
+            Kind = ScheduleKind.Interval,
+            IntervalSeconds = 1,
+            Anchor = new DateTime(2026, 5, 4, 0, 0, 0),
+            UseActiveHours = true,
+            ActiveFrom = "09:00",
+            ActiveTo = "17:00",
+            LastTriggeredAt = new DateTime(2026, 5, 4, 16, 59, 59),
+        };
+        var night = new DateTime(2026, 5, 4, 20, 0, 30);
+        Assert.Equal(new DateTime(2026, 5, 5, 9, 0, 0), ReminderSchedule.GetNextTrigger(r, night));
+
+        var morning = new DateTime(2026, 5, 5, 3, 0, 0);
+        Assert.Equal(new DateTime(2026, 5, 5, 9, 0, 0), ReminderSchedule.GetNextTrigger(r, morning));
+
+        // Pencere içindeyken sıradaki saniye.
+        var inside = new DateTime(2026, 5, 5, 10, 0, 0);
+        r.LastTriggeredAt = inside;
+        Assert.Equal(inside.AddSeconds(1), ReminderSchedule.GetNextTrigger(r, inside));
+    }
 
     [Fact]
     public void Export_ShareMode_StripsPersonalRuntimeState()

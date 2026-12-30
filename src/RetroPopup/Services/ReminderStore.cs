@@ -126,7 +126,7 @@ public static class ReminderStoreManager
             r.ButtonText ??= Strings.Get("DefaultButtonText");
             r.ActionUrl ??= string.Empty;
 
-            // Desteklenmeyen zamanlama türü (ör. zincir) yanlışlıkla aralıklı çalışmasın.
+            // Tanınmayan zamanlama türü yanlışlıkla çalışmasın.
             if (!Enum.IsDefined(r.Kind))
             {
                 r.Kind = ScheduleKind.OneTime;
@@ -152,17 +152,44 @@ public static class ReminderStoreManager
             r.Days ??= new List<DayOfWeek>();
             r.Days = r.Days.Distinct().ToList();
 
-            r.IntervalMinutes = Math.Clamp(r.IntervalMinutes <= 0 ? 60 : r.IntervalMinutes, 1, 7 * 24 * 60);
-            if (!ReminderSchedule.TryParseTimeOfDay(r.ActiveFrom, out _)) r.ActiveFrom = "09:00";
-            if (!ReminderSchedule.TryParseTimeOfDay(r.ActiveTo, out _)) r.ActiveTo = "18:00";
+            // IntervalMinutes -> IntervalSeconds migrasyonu
+            int intervalSeconds = r.IntervalSeconds;
+            if (intervalSeconds <= 0)
+            {
+                int legacyMinutes = r.IntervalMinutes <= 0 ? 60 : r.IntervalMinutes;
+                intervalSeconds = legacyMinutes * 60;
+            }
+            intervalSeconds = Math.Clamp(intervalSeconds, 1, ReminderSchedule.MaxIntervalSeconds);
+            r.IntervalSeconds = intervalSeconds;
+            r.IntervalMinutes = intervalSeconds % 60 == 0 ? intervalSeconds / 60 : 0;
+
+            TimeSpan activeFrom = ReminderSchedule.TryParseTimeOfDay(r.ActiveFrom, out var parsedFrom)
+                ? parsedFrom : new TimeSpan(9, 0, 0);
+            TimeSpan activeTo = ReminderSchedule.TryParseTimeOfDay(r.ActiveTo, out var parsedTo)
+                ? parsedTo : new TimeSpan(18, 0, 0);
+            r.ActiveFrom = ReminderSchedule.FormatTime(activeFrom);
+            r.ActiveTo = ReminderSchedule.FormatTime(activeTo);
 
             if (r.Kind == ScheduleKind.Interval)
             {
-                // Sayaç dakika başına hizalı olsun; aksi halde kaydetme saniyesi
-                // her tetiklemeye kayma olarak yansır (ör. 04:48:00 yerine 04:48:27).
+                // Sayaç, aralık birimine göre hizalı olsun; saniye altı aralıklarda
+                // saniye bileşeni korunur, tam dakika aralıklarında dakika başına yuvarlanır.
                 var anchor = r.Anchor ?? r.LastTriggeredAt ?? now;
-                r.Anchor = ReminderSchedule.TruncateToMinute(anchor);
+                r.Anchor = ReminderSchedule.AlignAnchor(anchor, intervalSeconds);
             }
+
+            if (!Enum.IsDefined(r.SourceRule)) r.SourceRule = ChainSourceRule.Any;
+            if (!Enum.IsDefined(r.CountFrom)) r.CountFrom = ChainCountFrom.Opened;
+            r.DelaySeconds = Math.Clamp(r.DelaySeconds, 0, ReminderSchedule.MaxDelaySeconds);
+
+            r.PendingTriggers ??= new List<PendingTrigger>();
+            r.PendingTriggers.RemoveAll(p => p == null);
+            foreach (var pending in r.PendingTriggers)
+            {
+                if (pending.Id == Guid.Empty) pending.Id = Guid.NewGuid();
+                if (pending.CreatedAt == default) pending.CreatedAt = pending.DueAt;
+            }
+            r.SatisfiedSources ??= new Dictionary<Guid, DateTime>();
 
             r.TriggerCount = Math.Max(0, r.TriggerCount);
             r.SnoozeCount = Math.Max(0, r.SnoozeCount);
@@ -183,7 +210,8 @@ public static class ReminderStoreManager
             NormalizeReminderExtras(r);
         }
 
-        // Referans bütünlüğü: var olmayan preset ve etiket bağlantılarını temizle.
+        // Referans bütünlüğü: var olmayan kaynak, kendine referans ve boşları temizle.
+        var existingIds = new HashSet<Guid>(store.Reminders.Where(r => r != null).Select(r => r.Id));
         var presetIds = new HashSet<Guid>(store.Presets.Where(p => p != null).Select(p => p.Id));
         var tagIds = new HashSet<Guid>(store.Tags.Where(t => t != null).Select(t => t.Id));
         foreach (var r in store.Reminders)
@@ -196,6 +224,43 @@ public static class ReminderStoreManager
                 .Where(t => t != Guid.Empty && tagIds.Contains(t))
                 .Distinct()
                 .ToList();
+
+            r.Sources ??= new List<Guid>();
+            r.Sources = r.Sources
+                .Where(s => s != Guid.Empty && s != r.Id && existingIds.Contains(s))
+                .Distinct()
+                .ToList();
+
+            if (r.SatisfiedSources != null)
+            {
+                foreach (var key in r.SatisfiedSources.Keys.Where(k => !r.Sources.Contains(k)).ToList())
+                    r.SatisfiedSources.Remove(key);
+            }
+
+            if (r.Kind == ScheduleKind.Chained && r.Sources.Count == 0)
+            {
+                // Yetim bağımlı: devre dışı bırakılır, listede uyarıyla görünür.
+                r.Enabled = false;
+                r.PendingTriggers?.Clear();
+                r.SatisfiedSources?.Clear();
+            }
+        }
+
+        // Döngü koruması / onarımı: döngüyü oluşturan kenarı kaldır ve hatırlatıcıyı devre dışı bırak.
+        for (int guard = 0; guard <= store.Reminders.Count; guard++)
+        {
+            var edge = FindCycleEdge(store.Reminders);
+            if (edge == null) break;
+            var owner = store.Reminders.FirstOrDefault(r => r.Id == edge.Value.OwnerId);
+            if (owner == null) break;
+            owner.Sources.Remove(edge.Value.SourceId);
+            owner.SatisfiedSources.Remove(edge.Value.SourceId);
+            owner.Enabled = false;
+            if (owner.Sources.Count == 0)
+            {
+                owner.PendingTriggers.Clear();
+                owner.SatisfiedSources.Clear();
+            }
         }
     }
 
@@ -313,5 +378,45 @@ public static class ReminderStoreManager
         string hex = value.Trim().TrimStart('#');
         if (hex.Length != 6 && hex.Length != 8) return false;
         return hex.All(c => Uri.IsHexDigit(c));
+    }
+
+    private static (Guid OwnerId, Guid SourceId)? FindCycleEdge(List<Reminder> reminders)
+    {
+        var byId = reminders.ToDictionary(r => r.Id);
+        var state = new Dictionary<Guid, int>(); // 0 yok, 1 yığında, 2 tamam
+        var stack = new List<Guid>();
+
+        (Guid, Guid)? Visit(Guid id)
+        {
+            state[id] = 1;
+            stack.Add(id);
+
+            var reminder = byId[id];
+            foreach (var sourceId in reminder.Sources)
+            {
+                if (!byId.ContainsKey(sourceId)) continue;
+                int s = state.TryGetValue(sourceId, out int value) ? value : 0;
+                if (s == 1)
+                    return (id, sourceId);
+                if (s == 0)
+                {
+                    var found = Visit(sourceId);
+                    if (found != null) return found;
+                }
+            }
+
+            stack.RemoveAt(stack.Count - 1);
+            state[id] = 2;
+            return null;
+        }
+
+        foreach (var reminder in reminders)
+        {
+            int s = state.TryGetValue(reminder.Id, out int value) ? value : 0;
+            if (s != 0) continue;
+            var found = Visit(reminder.Id);
+            if (found != null) return found;
+        }
+        return null;
     }
 }

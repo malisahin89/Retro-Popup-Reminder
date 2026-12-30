@@ -289,6 +289,18 @@ public sealed partial class SettingsForm
 
         var removeIds = new HashSet<Guid>(selected.Select(r => r.Id));
         _store.Reminders.RemoveAll(r => removeIds.Contains(r.Id));
+        foreach (var reminder in _store.Reminders)
+        {
+            if (reminder.Sources != null) reminder.Sources.RemoveAll(removeIds.Contains);
+            if (reminder.SatisfiedSources != null)
+                foreach (Guid id in removeIds) reminder.SatisfiedSources.Remove(id);
+            reminder.PendingTriggers?.RemoveAll(p => p.SourceId.HasValue && removeIds.Contains(p.SourceId.Value));
+            if (reminder.Kind == ScheduleKind.Chained && (reminder.Sources == null || reminder.Sources.Count == 0))
+            {
+                reminder.Enabled = false;
+                reminder.PendingTriggers?.Clear();
+            }
+        }
         RemindersApplied?.Invoke();
         RefreshFilterBar();
         RefreshReminderList(Guid.Empty);

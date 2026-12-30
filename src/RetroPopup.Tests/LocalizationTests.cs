@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using RetroPopup.Properties;
@@ -14,14 +14,11 @@ public class LocalizationTests
                      "RemKind_Chained", "BtnOk", "CountFrom_Opened", "CountFrom_Closed", "CountFrom_ActionInvoked",
                      "CountFrom_SnoozeReopened", "Duration_Day", "Duration_Hour", "Duration_Minute", "Duration_Second",
                      "Hint_RemChainAll", "Label_RemCountAutoDismiss", "Label_RemCountFrom", "Label_RemDelay",
-                     "Label_RemMissedPolicy", "Label_RemQuickStart", "Label_RemSourceRule", "Label_RemSources",
-                     "MissedPolicy_LastOnly", "MissedPolicy_Show", "MissedPolicy_Skip", "Msg_ConvertedDependentsBody",
+                     "Label_RemSourceRule", "Label_RemSources",
+                     "Msg_ConvertedDependentsBody",
                      "Msg_ConvertedDependentsTitle", "MsgBox_CycleBody", "MsgBox_CycleTitle", "MsgBox_DeleteDependentsBody",
                      "MsgBox_DeleteDependentsTitle", "BtnDeleteDependents", "BtnDisableDependents", "BtnConvertDependents",
-                     "MsgBox_MissingSourcesBody", "MsgBox_MissingSourcesTitle", "QuickDelay_Add", "QuickDelay_CustomPrompt",
-                     "QuickDelay_CustomTitle", "QuickDelay_LabelLabel", "QuickDelay_ListLabel", "QuickDelay_Remove",
-                     "QuickDelay_UnitLabel", "QuickDelay_Update", "QuickDelay_ValueLabel", "QuickDelayDialog_Title",
-                     "Rule_All", "Rule_Any", "Schedule_ChainedSummary", "Schedule_EveryIntervalSecond", "Schedule_PendingCount",
+                     "MsgBox_MissingSourcesBody", "MsgBox_MissingSourcesTitle", "Rule_All", "Rule_Any", "Schedule_ChainedSummary", "Schedule_EveryIntervalSecond", "Schedule_PendingCount",
                      "Schedule_QuickPlaceholder", "Schedule_SourceDisabledWarning", "Schedule_SourceMissingWarning",
                      "Schedule_UnitDay", "Schedule_UnitSecond", "Status_PrefilledNew", "Tray_QuickCustom",
                      "Tray_QuickReminder", "Tray_QuickEdit",

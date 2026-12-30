@@ -95,9 +95,18 @@ internal static class Program
         private readonly int _snoozeMinutes2;
         private readonly Action<int>? _snoozeRequested;
         private readonly Action? _actionInvoked;
+        private readonly bool _snoozeReopened;
         private readonly ResolvedPopup? _resolved;
         private readonly Action<PopupActionItem>? _actionRequested;
         private readonly Action<PopupSnoozeItem>? _snoozeItemRequested;
+
+        // Popup yaşam döngüsü olayları (zincir motoru dinler; test popup'ı dinlemez).
+        public event Action? PopupOpened;
+        public event Action? PopupClosed;
+        public event Action? PopupAutoDismissed;
+        public event Action<int>? PopupSnoozed;
+        public event Action? PopupActionInvoked;
+        public event Action? PopupSnoozeReopened;
 
         private int targetY;
         private bool closing;
@@ -133,12 +142,14 @@ internal static class Program
         private int PopupHeight => Math.Max(180, (int)(_config.Height * _scale));
 
         public PopupForm(PopupConfig config, int snoozeMinutes = 0, int snoozeMinutes2 = 0,
-            Action<int>? snoozeRequested = null, Action? actionInvoked = null, ResolvedPopup? resolved = null,
+            Action<int>? snoozeRequested = null, Action? actionInvoked = null, bool snoozeReopened = false,
+            ResolvedPopup? resolved = null,
             Action<PopupActionItem>? actionRequested = null,
             Action<PopupSnoozeItem>? snoozeItemRequested = null)
         {
             Icon = AppIcon.Create();
             _config = config;
+            _snoozeReopened = snoozeReopened;
             _resolved = resolved;
             _actionRequested = actionRequested;
             _snoozeItemRequested = snoozeItemRequested;
@@ -186,7 +197,11 @@ internal static class Program
             SetLocation(area);
 
             animation.Tick += (_, _) => OnAnimationTick();
-            dismiss.Tick += (_, _) => CloseAnimated();
+            dismiss.Tick += (_, _) =>
+            {
+                PopupAutoDismissed?.Invoke();
+                CloseAnimated();
+            };
 
             Shown += (_, _) =>
             {
@@ -201,6 +216,10 @@ internal static class Program
                 int duration = (int)Math.Clamp(distance / (double)speed * 15.0, 120, 700);
                 StartSlide(targetY, duration);
 
+                // Pencere ilk kez ekrana çizildiğinde açılış olayı yayılır.
+                if (_snoozeReopened) PopupSnoozeReopened?.Invoke();
+                else PopupOpened?.Invoke();
+
                 if (_config.DisplaySeconds > 0)
                     dismiss.Start();
             };
@@ -211,6 +230,7 @@ internal static class Program
 
                 if (GetCloseRect().Contains(e.Location))
                 {
+                    PopupClosed?.Invoke();
                     CloseAnimated();
                     return;
                 }
@@ -589,6 +609,7 @@ internal static class Program
         {
             if (_resolved != null)
             {
+                PopupSnoozed?.Invoke(hit.Snooze.Seconds);
                 var itemCallback = _snoozeItemRequested;
                 CloseAnimated();
                 itemCallback?.Invoke(hit.Snooze);
@@ -598,6 +619,7 @@ internal static class Program
             var callback = _snoozeRequested;
             int minutes = hit.SnoozeIndex == 0 ? _snoozeMinutes : _snoozeMinutes2;
             if (minutes <= 0) return;
+            PopupSnoozed?.Invoke(minutes);
             CloseAnimated();
             callback?.Invoke(minutes);
         }
@@ -607,12 +629,14 @@ internal static class Program
             if (_resolved != null)
             {
                 var itemCallback = _actionRequested;
+                PopupActionInvoked?.Invoke();
                 CloseAnimated();
                 itemCallback?.Invoke(action);
                 return;
             }
 
             var callback = _actionInvoked;
+            PopupActionInvoked?.Invoke();
             CloseAnimated();
             callback?.Invoke();
         }

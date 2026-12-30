@@ -29,6 +29,7 @@ public sealed partial class SettingsForm
         "RemKind_OneTime",
         "RemKind_Daily",
         "RemKind_Interval",
+        "RemKind_Chained",
     };
 
     private static readonly Font ReminderTitleFont = new("Segoe UI Semibold", 9.3f, FontStyle.Bold);
@@ -498,23 +499,44 @@ public sealed partial class SettingsForm
         e.Graphics.DrawLine(ReminderDividerPen, e.Bounds.Left + 8, e.Bounds.Bottom - 1, e.Bounds.Right - 8, e.Bounds.Bottom - 1);
     }
 
-    private static string DescribeSchedule(Reminder reminder)
+    private string DescribeSchedule(Reminder reminder)
     {
         switch (reminder.Kind)
         {
             case ScheduleKind.OneTime:
                 return reminder.OneTimeAt.HasValue
-                    ? Strings.Get("Schedule_OneTimeWithDate", reminder.OneTimeAt.Value.ToString("dd.MM.yyyy HH:mm")) + (reminder.Completed ? Strings.Get("Schedule_Completed") : string.Empty)
+                    ? Strings.Get("Schedule_OneTimeWithDate",
+                          reminder.OneTimeAt.Value.Second != 0
+                              ? reminder.OneTimeAt.Value.ToString("G")
+                              : reminder.OneTimeAt.Value.ToString("g")) +
+                      (reminder.Completed ? Strings.Get("Schedule_Completed") : string.Empty)
                     : Strings.Get("Schedule_OneTimeNoDate");
 
             case ScheduleKind.Daily:
                 var times = string.Join(", ", ReminderSchedule.GetTimes(reminder).Select(ReminderSchedule.FormatTime));
                 return $"{DescribeDays(reminder.Days)} · {times}";
 
+            case ScheduleKind.Chained:
+                int sourceCount = reminder.Sources?.Count ?? 0;
+                string chain = Strings.Get("Schedule_ChainedSummary", sourceCount,
+                    DurationFormat.FormatDuration(Math.Max(0, reminder.DelaySeconds)));
+                if (reminder.PendingTriggers != null && reminder.PendingTriggers.Count > 0)
+                    chain += " · " + Strings.Get("Schedule_PendingCount", reminder.PendingTriggers.Count);
+                if (sourceCount == 0 || (reminder.Sources ?? new List<Guid>()).Any(id => _store.Reminders.All(r => r.Id != id)))
+                    chain += Strings.Get("Schedule_SourceMissingWarning");
+                else if ((reminder.Sources ?? new List<Guid>()).Any(id => _store.Reminders.FirstOrDefault(r => r.Id == id)?.Enabled == false))
+                    chain += Strings.Get("Schedule_SourceDisabledWarning");
+                return chain;
+
             default:
-                string interval = reminder.IntervalMinutes >= 60 && reminder.IntervalMinutes % 60 == 0
-                    ? Strings.Get("Schedule_EveryIntervalHour", reminder.IntervalMinutes / 60)
-                    : Strings.Get("Schedule_EveryIntervalMinute", reminder.IntervalMinutes);
+                int intervalSeconds = ReminderSchedule.GetIntervalSeconds(reminder);
+                string interval;
+                if (intervalSeconds >= 3600 && intervalSeconds % 3600 == 0)
+                    interval = Strings.Get("Schedule_EveryIntervalHour", intervalSeconds / 3600);
+                else if (intervalSeconds >= 60 && intervalSeconds % 60 == 0)
+                    interval = Strings.Get("Schedule_EveryIntervalMinute", intervalSeconds / 60);
+                else
+                    interval = Strings.Get("Schedule_EveryIntervalSecond", intervalSeconds);
                 if (reminder.UseActiveHours)
                     interval += $" ({reminder.ActiveFrom}–{reminder.ActiveTo})";
                 return interval;
