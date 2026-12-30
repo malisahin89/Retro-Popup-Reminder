@@ -107,7 +107,7 @@ public sealed partial class SettingsForm
             lang => string.Equals(lang.Code, Strings.NormalizeLanguageCode(_config.Language), StringComparison.Ordinal));
         _cmbLanguage.SelectedIndex = languageIndex < 0 ? 0 : languageIndex;
 
-        _cmbTheme.SelectedItem = _config.Theme;
+        _cmbTheme.SelectedIndex = RetroPopup.Models.ThemeCatalog.IndexOf(_config.Theme);
         if (_cmbTheme.SelectedIndex < 0) _cmbTheme.SelectedIndex = 0;
 
         int positionIndex = Array.IndexOf(PositionKeys, _config.Position);
@@ -152,7 +152,7 @@ public sealed partial class SettingsForm
         if (languageIndex >= 0 && languageIndex < Strings.SupportedLanguages.Length)
             _config.Language = Strings.SupportedLanguages[languageIndex].Code;
 
-        _config.Theme = _cmbTheme.SelectedItem as string ?? _config.Theme;
+        _config.Theme = GetSelectedThemeId();
 
         int positionIndex = _cmbPosition.SelectedIndex;
         _config.Position = positionIndex >= 0 && positionIndex < PositionKeys.Length

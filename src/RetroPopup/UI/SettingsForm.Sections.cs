@@ -20,11 +20,11 @@ public sealed partial class SettingsForm
     {
         var rows = MakeRows(46, 46, 46, 46, 46);
 
-        _cmbTheme = MakeCombo(ThemeNames);
+        _cmbTheme = MakeCombo(RetroPopup.Models.ThemeCatalog.GetDisplayNames());
         _cmbTheme.SelectedIndexChanged += (_, _) =>
         {
             if (_loading) return;
-            ApplyTheme(_cmbTheme.SelectedItem as string ?? "Classic MSN");
+            ApplyTheme(GetSelectedThemeId());
         };
 
         _cmbPosition = MakeCombo(GetPositionNames());
@@ -292,9 +292,17 @@ public sealed partial class SettingsForm
         RefreshPreview();
     }
 
+    private string GetSelectedThemeId()
+    {
+        int index = _cmbTheme.SelectedIndex;
+        return index >= 0 && index < RetroPopup.Models.ThemeCatalog.ThemeIds.Count
+            ? RetroPopup.Models.ThemeCatalog.ThemeIds[index]
+            : _config.Theme;
+    }
+
     private void ApplyTheme(string theme)
     {
-        _config.Theme = theme;
+        _config.Theme = RetroPopup.Models.ThemeCatalog.Normalize(theme);
         _config.ApplyThemeDefaults();
 
         _loading = true;

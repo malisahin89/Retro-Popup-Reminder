@@ -398,7 +398,7 @@
     <value>Date / time</value>
   </data>
   <data name="Hint_RemTimes" xml:space="preserve">
-    <value>Separate times with commas: 09:00, 13:30</value>
+    <value>Separate times with commas: 09:00, 13:30 or 13:30:15</value>
   </data>
 
   <!-- Day abbreviations -->
@@ -584,7 +584,7 @@
     <value>Invalid time</value>
   </data>
   <data name="MsgBox_InvalidTimeBody" xml:space="preserve">
-    <value>Invalid time: "{0}". Example format: 09:00 or 13:30</value>
+    <value>Invalid time: "{0}". Example format: 09:00, 13:30 or 13:30:15</value>
   </data>
   <data name="MsgBox_MissingTimeTitle" xml:space="preserve">
     <value>Missing time</value>
@@ -633,5 +633,1052 @@
   </data>
   <data name="FileFilter_Sound" xml:space="preserve">
     <value>Sound|*.wav;*.mp3</value>
+  </data>
+  <data name="RemKind_Chained" xml:space="preserve">
+    <value>Chained (after another reminder)</value>
+  </data>
+  <data name="BtnOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="CountFrom_Opened" xml:space="preserve">
+    <value>When the popup opens</value>
+  </data>
+  <data name="CountFrom_Closed" xml:space="preserve">
+    <value>When the popup closes</value>
+  </data>
+  <data name="CountFrom_ActionInvoked" xml:space="preserve">
+    <value>When the action button is clicked</value>
+  </data>
+  <data name="CountFrom_SnoozeReopened" xml:space="preserve">
+    <value>When snoozed reminder reopens</value>
+  </data>
+  <data name="Duration_Day" xml:space="preserve">
+    <value>{0} day(s)</value>
+  </data>
+  <data name="Duration_Hour" xml:space="preserve">
+    <value>{0} hour(s)</value>
+  </data>
+  <data name="Duration_Minute" xml:space="preserve">
+    <value>{0} minute(s)</value>
+  </data>
+  <data name="Duration_Second" xml:space="preserve">
+    <value>{0} second(s)</value>
+  </data>
+  <data name="Hint_RemChainAll" xml:space="preserve">
+    <value>All: the delay starts after every source has fired in the same round; the round then resets. Automatic dismissal counts as closing only when counting from close.</value>
+  </data>
+  <data name="Label_RemCountAutoDismiss" xml:space="preserve">
+    <value>Count automatic dismissal as close</value>
+  </data>
+  <data name="Label_RemCountFrom" xml:space="preserve">
+    <value>Count from</value>
+  </data>
+  <data name="Label_RemDelay" xml:space="preserve">
+    <value>Delay</value>
+  </data>
+  <data name="Label_RemMissedPolicy" xml:space="preserve">
+    <value>Missed triggers</value>
+  </data>
+  <data name="Label_RemQuickStart" xml:space="preserve">
+    <value>Quick start</value>
+  </data>
+  <data name="Label_RemSourceRule" xml:space="preserve">
+    <value>Source rule</value>
+  </data>
+  <data name="Label_RemSources" xml:space="preserve">
+    <value>Sources</value>
+  </data>
+  <data name="MissedPolicy_LastOnly" xml:space="preserve">
+    <value>Show only the last missed</value>
+  </data>
+  <data name="MissedPolicy_Show" xml:space="preserve">
+    <value>Show missed</value>
+  </data>
+  <data name="MissedPolicy_Skip" xml:space="preserve">
+    <value>Skip missed</value>
+  </data>
+  <data name="Msg_ConvertedDependentsBody" xml:space="preserve">
+    <value>{0} dependent reminder(s) were converted to one-time reminders. Please review them.</value>
+  </data>
+  <data name="Msg_ConvertedDependentsTitle" xml:space="preserve">
+    <value>Converted</value>
+  </data>
+  <data name="MsgBox_CycleBody" xml:space="preserve">
+    <value>This selection would create a circular dependency between reminders.</value>
+  </data>
+  <data name="MsgBox_CycleTitle" xml:space="preserve">
+    <value>Dependency cycle</value>
+  </data>
+  <data name="MsgBox_DeleteDependentsBody" xml:space="preserve">
+    <value>{0} has {1} dependent reminder(s). What should happen to them?</value>
+  </data>
+  <data name="MsgBox_DeleteDependentsTitle" xml:space="preserve">
+    <value>Delete reminder with dependents</value>
+  </data>
+  <data name="BtnDeleteDependents" xml:space="preserve">
+    <value>Delete dependents too</value>
+  </data>
+  <data name="BtnDisableDependents" xml:space="preserve">
+    <value>Disable dependents</value>
+  </data>
+  <data name="BtnConvertDependents" xml:space="preserve">
+    <value>Convert to one-time</value>
+  </data>
+  <data name="MsgBox_MissingSourcesBody" xml:space="preserve">
+    <value>Select at least one source reminder.</value>
+  </data>
+  <data name="MsgBox_MissingSourcesTitle" xml:space="preserve">
+    <value>Missing source</value>
+  </data>
+  <data name="QuickDelay_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="QuickDelay_CustomPrompt" xml:space="preserve">
+    <value>How long from now?</value>
+  </data>
+  <data name="QuickDelay_CustomTitle" xml:space="preserve">
+    <value>Custom quick reminder</value>
+  </data>
+  <data name="QuickDelay_LabelLabel" xml:space="preserve">
+    <value>Label (optional)</value>
+  </data>
+  <data name="QuickDelay_ListLabel" xml:space="preserve">
+    <value>Quick shortcuts</value>
+  </data>
+  <data name="QuickDelay_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="QuickDelay_UnitLabel" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="QuickDelay_Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="QuickDelay_ValueLabel" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="QuickDelayDialog_Title" xml:space="preserve">
+    <value>Edit quick launch shortcuts</value>
+  </data>
+  <data name="Rule_All" xml:space="preserve">
+    <value>All sources</value>
+  </data>
+  <data name="Rule_Any" xml:space="preserve">
+    <value>Any source</value>
+  </data>
+  <data name="Schedule_ChainedSummary" xml:space="preserve">
+    <value>After {0} source(s), +{1}</value>
+  </data>
+  <data name="Schedule_EveryIntervalSecond" xml:space="preserve">
+    <value>Every {0} second(s)</value>
+  </data>
+  <data name="Schedule_PendingCount" xml:space="preserve">
+    <value>{0} pending</value>
+  </data>
+  <data name="Schedule_QuickPlaceholder" xml:space="preserve">
+    <value>Set from now…</value>
+  </data>
+  <data name="Schedule_SourceDisabledWarning" xml:space="preserve">
+    <value> · source disabled</value>
+  </data>
+  <data name="Schedule_SourceMissingWarning" xml:space="preserve">
+    <value> · source missing</value>
+  </data>
+  <data name="Schedule_UnitDay" xml:space="preserve">
+    <value>day</value>
+  </data>
+  <data name="Schedule_UnitSecond" xml:space="preserve">
+    <value>second</value>
+  </data>
+  <data name="Status_PrefilledNew" xml:space="preserve">
+    <value>New reminder pre-filled from quick launch.</value>
+  </data>
+  <data name="Tray_QuickCustom" xml:space="preserve">
+    <value>Custom…</value>
+  </data>
+  <data name="Tray_QuickReminder" xml:space="preserve">
+    <value>Quick reminder</value>
+  </data>
+  <data name="Tray_QuickEdit" xml:space="preserve">
+    <value>Edit shortcuts…</value>
+  </data>
+  <data name="ThemeName_ClassicMsn" xml:space="preserve">
+    <value>Classic MSN</value>
+  </data>
+  <data name="ThemeName_WindowsXp" xml:space="preserve">
+    <value>Windows XP</value>
+  </data>
+  <data name="ThemeName_WindowsVista" xml:space="preserve">
+    <value>Windows Vista</value>
+  </data>
+  <data name="ThemeName_Windows7" xml:space="preserve">
+    <value>Windows 7</value>
+  </data>
+  <data name="ThemeName_Windows8" xml:space="preserve">
+    <value>Windows 8</value>
+  </data>
+  <data name="ThemeName_Windows10" xml:space="preserve">
+    <value>Windows 10</value>
+  </data>
+  <data name="ThemeName_GlassAero" xml:space="preserve">
+    <value>Glass Aero</value>
+  </data>
+  <data name="Preset_DefaultName" xml:space="preserve">
+    <value>Custom theme</value>
+  </data>
+  <data name="RemTab_Content" xml:space="preserve">
+    <value>Content</value>
+  </data>
+  <data name="RemTab_Timing" xml:space="preserve">
+    <value>Timing</value>
+  </data>
+  <data name="RemTab_Appearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="RemTab_SnoozeActions" xml:space="preserve">
+    <value>Snooze &amp; Actions</value>
+  </data>
+  <data name="RemTab_SnoozeActionsPlaceholder" xml:space="preserve">
+    <value>Per-reminder snooze buttons and multiple custom actions will be configured here.</value>
+  </data>
+  <data name="Label_RemAppearanceBase" xml:space="preserve">
+    <value>Appearance source</value>
+  </data>
+  <data name="AppearanceBase_Global" xml:space="preserve">
+    <value>Inherit from global</value>
+  </data>
+  <data name="AppearanceBase_Preset" xml:space="preserve">
+    <value>Use preset</value>
+  </data>
+  <data name="AppearanceBase_Custom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="Label_RemPreset" xml:space="preserve">
+    <value>Preset</value>
+  </data>
+  <data name="Check_RemUseGlobalColors" xml:space="preserve">
+    <value>Use global colors with theme</value>
+  </data>
+  <data name="Btn_RemManagePresets" xml:space="preserve">
+    <value>Manage presets…</value>
+  </data>
+  <data name="Btn_RemSavePreset" xml:space="preserve">
+    <value>Save as preset…</value>
+  </data>
+  <data name="Btn_RemUpdatePreset" xml:space="preserve">
+    <value>Update preset</value>
+  </data>
+  <data name="Btn_ResetGroup" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Btn_CopyFromGlobal" xml:space="preserve">
+    <value>Copy from global</value>
+  </data>
+  <data name="Group_RemColors" xml:space="preserve">
+    <value>Colors</value>
+  </data>
+  <data name="Group_RemLayout" xml:space="preserve">
+    <value>Size and position</value>
+  </data>
+  <data name="Group_RemTypography" xml:space="preserve">
+    <value>Fonts</value>
+  </data>
+  <data name="Group_RemMedia" xml:space="preserve">
+    <value>Sound and avatar</value>
+  </data>
+  <data name="Status_RemAppearanceGlobal" xml:space="preserve">
+    <value>Inherits global appearance</value>
+  </data>
+  <data name="Status_RemAppearanceCustom" xml:space="preserve">
+    <value>Custom overrides ({0})</value>
+  </data>
+  <data name="Status_RemAppearancePreset" xml:space="preserve">
+    <value>Preset: {0}</value>
+  </data>
+  <data name="Status_RemAppearancePresetWithOverrides" xml:space="preserve">
+    <value>Preset: {0} ({1} local change(s))</value>
+  </data>
+  <data name="PresetNameDialog_Title" xml:space="preserve">
+    <value>Save theme preset</value>
+  </data>
+  <data name="PresetRenameDialog_Title" xml:space="preserve">
+    <value>Rename preset</value>
+  </data>
+  <data name="PresetNameDialog_Label" xml:space="preserve">
+    <value>Preset name</value>
+  </data>
+  <data name="PresetName_ErrorEmpty" xml:space="preserve">
+    <value>Name cannot be empty.</value>
+  </data>
+  <data name="PresetName_ErrorDuplicate" xml:space="preserve">
+    <value>A preset with this name already exists.</value>
+  </data>
+  <data name="Msg_PresetNoPresets" xml:space="preserve">
+    <value>There are no saved presets yet.</value>
+  </data>
+  <data name="Msg_PresetCreated" xml:space="preserve">
+    <value>Preset &quot;{0}&quot; saved.</value>
+  </data>
+  <data name="Msg_PresetSelectFirst" xml:space="preserve">
+    <value>Select a preset first.</value>
+  </data>
+  <data name="PresetUpdate_Title" xml:space="preserve">
+    <value>Update preset</value>
+  </data>
+  <data name="PresetUpdate_PlainBody" xml:space="preserve">
+    <value>This preset is used by {0} reminder(s). Update them to the new appearance?</value>
+  </data>
+  <data name="Option_PresetUpdate" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Option_PresetKeepOld" xml:space="preserve">
+    <value>Keep old appearance</value>
+  </data>
+  <data name="PresetUpdate_OverrideTitle" xml:space="preserve">
+    <value>Local customizations</value>
+  </data>
+  <data name="PresetUpdate_OverrideBody" xml:space="preserve">
+    <value>This preset is used by {0} reminder(s) with local changes:&#10;{1}&#10;How should they be handled?</value>
+  </data>
+  <data name="Option_KeepOverrides" xml:space="preserve">
+    <value>Keep local changes</value>
+  </data>
+  <data name="Option_SwitchFull" xml:space="preserve">
+    <value>Switch fully to new preset</value>
+  </data>
+  <data name="Option_DetachOld" xml:space="preserve">
+    <value>Detach and keep old appearance</value>
+  </data>
+  <data name="PresetDelete_Title" xml:space="preserve">
+    <value>Delete preset</value>
+  </data>
+  <data name="PresetDelete_UsersBody" xml:space="preserve">
+    <value>This preset is used by {0} reminder(s):&#10;{1}&#10;What should happen to them?</value>
+  </data>
+  <data name="Option_ReturnGlobal" xml:space="preserve">
+    <value>Return to global</value>
+  </data>
+  <data name="Option_KeepCopy" xml:space="preserve">
+    <value>Keep a copy</value>
+  </data>
+  <data name="PresetDelete_Confirm" xml:space="preserve">
+    <value>Delete preset &quot;{0}&quot;?</value>
+  </data>
+  <data name="PresetManager_Title" xml:space="preserve">
+    <value>Theme presets</value>
+  </data>
+  <data name="PresetManager_ListLabel" xml:space="preserve">
+    <value>Saved presets</value>
+  </data>
+  <data name="PresetManager_New" xml:space="preserve">
+    <value>New from current</value>
+  </data>
+  <data name="PresetManager_Duplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="PresetManager_Edit" xml:space="preserve">
+    <value>Update from current</value>
+  </data>
+  <data name="PresetManager_Rename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="PresetManager_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="PresetManager_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="PresetManager_Empty" xml:space="preserve">
+    <value>No saved presets yet.</value>
+  </data>
+  <data name="PresetManager_UsersSuffix" xml:space="preserve">
+    <value>{0} reminder(s)</value>
+  </data>
+  <data name="PreviewHint_Reminder" xml:space="preserve">
+    <value>Resolved appearance for the selected reminder</value>
+  </data>
+  <data name="ActionKind_Url" xml:space="preserve">
+    <value>URL</value>
+  </data>
+  <data name="ActionKind_Program" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="ActionKind_FileOrFolder" xml:space="preserve">
+    <value>File / folder</value>
+  </data>
+  <data name="ActionKind_Close" xml:space="preserve">
+    <value>Close popup</value>
+  </data>
+  <data name="ActionKind_Snooze" xml:space="preserve">
+    <value>Snooze</value>
+  </data>
+  <data name="ActionKind_CloseAll" xml:space="preserve">
+    <value>Close all popups</value>
+  </data>
+  <data name="Action_ConfirmProgramBody" xml:space="preserve">
+    <value>"{0}" is about to run.&#10;&#10;Program: {1}&#10;Arguments: {2}</value>
+  </data>
+  <data name="Action_ConfirmProgramTitle" xml:space="preserve">
+    <value>Run program</value>
+  </data>
+  <data name="Action_DefaultCloseAll" xml:space="preserve">
+    <value>Close all</value>
+  </data>
+  <data name="Action_DefaultFile" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Action_DefaultProgram" xml:space="preserve">
+    <value>Run</value>
+  </data>
+  <data name="Action_DefaultUrl" xml:space="preserve">
+    <value>Open link</value>
+  </data>
+  <data name="Action_ErrorTitle" xml:space="preserve">
+    <value>Action error</value>
+  </data>
+  <data name="Action_FileErrorBody" xml:space="preserve">
+    <value>Could not open "{0}":&#10;{1}</value>
+  </data>
+  <data name="Action_ListNoLabel" xml:space="preserve">
+    <value>(no label)</value>
+  </data>
+  <data name="Action_OverflowMore" xml:space="preserve">
+    <value>+{0} more</value>
+  </data>
+  <data name="Action_ProgramErrorBody" xml:space="preserve">
+    <value>Could not start "{0}":&#10;{1}</value>
+  </data>
+  <data name="Action_TargetMissingBody" xml:space="preserve">
+    <value>The target was not found:&#10;{0}</value>
+  </data>
+  <data name="Action_WarningTitle" xml:space="preserve">
+    <value>Action warning</value>
+  </data>
+  <data name="BtnClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Btn_ActionAdd" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Btn_ActionEdit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Btn_ActionDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Btn_ActionUp" xml:space="preserve">
+    <value>Up</value>
+  </data>
+  <data name="Btn_ActionDown" xml:space="preserve">
+    <value>Down</value>
+  </data>
+  <data name="Btn_BulkAppearance" xml:space="preserve">
+    <value>Apply appearance</value>
+  </data>
+  <data name="Btn_BulkDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Btn_BulkExport" xml:space="preserve">
+    <value>Export selected</value>
+  </data>
+  <data name="Btn_BulkPause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Btn_BulkResume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="Btn_BulkSnooze" xml:space="preserve">
+    <value>Apply snooze</value>
+  </data>
+  <data name="Btn_Export" xml:space="preserve">
+    <value>Export...</value>
+  </data>
+  <data name="Btn_Import" xml:space="preserve">
+    <value>Import...</value>
+  </data>
+  <data name="Btn_InsertPlaceholder" xml:space="preserve">
+    <value>Insert placeholder</value>
+  </data>
+  <data name="Btn_ManageTags" xml:space="preserve">
+    <value>Manage tags</value>
+  </data>
+  <data name="Btn_PickColor" xml:space="preserve">
+    <value>Pick...</value>
+  </data>
+  <data name="Btn_SnoozeResetGlobal" xml:space="preserve">
+    <value>Reset to global defaults</value>
+  </data>
+  <data name="Btn_TagAdd" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Btn_TagDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Btn_TagEdit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Check_ExportGlobal" xml:space="preserve">
+    <value>Global settings</value>
+  </data>
+  <data name="Check_ExportPresets" xml:space="preserve">
+    <value>Appearance presets</value>
+  </data>
+  <data name="Check_ExportReminders" xml:space="preserve">
+    <value>Reminders</value>
+  </data>
+  <data name="Check_ExportTags" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="Check_IncludeDependencies" xml:space="preserve">
+    <value>Include dependencies of selected items</value>
+  </data>
+  <data name="Dialog_ActionEditTitle" xml:space="preserve">
+    <value>Edit action</value>
+  </data>
+  <data name="Dialog_ActionNewTitle" xml:space="preserve">
+    <value>New action</value>
+  </data>
+  <data name="Dialog_BulkAppearanceTitle" xml:space="preserve">
+    <value>Apply appearance to selected reminders</value>
+  </data>
+  <data name="Dialog_BulkSnoozeTitle" xml:space="preserve">
+    <value>Apply snooze settings to selected reminders</value>
+  </data>
+  <data name="Dialog_ExportSaveTitle" xml:space="preserve">
+    <value>Export reminders</value>
+  </data>
+  <data name="Dialog_ExportTitle" xml:space="preserve">
+    <value>Export data</value>
+  </data>
+  <data name="Dialog_ImportOpenTitle" xml:space="preserve">
+    <value>Select import file</value>
+  </data>
+  <data name="Dialog_ImportTitle" xml:space="preserve">
+    <value>Import options</value>
+  </data>
+  <data name="Dialog_TagEditTitle" xml:space="preserve">
+    <value>Edit tag</value>
+  </data>
+  <data name="Dialog_TagNewTitle" xml:space="preserve">
+    <value>New tag</value>
+  </data>
+  <data name="Dialog_TagManagerTitle" xml:space="preserve">
+    <value>Manage tags</value>
+  </data>
+  <data name="FileFilter_Json" xml:space="preserve">
+    <value>JSON files|*.json</value>
+  </data>
+  <data name="Filter_All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Filter_GroupByTag" xml:space="preserve">
+    <value>Group by tag</value>
+  </data>
+  <data name="Filter_Untagged" xml:space="preserve">
+    <value>Untagged</value>
+  </data>
+  <data name="Group_ExportScope" xml:space="preserve">
+    <value>Export scope</value>
+  </data>
+  <data name="Group_RemActions" xml:space="preserve">
+    <value>Popup actions</value>
+  </data>
+  <data name="Group_RemSnooze" xml:space="preserve">
+    <value>Snooze buttons</value>
+  </data>
+  <data name="Hint_ActionClose" xml:space="preserve">
+    <value>Closes the current popup.</value>
+  </data>
+  <data name="Hint_ActionCloseAll" xml:space="preserve">
+    <value>Closes all open popups.</value>
+  </data>
+  <data name="Hint_ActionFileOrFolder" xml:space="preserve">
+    <value>Opens a file or folder with the default application.</value>
+  </data>
+  <data name="Hint_ActionProgram" xml:space="preserve">
+    <value>Starts a program or script with the given arguments.</value>
+  </data>
+  <data name="Hint_ActionSnooze" xml:space="preserve">
+    <value>Postpones this reminder by the given number of seconds.</value>
+  </data>
+  <data name="Hint_ActionUrl" xml:space="preserve">
+    <value>Opens the address in the default browser.</value>
+  </data>
+  <data name="Hint_BulkAppearance" xml:space="preserve">
+    <value>Applies the selected appearance preset or returns the reminders to global appearance.</value>
+  </data>
+  <data name="Hint_ExportDependencies" xml:space="preserve">
+    <value>Chained sources, appearance presets and tags referenced by the selected reminders are added to the export.</value>
+  </data>
+  <data name="Hint_ImportMerge" xml:space="preserve">
+    <value>Updates matching items by ID and keeps the rest.</value>
+  </data>
+  <data name="Hint_ImportNewCopy" xml:space="preserve">
+    <value>Adds matching items as new copies with fresh IDs.</value>
+  </data>
+  <data name="Hint_ImportReplace" xml:space="preserve">
+    <value>Replaces matching items by ID with the imported version.</value>
+  </data>
+  <data name="Hint_RemActions" xml:space="preserve">
+    <value>Actions are shown as buttons in the popup; the order here is the button order. Empty labels use a default label.</value>
+  </data>
+  <data name="Hint_UnknownPlaceholder" xml:space="preserve">
+    <value>Unknown placeholders are shown as-is: {0}</value>
+  </data>
+  <data name="Label_ActionAccent" xml:space="preserve">
+    <value>Accent color</value>
+  </data>
+  <data name="Label_ActionArgs" xml:space="preserve">
+    <value>Arguments</value>
+  </data>
+  <data name="Label_ActionFileOrFolder" xml:space="preserve">
+    <value>File or folder path</value>
+  </data>
+  <data name="Label_ActionIcon" xml:space="preserve">
+    <value>Icon</value>
+  </data>
+  <data name="Label_ActionKind" xml:space="preserve">
+    <value>Action type</value>
+  </data>
+  <data name="Label_ActionLabel" xml:space="preserve">
+    <value>Button label</value>
+  </data>
+  <data name="Label_ActionProgram" xml:space="preserve">
+    <value>Program / command</value>
+  </data>
+  <data name="Label_ActionSnoozeSeconds" xml:space="preserve">
+    <value>Snooze seconds</value>
+  </data>
+  <data name="Label_ActionTarget" xml:space="preserve">
+    <value>Target</value>
+  </data>
+  <data name="Label_ActionUrl" xml:space="preserve">
+    <value>URL</value>
+  </data>
+  <data name="Label_BulkAppearanceTarget" xml:space="preserve">
+    <value>Appearance target</value>
+  </data>
+  <data name="Label_ExportReminderSelection" xml:space="preserve">
+    <value>Which reminders?</value>
+  </data>
+  <data name="Label_ImportCollision" xml:space="preserve">
+    <value>When an item with the same ID already exists:</value>
+  </data>
+  <data name="Label_RemSnoozeButtons" xml:space="preserve">
+    <value>Snooze buttons</value>
+  </data>
+  <data name="Label_RemSnoozeDuration1" xml:space="preserve">
+    <value>First snooze (seconds)</value>
+  </data>
+  <data name="Label_RemSnoozeDuration2" xml:space="preserve">
+    <value>Second snooze (seconds)</value>
+  </data>
+  <data name="Label_RemSnoozeLabel1" xml:space="preserve">
+    <value>First button label</value>
+  </data>
+  <data name="Label_RemSnoozeLabel2" xml:space="preserve">
+    <value>Second button label</value>
+  </data>
+  <data name="Label_RemSnoozeMax" xml:space="preserve">
+    <value>Maximum snoozes</value>
+  </data>
+  <data name="Label_RemTags" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="Label_RemTheme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="Label_TagColor" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="Label_TagIcon" xml:space="preserve">
+    <value>Icon</value>
+  </data>
+  <data name="Label_TagName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="MsgBox_ActionAccentInvalid" xml:space="preserve">
+    <value>Enter a valid hex color (for example #0078C7).</value>
+  </data>
+  <data name="MsgBox_ActionTargetRequired" xml:space="preserve">
+    <value>A target is required for this action type.</value>
+  </data>
+  <data name="MsgBox_BulkDeleteBody" xml:space="preserve">
+    <value>Delete {0} selected reminder(s)?</value>
+  </data>
+  <data name="MsgBox_BulkDeleteTitle" xml:space="preserve">
+    <value>Delete reminders</value>
+  </data>
+  <data name="MsgBox_DeleteTagBody" xml:space="preserve">
+    <value>Delete tag "{0}"? It will be removed from all reminders.</value>
+  </data>
+  <data name="MsgBox_DeleteTagTitle" xml:space="preserve">
+    <value>Delete tag</value>
+  </data>
+  <data name="MsgBox_SnoozeInvalidBody" xml:space="preserve">
+    <value>Enter a duration greater than zero for each enabled snooze button.</value>
+  </data>
+  <data name="MsgBox_SnoozeInvalidTitle" xml:space="preserve">
+    <value>Invalid snooze settings</value>
+  </data>
+  <data name="MsgBox_TagNameRequired" xml:space="preserve">
+    <value>A tag name is required.</value>
+  </data>
+  <data name="Msg_ExportDependenciesSummary" xml:space="preserve">
+    <value>Added {0} dependency item(s); skipped {1} missing reference(s).</value>
+  </data>
+  <data name="Msg_ExportNoScope" xml:space="preserve">
+    <value>Select at least one item to export.</value>
+  </data>
+  <data name="Msg_ExportSelectTag" xml:space="preserve">
+    <value>Select a tag to export.</value>
+  </data>
+  <data name="Msg_ExportSuccessBody" xml:space="preserve">
+    <value>Exported {0} reminder(s), {1} preset(s) and {2} tag(s).</value>
+  </data>
+  <data name="Msg_ExportSuccessTitle" xml:space="preserve">
+    <value>Export complete</value>
+  </data>
+  <data name="Msg_ExportWriteErrorBody" xml:space="preserve">
+    <value>Could not write the export file:&#10;{0}</value>
+  </data>
+  <data name="Msg_ImportGlobalApplied" xml:space="preserve">
+    <value>Global settings were also applied.</value>
+  </data>
+  <data name="Msg_ImportReadErrorBody" xml:space="preserve">
+    <value>Could not read the import file:&#10;{0}</value>
+  </data>
+  <data name="Msg_ImportSuccessBody" xml:space="preserve">
+    <value>Imported {0} reminder(s), {1} preset(s) and {2} tag(s).</value>
+  </data>
+  <data name="Msg_ImportSuccessTitle" xml:space="preserve">
+    <value>Import complete</value>
+  </data>
+  <data name="Option_ImportMerge" xml:space="preserve">
+    <value>Merge</value>
+  </data>
+  <data name="Option_ImportNewCopy" xml:space="preserve">
+    <value>New copy</value>
+  </data>
+  <data name="Option_ImportReplace" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="Ph_Countdown" xml:space="preserve">
+    <value>Countdown</value>
+  </data>
+  <data name="Ph_Date" xml:space="preserve">
+    <value>Date (short)</value>
+  </data>
+  <data name="Ph_DateLong" xml:space="preserve">
+    <value>Date (long)</value>
+  </data>
+  <data name="Ph_DateTime" xml:space="preserve">
+    <value>Date and time</value>
+  </data>
+  <data name="Ph_Elapsed" xml:space="preserve">
+    <value>Elapsed</value>
+  </data>
+  <data name="Ph_Name" xml:space="preserve">
+    <value>Reminder name</value>
+  </data>
+  <data name="Ph_Random" xml:space="preserve">
+    <value>Random text</value>
+  </data>
+  <data name="Ph_SnoozeCount" xml:space="preserve">
+    <value>Snooze count</value>
+  </data>
+  <data name="Ph_Tags" xml:space="preserve">
+    <value>Tag list</value>
+  </data>
+  <data name="Ph_Time" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="Ph_TimeSeconds" xml:space="preserve">
+    <value>Time (with seconds)</value>
+  </data>
+  <data name="Ph_Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Ph_TriggerCount" xml:space="preserve">
+    <value>Trigger count</value>
+  </data>
+  <data name="Scope_AllReminders" xml:space="preserve">
+    <value>All reminders</value>
+  </data>
+  <data name="Scope_SelectedReminders" xml:space="preserve">
+    <value>Selected reminders ({0})</value>
+  </data>
+  <data name="Scope_TagReminders" xml:space="preserve">
+    <value>Reminders with tag:</value>
+  </data>
+  <data name="SnoozeSecond" xml:space="preserve">
+    <value>{0} sec</value>
+  </data>
+  <data name="Snooze_Count0" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Snooze_Count1" xml:space="preserve">
+    <value>1 button</value>
+  </data>
+  <data name="Snooze_Count2" xml:space="preserve">
+    <value>2 buttons</value>
+  </data>
+  <data name="Snooze_MaxHint" xml:space="preserve">
+    <value>0 = unlimited</value>
+  </data>
+  <data name="Snooze_SecondsUnit" xml:space="preserve">
+    <value>sec</value>
+  </data>
+  <data name="Snooze_UseGlobal" xml:space="preserve">
+    <value>Use global snooze defaults</value>
+  </data>
+  <data name="Tag_Untitled" xml:space="preserve">
+    <value>Untitled</value>
+  </data>
+  <data name="TransferError_ApplyFailed" xml:space="preserve">
+    <value>Import could not be applied; existing data was not changed.</value>
+  </data>
+  <data name="TransferError_InvalidEnvelope" xml:space="preserve">
+    <value>The import file is not a valid RetroPopup export.</value>
+  </data>
+  <data name="TransferError_InvalidJson" xml:space="preserve">
+    <value>The file is not valid JSON.</value>
+  </data>
+  <data name="TransferError_InvalidOptions" xml:space="preserve">
+    <value>The selected import options are invalid.</value>
+  </data>
+  <data name="TransferError_InvalidPreset" xml:space="preserve">
+    <value>The import file contains an invalid appearance preset.</value>
+  </data>
+  <data name="TransferError_InvalidReminder" xml:space="preserve">
+    <value>The import file contains an invalid reminder.</value>
+  </data>
+  <data name="TransferError_InvalidTag" xml:space="preserve">
+    <value>The import file contains an invalid tag.</value>
+  </data>
+  <data name="TransferError_UnsupportedVersion" xml:space="preserve">
+    <value>This export file version is not supported.</value>
+  </data>
+  <data name="Transfer_ErrorTitle" xml:space="preserve">
+    <value>Transfer error</value>
+  </data>
+  <data name="MsgBox_UnsavedTitle" xml:space="preserve">
+    <value>Unsaved changes</value>
+  </data>
+  <data name="MsgBox_UnsavedBody" xml:space="preserve">
+    <value>This reminder has unsaved changes.{0}{0}Yes: save and continue{0}No: discard changes{0}Cancel: keep editing</value>
+  </data>
+  <data name="MsgBox_ShortIntervalTitle" xml:space="preserve">
+    <value>Very short interval</value>
+  </data>
+  <data name="MsgBox_ShortIntervalBody" xml:space="preserve">
+    <value>The interval is only {0} second(s). A reminder this frequent opens many popups in a row. Save anyway?</value>
+  </data>
+  <data name="PresetUpdateFromEditor_Title" xml:space="preserve">
+    <value>Update preset?</value>
+  </data>
+  <data name="PresetUpdateFromEditor_Body" xml:space="preserve">
+    <value>The preset "{0}" will be overwritten with the appearance currently in the editor. Continue?</value>
+  </data>
+  <data name="MsgBox_ImportReplaceTitle" xml:space="preserve">
+    <value>Confirm replace</value>
+  </data>
+  <data name="MsgBox_ImportReplaceBody" xml:space="preserve">
+    <value>"Replace" was selected: existing reminders, presets and tags with the same ID will be completely overwritten by the file contents. This cannot be undone. Continue?</value>
+  </data>
+  <data name="MsgBox_TagNameDuplicate" xml:space="preserve">
+    <value>A tag with this name already exists.</value>
+  </data>
+  <data name="Check_ExportShareMode" xml:space="preserve">
+    <value>For sharing: do not export snooze, counters and paused state</value>
+  </data>
+  <data name="ThemeName_Windows95" xml:space="preserve">
+    <value>Windows 95/98</value>
+  </data>
+  <data name="ThemeName_Windows11" xml:space="preserve">
+    <value>Windows 11</value>
+  </data>
+  <data name="ThemeName_Dark" xml:space="preserve">
+    <value>Dark Mode</value>
+  </data>
+  <data name="ThemeName_Terminal" xml:space="preserve">
+    <value>Terminal</value>
+  </data>
+  <data name="ThemeName_Neon" xml:space="preserve">
+    <value>Neon</value>
+  </data>
+  <data name="ThemeName_StickyNote" xml:space="preserve">
+    <value>Sticky Note</value>
+  </data>
+  <data name="ThemeName_Pixel" xml:space="preserve">
+    <value>Pixel (8-bit)</value>
+  </data>
+  <data name="ThemeName_Sunset" xml:space="preserve">
+    <value>Sunset</value>
+  </data>
+  <data name="ThemeName_Minecraft" xml:space="preserve">
+    <value>Minecraft</value>
+  </data>
+  <data name="ThemeName_Cs2" xml:space="preserve">
+    <value>CS2</value>
+  </data>
+  <data name="ThemeName_Pubg" xml:space="preserve">
+    <value>PUBG</value>
+  </data>
+  <data name="ThemeName_Dota2" xml:space="preserve">
+    <value>Dota 2</value>
+  </data>
+  <data name="ThemeName_Metin2" xml:space="preserve">
+    <value>Metin2</value>
+  </data>
+  <data name="ThemeName_Fortnite" xml:space="preserve">
+    <value>Fortnite</value>
+  </data>
+  <data name="ThemeName_Valorant" xml:space="preserve">
+    <value>Valorant</value>
+  </data>
+  <data name="ThemeName_LeagueofLegends" xml:space="preserve">
+    <value>League of Legends</value>
+  </data>
+  <data name="ThemeName_AmongUs" xml:space="preserve">
+    <value>Among Us</value>
+  </data>
+  <data name="ThemeName_Roblox" xml:space="preserve">
+    <value>Roblox</value>
+  </data>
+  <data name="ThemeName_Zelda" xml:space="preserve">
+    <value>Zelda</value>
+  </data>
+  <data name="ThemeName_Pokemon" xml:space="preserve">
+    <value>Pokémon</value>
+  </data>
+  <data name="ThemeName_EldenRing" xml:space="preserve">
+    <value>Elden Ring</value>
+  </data>
+  <data name="ThemeName_Cyberpunk" xml:space="preserve">
+    <value>Cyberpunk</value>
+  </data>
+  <data name="ThemeName_GTA" xml:space="preserve">
+    <value>GTA</value>
+  </data>
+  <data name="ThemeName_Windows98" xml:space="preserve">
+    <value>Windows 98</value>
+  </data>
+  <data name="ThemeName_WindowsME" xml:space="preserve">
+    <value>Windows ME</value>
+  </data>
+  <data name="ThemeName_macOSAqua" xml:space="preserve">
+    <value>macOS Aqua</value>
+  </data>
+  <data name="ThemeName_ClassicMac" xml:space="preserve">
+    <value>Classic Mac</value>
+  </data>
+  <data name="ThemeName_Amiga" xml:space="preserve">
+    <value>Amiga</value>
+  </data>
+  <data name="ThemeName_ICQ" xml:space="preserve">
+    <value>ICQ</value>
+  </data>
+  <data name="ThemeName_Winamp" xml:space="preserve">
+    <value>Winamp</value>
+  </data>
+  <data name="ThemeName_GameBoy" xml:space="preserve">
+    <value>Game Boy</value>
+  </data>
+  <data name="ThemeName_NES" xml:space="preserve">
+    <value>NES</value>
+  </data>
+  <data name="ThemeName_Vaporwave" xml:space="preserve">
+    <value>Vaporwave</value>
+  </data>
+  <data name="ThemeName_Synthwave" xml:space="preserve">
+    <value>Synthwave</value>
+  </data>
+  <data name="ThemeName_Paper" xml:space="preserve">
+    <value>Paper</value>
+  </data>
+  <data name="ThemeName_Blueprint" xml:space="preserve">
+    <value>Blueprint</value>
+  </data>
+  <data name="ThemeName_Matrix" xml:space="preserve">
+    <value>Matrix</value>
+  </data>
+  <data name="ThemeName_RetroCRT" xml:space="preserve">
+    <value>Retro CRT</value>
+  </data>
+  <data name="ThemeName_Pastel" xml:space="preserve">
+    <value>Pastel</value>
+  </data>
+  <data name="ThemeName_Glassmorphism" xml:space="preserve">
+    <value>Glassmorphism</value>
+  </data>
+  <data name="ThemeName_Brutalist" xml:space="preserve">
+    <value>Brutalist</value>
+  </data>
+  <data name="Card_QuickAddTitle" xml:space="preserve">
+    <value>Quick add</value>
+  </data>
+  <data name="QuickAdd_Placeholder" xml:space="preserve">
+    <value>What to remind? (e.g. Drink water)</value>
+  </data>
+  <data name="QuickAdd_Button" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="QuickAdd_When5m" xml:space="preserve">
+    <value>In 5 minutes</value>
+  </data>
+  <data name="QuickAdd_When15m" xml:space="preserve">
+    <value>In 15 minutes</value>
+  </data>
+  <data name="QuickAdd_When30m" xml:space="preserve">
+    <value>In 30 minutes</value>
+  </data>
+  <data name="QuickAdd_When1h" xml:space="preserve">
+    <value>In 1 hour</value>
+  </data>
+  <data name="QuickAdd_WhenTomorrow" xml:space="preserve">
+    <value>Tomorrow 09:00</value>
+  </data>
+  <data name="QuickAdd_WhenDaily" xml:space="preserve">
+    <value>Every day 09:00</value>
+  </data>
+  <data name="QuickAdd_WhenWeekdays" xml:space="preserve">
+    <value>Weekdays 09:00</value>
+  </data>
+  <data name="QuickAdd_WhenHourly" xml:space="preserve">
+    <value>Every hour</value>
+  </data>
+  <data name="Btn_RemEdit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Btn_RemMore" xml:space="preserve">
+    <value>More ▾</value>
+  </data>
+  <data name="Btn_RemLess" xml:space="preserve">
+    <value>Less ▴</value>
+  </data>
+  <data name="Btn_RemClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Card_RemindersSubtitleSimple" xml:space="preserve">
+    <value>Type and press Enter; double-click a reminder for details.</value>
+  </data>
+  <data name="QuickAdd_Added" xml:space="preserve">
+    <value>Reminder added.</value>
+  </data>
+  <data name="QuickAdd_Hint" xml:space="preserve">
+    <value>You can type the time: 20 min · 1h 30m · 14:30 · tomorrow 18:00 · 25.12 09:00 · every 45 min · every day 08:30 · weekdays 09:00</value>
+  </data>
+  <data name="QuickAdd_Invalid" xml:space="preserve">
+    <value>Time not understood. Examples: 20 min, 14:30, tomorrow 18:00, every 45 min, every day 08:30</value>
+  </data>
+  <data name="Btn_QuickAdvanced" xml:space="preserve">
+    <value>Details…</value>
+  </data>
+  <data name="Btn_ListMore" xml:space="preserve">
+    <value>Filters and bulk actions ▾</value>
+  </data>
+  <data name="Btn_ListLess" xml:space="preserve">
+    <value>Filters and bulk actions ▴</value>
   </data>
 </root>

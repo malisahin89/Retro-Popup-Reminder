@@ -397,7 +397,7 @@
     <value>Tarih / saat</value>
   </data>
   <data name="Hint_RemTimes" xml:space="preserve">
-    <value>Saatleri virgülle ayırın: 09:00, 13:30</value>
+    <value>Saatleri virgülle ayırın: 09:00, 13:30 veya 13:30:15</value>
   </data>
 
   <!-- Gün kısaltmaları -->
@@ -583,7 +583,7 @@
     <value>Geçersiz saat</value>
   </data>
   <data name="MsgBox_InvalidTimeBody" xml:space="preserve">
-    <value>Geçersiz saat: "{0}". Örnek biçim: 09:00 veya 13:30</value>
+    <value>Geçersiz saat: "{0}". Örnek biçim: 09:00, 13:30 veya 13:30:15</value>
   </data>
   <data name="MsgBox_MissingTimeTitle" xml:space="preserve">
     <value>Eksik saat</value>
@@ -632,5 +632,1052 @@
   </data>
   <data name="FileFilter_Sound" xml:space="preserve">
     <value>Ses|*.wav;*.mp3</value>
+  </data>
+  <data name="RemKind_Chained" xml:space="preserve">
+    <value>Bağımlı (başka hatırlatıcıdan sonra)</value>
+  </data>
+  <data name="BtnOk" xml:space="preserve">
+    <value>Tamam</value>
+  </data>
+  <data name="CountFrom_Opened" xml:space="preserve">
+    <value>Popup açıldığında</value>
+  </data>
+  <data name="CountFrom_Closed" xml:space="preserve">
+    <value>Popup kapandığında</value>
+  </data>
+  <data name="CountFrom_ActionInvoked" xml:space="preserve">
+    <value>Aksiyon düğmesine basıldığında</value>
+  </data>
+  <data name="CountFrom_SnoozeReopened" xml:space="preserve">
+    <value>Ertelenen hatırlatıcı yeniden açıldığında</value>
+  </data>
+  <data name="Duration_Day" xml:space="preserve">
+    <value>{0} gün</value>
+  </data>
+  <data name="Duration_Hour" xml:space="preserve">
+    <value>{0} saat</value>
+  </data>
+  <data name="Duration_Minute" xml:space="preserve">
+    <value>{0} dk</value>
+  </data>
+  <data name="Duration_Second" xml:space="preserve">
+    <value>{0} sn</value>
+  </data>
+  <data name="Hint_RemChainAll" xml:space="preserve">
+    <value>Tümü: gecikme, seçili tüm kaynaklar aynı turda tetiklendikten sonra başlar; tur sonra sıfırlanır. Otomatik kapanış yalnızca kapanıştan sayarken kapanış sayılır.</value>
+  </data>
+  <data name="Label_RemCountAutoDismiss" xml:space="preserve">
+    <value>Otomatik kapanışı kapanış say</value>
+  </data>
+  <data name="Label_RemCountFrom" xml:space="preserve">
+    <value>Sayaç başlangıcı</value>
+  </data>
+  <data name="Label_RemDelay" xml:space="preserve">
+    <value>Gecikme</value>
+  </data>
+  <data name="Label_RemMissedPolicy" xml:space="preserve">
+    <value>Kaçırılan tetiklemeler</value>
+  </data>
+  <data name="Label_RemQuickStart" xml:space="preserve">
+    <value>Hızlı başlat</value>
+  </data>
+  <data name="Label_RemSourceRule" xml:space="preserve">
+    <value>Kaynak kuralı</value>
+  </data>
+  <data name="Label_RemSources" xml:space="preserve">
+    <value>Kaynaklar</value>
+  </data>
+  <data name="MissedPolicy_LastOnly" xml:space="preserve">
+    <value>Yalnızca en son kaçırılanı göster</value>
+  </data>
+  <data name="MissedPolicy_Show" xml:space="preserve">
+    <value>Kaçırılanları göster</value>
+  </data>
+  <data name="MissedPolicy_Skip" xml:space="preserve">
+    <value>Kaçırılanları atla</value>
+  </data>
+  <data name="Msg_ConvertedDependentsBody" xml:space="preserve">
+    <value>{0} bağımlı hatırlatıcı tek seferlik hatırlatıcıya çevrildi. Lütfen gözden geçirin.</value>
+  </data>
+  <data name="Msg_ConvertedDependentsTitle" xml:space="preserve">
+    <value>Dönüştürüldü</value>
+  </data>
+  <data name="MsgBox_CycleBody" xml:space="preserve">
+    <value>Bu seçim hatırlatıcılar arasında döngüsel bir bağımlılık oluşturur.</value>
+  </data>
+  <data name="MsgBox_CycleTitle" xml:space="preserve">
+    <value>Döngüsel bağımlılık</value>
+  </data>
+  <data name="MsgBox_DeleteDependentsBody" xml:space="preserve">
+    <value>{0} için {1} bağımlı hatırlatıcı var. Bunlara ne olmalı?</value>
+  </data>
+  <data name="MsgBox_DeleteDependentsTitle" xml:space="preserve">
+    <value>Bağımlı hatırlatıcılarla sil</value>
+  </data>
+  <data name="BtnDeleteDependents" xml:space="preserve">
+    <value>Bağımlıları da sil</value>
+  </data>
+  <data name="BtnDisableDependents" xml:space="preserve">
+    <value>Bağımlıları devre dışı bırak</value>
+  </data>
+  <data name="BtnConvertDependents" xml:space="preserve">
+    <value>Tek seferliğe çevir</value>
+  </data>
+  <data name="MsgBox_MissingSourcesBody" xml:space="preserve">
+    <value>En az bir kaynak hatırlatıcı seçin.</value>
+  </data>
+  <data name="MsgBox_MissingSourcesTitle" xml:space="preserve">
+    <value>Kaynak eksik</value>
+  </data>
+  <data name="QuickDelay_Add" xml:space="preserve">
+    <value>Ekle</value>
+  </data>
+  <data name="QuickDelay_CustomPrompt" xml:space="preserve">
+    <value>Şimdiden ne kadar sonra?</value>
+  </data>
+  <data name="QuickDelay_CustomTitle" xml:space="preserve">
+    <value>Özel hızlı hatırlatma</value>
+  </data>
+  <data name="QuickDelay_LabelLabel" xml:space="preserve">
+    <value>Etiket (isteğe bağlı)</value>
+  </data>
+  <data name="QuickDelay_ListLabel" xml:space="preserve">
+    <value>Hızlı kısayollar</value>
+  </data>
+  <data name="QuickDelay_Remove" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="QuickDelay_UnitLabel" xml:space="preserve">
+    <value>Birim</value>
+  </data>
+  <data name="QuickDelay_Update" xml:space="preserve">
+    <value>Güncelle</value>
+  </data>
+  <data name="QuickDelay_ValueLabel" xml:space="preserve">
+    <value>Süre</value>
+  </data>
+  <data name="QuickDelayDialog_Title" xml:space="preserve">
+    <value>Hızlı başlatma kısayollarını düzenle</value>
+  </data>
+  <data name="Rule_All" xml:space="preserve">
+    <value>Tüm kaynaklar</value>
+  </data>
+  <data name="Rule_Any" xml:space="preserve">
+    <value>Herhangi bir kaynak</value>
+  </data>
+  <data name="Schedule_ChainedSummary" xml:space="preserve">
+    <value>{0} kaynaktan sonra +{1}</value>
+  </data>
+  <data name="Schedule_EveryIntervalSecond" xml:space="preserve">
+    <value>Her {0} saniyede bir</value>
+  </data>
+  <data name="Schedule_PendingCount" xml:space="preserve">
+    <value>{0} bekleyen</value>
+  </data>
+  <data name="Schedule_QuickPlaceholder" xml:space="preserve">
+    <value>Şimdiden ayarla…</value>
+  </data>
+  <data name="Schedule_SourceDisabledWarning" xml:space="preserve">
+    <value> · kaynak pasif</value>
+  </data>
+  <data name="Schedule_SourceMissingWarning" xml:space="preserve">
+    <value> · kaynak eksik</value>
+  </data>
+  <data name="Schedule_UnitDay" xml:space="preserve">
+    <value>gün</value>
+  </data>
+  <data name="Schedule_UnitSecond" xml:space="preserve">
+    <value>saniye</value>
+  </data>
+  <data name="Status_PrefilledNew" xml:space="preserve">
+    <value>Yeni hatırlatıcı hızlı başlatmadan dolduruldu.</value>
+  </data>
+  <data name="Tray_QuickCustom" xml:space="preserve">
+    <value>Özel…</value>
+  </data>
+  <data name="Tray_QuickReminder" xml:space="preserve">
+    <value>Hızlı hatırlatma</value>
+  </data>
+  <data name="Tray_QuickEdit" xml:space="preserve">
+    <value>Kısayolları düzenle…</value>
+  </data>
+  <data name="ThemeName_ClassicMsn" xml:space="preserve">
+    <value>Classic MSN</value>
+  </data>
+  <data name="ThemeName_WindowsXp" xml:space="preserve">
+    <value>Windows XP</value>
+  </data>
+  <data name="ThemeName_WindowsVista" xml:space="preserve">
+    <value>Windows Vista</value>
+  </data>
+  <data name="ThemeName_Windows7" xml:space="preserve">
+    <value>Windows 7</value>
+  </data>
+  <data name="ThemeName_Windows8" xml:space="preserve">
+    <value>Windows 8</value>
+  </data>
+  <data name="ThemeName_Windows10" xml:space="preserve">
+    <value>Windows 10</value>
+  </data>
+  <data name="ThemeName_GlassAero" xml:space="preserve">
+    <value>Glass Aero</value>
+  </data>
+  <data name="Preset_DefaultName" xml:space="preserve">
+    <value>Özel tema</value>
+  </data>
+  <data name="RemTab_Content" xml:space="preserve">
+    <value>İçerik</value>
+  </data>
+  <data name="RemTab_Timing" xml:space="preserve">
+    <value>Zamanlama</value>
+  </data>
+  <data name="RemTab_Appearance" xml:space="preserve">
+    <value>Görünüm</value>
+  </data>
+  <data name="RemTab_SnoozeActions" xml:space="preserve">
+    <value>Erteleme ve Aksiyonlar</value>
+  </data>
+  <data name="RemTab_SnoozeActionsPlaceholder" xml:space="preserve">
+    <value>Hatırlatıcıya özel erteleme butonları ve çoklu özel aksiyonlar burada yapılandırılacak.</value>
+  </data>
+  <data name="Label_RemAppearanceBase" xml:space="preserve">
+    <value>Görünüm kaynağı</value>
+  </data>
+  <data name="AppearanceBase_Global" xml:space="preserve">
+    <value>Globalden devral</value>
+  </data>
+  <data name="AppearanceBase_Preset" xml:space="preserve">
+    <value>Preset kullan</value>
+  </data>
+  <data name="AppearanceBase_Custom" xml:space="preserve">
+    <value>Özel</value>
+  </data>
+  <data name="Label_RemPreset" xml:space="preserve">
+    <value>Preset</value>
+  </data>
+  <data name="Check_RemUseGlobalColors" xml:space="preserve">
+    <value>Tema ile global renkleri kullan</value>
+  </data>
+  <data name="Btn_RemManagePresets" xml:space="preserve">
+    <value>Preset yöneticisi…</value>
+  </data>
+  <data name="Btn_RemSavePreset" xml:space="preserve">
+    <value>Preset olarak kaydet…</value>
+  </data>
+  <data name="Btn_RemUpdatePreset" xml:space="preserve">
+    <value>Preseti güncelle</value>
+  </data>
+  <data name="Btn_ResetGroup" xml:space="preserve">
+    <value>Sıfırla</value>
+  </data>
+  <data name="Btn_CopyFromGlobal" xml:space="preserve">
+    <value>Globalden kopyala</value>
+  </data>
+  <data name="Group_RemColors" xml:space="preserve">
+    <value>Renkler</value>
+  </data>
+  <data name="Group_RemLayout" xml:space="preserve">
+    <value>Boyut ve konum</value>
+  </data>
+  <data name="Group_RemTypography" xml:space="preserve">
+    <value>Yazı tipleri</value>
+  </data>
+  <data name="Group_RemMedia" xml:space="preserve">
+    <value>Ses ve avatar</value>
+  </data>
+  <data name="Status_RemAppearanceGlobal" xml:space="preserve">
+    <value>Global görünümü devralır</value>
+  </data>
+  <data name="Status_RemAppearanceCustom" xml:space="preserve">
+    <value>Özel değişiklikler ({0})</value>
+  </data>
+  <data name="Status_RemAppearancePreset" xml:space="preserve">
+    <value>Preset: {0}</value>
+  </data>
+  <data name="Status_RemAppearancePresetWithOverrides" xml:space="preserve">
+    <value>Preset: {0} ({1} yerel değişiklik)</value>
+  </data>
+  <data name="PresetNameDialog_Title" xml:space="preserve">
+    <value>Tema preseti kaydet</value>
+  </data>
+  <data name="PresetRenameDialog_Title" xml:space="preserve">
+    <value>Preseti yeniden adlandır</value>
+  </data>
+  <data name="PresetNameDialog_Label" xml:space="preserve">
+    <value>Preset adı</value>
+  </data>
+  <data name="PresetName_ErrorEmpty" xml:space="preserve">
+    <value>Ad boş olamaz.</value>
+  </data>
+  <data name="PresetName_ErrorDuplicate" xml:space="preserve">
+    <value>Bu adda bir preset zaten var.</value>
+  </data>
+  <data name="Msg_PresetNoPresets" xml:space="preserve">
+    <value>Henüz kayıtlı preset yok.</value>
+  </data>
+  <data name="Msg_PresetCreated" xml:space="preserve">
+    <value>&quot;{0}&quot; preseti kaydedildi.</value>
+  </data>
+  <data name="Msg_PresetSelectFirst" xml:space="preserve">
+    <value>Önce bir preset seçin.</value>
+  </data>
+  <data name="PresetUpdate_Title" xml:space="preserve">
+    <value>Preseti güncelle</value>
+  </data>
+  <data name="PresetUpdate_PlainBody" xml:space="preserve">
+    <value>Bu preseti {0} hatırlatıcı kullanıyor. Yeni görünüme güncellensin mi?</value>
+  </data>
+  <data name="Option_PresetUpdate" xml:space="preserve">
+    <value>Güncelle</value>
+  </data>
+  <data name="Option_PresetKeepOld" xml:space="preserve">
+    <value>Eski görünümde kalsın</value>
+  </data>
+  <data name="PresetUpdate_OverrideTitle" xml:space="preserve">
+    <value>Yerel değişiklikler</value>
+  </data>
+  <data name="PresetUpdate_OverrideBody" xml:space="preserve">
+    <value>Bu preseti kullanan {0} hatırlatıcıda yerel değişiklik var:&#10;{1}&#10;Nasıl ele alınsın?</value>
+  </data>
+  <data name="Option_KeepOverrides" xml:space="preserve">
+    <value>Yerel değişiklikleri koru</value>
+  </data>
+  <data name="Option_SwitchFull" xml:space="preserve">
+    <value>Tamamen yeni presete geç</value>
+  </data>
+  <data name="Option_DetachOld" xml:space="preserve">
+    <value>Ayır, eski görünümde kalsın</value>
+  </data>
+  <data name="PresetDelete_Title" xml:space="preserve">
+    <value>Preseti sil</value>
+  </data>
+  <data name="PresetDelete_UsersBody" xml:space="preserve">
+    <value>Bu preseti {0} hatırlatıcı kullanıyor:&#10;{1}&#10;Bunlara ne olsun?</value>
+  </data>
+  <data name="Option_ReturnGlobal" xml:space="preserve">
+    <value>Globale dön</value>
+  </data>
+  <data name="Option_KeepCopy" xml:space="preserve">
+    <value>Kopya tut</value>
+  </data>
+  <data name="PresetDelete_Confirm" xml:space="preserve">
+    <value>&quot;{0}&quot; preseti silinsin mi?</value>
+  </data>
+  <data name="PresetManager_Title" xml:space="preserve">
+    <value>Tema presetleri</value>
+  </data>
+  <data name="PresetManager_ListLabel" xml:space="preserve">
+    <value>Kayıtlı presetler</value>
+  </data>
+  <data name="PresetManager_New" xml:space="preserve">
+    <value>Mevcut görünümden yeni</value>
+  </data>
+  <data name="PresetManager_Duplicate" xml:space="preserve">
+    <value>Çoğalt</value>
+  </data>
+  <data name="PresetManager_Edit" xml:space="preserve">
+    <value>Mevcuttan güncelle</value>
+  </data>
+  <data name="PresetManager_Rename" xml:space="preserve">
+    <value>Yeniden adlandır</value>
+  </data>
+  <data name="PresetManager_Delete" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="PresetManager_Close" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="PresetManager_Empty" xml:space="preserve">
+    <value>Henüz kayıtlı preset yok.</value>
+  </data>
+  <data name="PresetManager_UsersSuffix" xml:space="preserve">
+    <value>{0} hatırlatıcı</value>
+  </data>
+  <data name="PreviewHint_Reminder" xml:space="preserve">
+    <value>Seçili hatırlatıcı için çözümlenmiş görünüm</value>
+  </data>
+  <data name="ActionKind_Url" xml:space="preserve">
+    <value>URL</value>
+  </data>
+  <data name="ActionKind_Program" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="ActionKind_FileOrFolder" xml:space="preserve">
+    <value>Dosya / klasör</value>
+  </data>
+  <data name="ActionKind_Close" xml:space="preserve">
+    <value>Popup'ı kapat</value>
+  </data>
+  <data name="ActionKind_Snooze" xml:space="preserve">
+    <value>Ertele</value>
+  </data>
+  <data name="ActionKind_CloseAll" xml:space="preserve">
+    <value>Tüm popup'ları kapat</value>
+  </data>
+  <data name="Action_ConfirmProgramBody" xml:space="preserve">
+    <value>"{0}" çalıştırılsın mı?&#10;&#10;Program: {1}&#10;Bağımsız değişkenler: {2}</value>
+  </data>
+  <data name="Action_ConfirmProgramTitle" xml:space="preserve">
+    <value>Program çalıştır</value>
+  </data>
+  <data name="Action_DefaultCloseAll" xml:space="preserve">
+    <value>Tümünü kapat</value>
+  </data>
+  <data name="Action_DefaultFile" xml:space="preserve">
+    <value>Aç</value>
+  </data>
+  <data name="Action_DefaultProgram" xml:space="preserve">
+    <value>Çalıştır</value>
+  </data>
+  <data name="Action_DefaultUrl" xml:space="preserve">
+    <value>Bağlantıyı aç</value>
+  </data>
+  <data name="Action_ErrorTitle" xml:space="preserve">
+    <value>Eylem hatası</value>
+  </data>
+  <data name="Action_FileErrorBody" xml:space="preserve">
+    <value>"{0}" açılamadı:&#10;{1}</value>
+  </data>
+  <data name="Action_ListNoLabel" xml:space="preserve">
+    <value>(etiket yok)</value>
+  </data>
+  <data name="Action_OverflowMore" xml:space="preserve">
+    <value>+{0} daha</value>
+  </data>
+  <data name="Action_ProgramErrorBody" xml:space="preserve">
+    <value>"{0}" başlatılamadı:&#10;{1}</value>
+  </data>
+  <data name="Action_TargetMissingBody" xml:space="preserve">
+    <value>Hedef bulunamadı:&#10;{0}</value>
+  </data>
+  <data name="Action_WarningTitle" xml:space="preserve">
+    <value>Eylem uyarısı</value>
+  </data>
+  <data name="BtnClose" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="Btn_ActionAdd" xml:space="preserve">
+    <value>Ekle</value>
+  </data>
+  <data name="Btn_ActionEdit" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Btn_ActionDelete" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="Btn_ActionUp" xml:space="preserve">
+    <value>Yukarı</value>
+  </data>
+  <data name="Btn_ActionDown" xml:space="preserve">
+    <value>Aşağı</value>
+  </data>
+  <data name="Btn_BulkAppearance" xml:space="preserve">
+    <value>Görünüm uygula</value>
+  </data>
+  <data name="Btn_BulkDelete" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="Btn_BulkExport" xml:space="preserve">
+    <value>Seçilenleri dışa aktar</value>
+  </data>
+  <data name="Btn_BulkPause" xml:space="preserve">
+    <value>Duraklat</value>
+  </data>
+  <data name="Btn_BulkResume" xml:space="preserve">
+    <value>Sürdür</value>
+  </data>
+  <data name="Btn_BulkSnooze" xml:space="preserve">
+    <value>Erteleme uygula</value>
+  </data>
+  <data name="Btn_Export" xml:space="preserve">
+    <value>Dışa aktar...</value>
+  </data>
+  <data name="Btn_Import" xml:space="preserve">
+    <value>İçe aktar...</value>
+  </data>
+  <data name="Btn_InsertPlaceholder" xml:space="preserve">
+    <value>Yer tutucu ekle</value>
+  </data>
+  <data name="Btn_ManageTags" xml:space="preserve">
+    <value>Etiketleri yönet</value>
+  </data>
+  <data name="Btn_PickColor" xml:space="preserve">
+    <value>Seç...</value>
+  </data>
+  <data name="Btn_SnoozeResetGlobal" xml:space="preserve">
+    <value>Genel varsayılanlara dön</value>
+  </data>
+  <data name="Btn_TagAdd" xml:space="preserve">
+    <value>Ekle</value>
+  </data>
+  <data name="Btn_TagDelete" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="Btn_TagEdit" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Check_ExportGlobal" xml:space="preserve">
+    <value>Genel ayarlar</value>
+  </data>
+  <data name="Check_ExportPresets" xml:space="preserve">
+    <value>Görünüm presetleri</value>
+  </data>
+  <data name="Check_ExportReminders" xml:space="preserve">
+    <value>Hatırlatıcılar</value>
+  </data>
+  <data name="Check_ExportTags" xml:space="preserve">
+    <value>Etiketler</value>
+  </data>
+  <data name="Check_IncludeDependencies" xml:space="preserve">
+    <value>Seçili öğelerin bağımlılıklarını ekle</value>
+  </data>
+  <data name="Dialog_ActionEditTitle" xml:space="preserve">
+    <value>Eylemi düzenle</value>
+  </data>
+  <data name="Dialog_ActionNewTitle" xml:space="preserve">
+    <value>Yeni eylem</value>
+  </data>
+  <data name="Dialog_BulkAppearanceTitle" xml:space="preserve">
+    <value>Seçili hatırlatıcılara görünüm uygula</value>
+  </data>
+  <data name="Dialog_BulkSnoozeTitle" xml:space="preserve">
+    <value>Seçili hatırlatıcılara erteleme ayarlarını uygula</value>
+  </data>
+  <data name="Dialog_ExportSaveTitle" xml:space="preserve">
+    <value>Hatırlatıcıları dışa aktar</value>
+  </data>
+  <data name="Dialog_ExportTitle" xml:space="preserve">
+    <value>Verileri dışa aktar</value>
+  </data>
+  <data name="Dialog_ImportOpenTitle" xml:space="preserve">
+    <value>İçe aktarılacak dosyayı seç</value>
+  </data>
+  <data name="Dialog_ImportTitle" xml:space="preserve">
+    <value>İçe aktarma seçenekleri</value>
+  </data>
+  <data name="Dialog_TagEditTitle" xml:space="preserve">
+    <value>Etiketi düzenle</value>
+  </data>
+  <data name="Dialog_TagNewTitle" xml:space="preserve">
+    <value>Yeni etiket</value>
+  </data>
+  <data name="Dialog_TagManagerTitle" xml:space="preserve">
+    <value>Etiketleri yönet</value>
+  </data>
+  <data name="FileFilter_Json" xml:space="preserve">
+    <value>JSON dosyaları|*.json</value>
+  </data>
+  <data name="Filter_All" xml:space="preserve">
+    <value>Tümü</value>
+  </data>
+  <data name="Filter_GroupByTag" xml:space="preserve">
+    <value>Etikete göre grupla</value>
+  </data>
+  <data name="Filter_Untagged" xml:space="preserve">
+    <value>Etiketsiz</value>
+  </data>
+  <data name="Group_ExportScope" xml:space="preserve">
+    <value>Dışa aktarma kapsamı</value>
+  </data>
+  <data name="Group_RemActions" xml:space="preserve">
+    <value>Popup eylemleri</value>
+  </data>
+  <data name="Group_RemSnooze" xml:space="preserve">
+    <value>Erteleme düğmeleri</value>
+  </data>
+  <data name="Hint_ActionClose" xml:space="preserve">
+    <value>Geçerli popup'ı kapatır.</value>
+  </data>
+  <data name="Hint_ActionCloseAll" xml:space="preserve">
+    <value>Açık tüm popup'ları kapatır.</value>
+  </data>
+  <data name="Hint_ActionFileOrFolder" xml:space="preserve">
+    <value>Bir dosya veya klasörü varsayılan uygulamayla açar.</value>
+  </data>
+  <data name="Hint_ActionProgram" xml:space="preserve">
+    <value>Bir programı veya betiği verilen bağımsız değişkenlerle başlatır.</value>
+  </data>
+  <data name="Hint_ActionSnooze" xml:space="preserve">
+    <value>Bu hatırlatıcıyı verilen saniye kadar erteler.</value>
+  </data>
+  <data name="Hint_ActionUrl" xml:space="preserve">
+    <value>Adresi varsayılan tarayıcıda açar.</value>
+  </data>
+  <data name="Hint_BulkAppearance" xml:space="preserve">
+    <value>Seçili görünüm presetini uygular veya hatırlatıcıları genel görünüme döndürür.</value>
+  </data>
+  <data name="Hint_ExportDependencies" xml:space="preserve">
+    <value>Seçili hatırlatıcıların başvurduğu zincir kaynakları, görünüm presetleri ve etiketler dışa aktarmaya eklenir.</value>
+  </data>
+  <data name="Hint_ImportMerge" xml:space="preserve">
+    <value>Aynı kimlikli öğeleri günceller, diğerlerini korur.</value>
+  </data>
+  <data name="Hint_ImportNewCopy" xml:space="preserve">
+    <value>Aynı kimlikli öğeleri yeni kimliklerle kopya olarak ekler.</value>
+  </data>
+  <data name="Hint_ImportReplace" xml:space="preserve">
+    <value>Aynı kimlikli öğeleri içe aktarılan sürümle değiştirir.</value>
+  </data>
+  <data name="Hint_RemActions" xml:space="preserve">
+    <value>Eylemler popup'ta düğme olarak gösterilir; buradaki sıra düğme sırasıdır. Boş etiketler varsayılan etiket kullanır.</value>
+  </data>
+  <data name="Hint_UnknownPlaceholder" xml:space="preserve">
+    <value>Bilinmeyen yer tutucular olduğu gibi gösterilir: {0}</value>
+  </data>
+  <data name="Label_ActionAccent" xml:space="preserve">
+    <value>Vurgu rengi</value>
+  </data>
+  <data name="Label_ActionArgs" xml:space="preserve">
+    <value>Bağımsız değişkenler</value>
+  </data>
+  <data name="Label_ActionFileOrFolder" xml:space="preserve">
+    <value>Dosya veya klasör yolu</value>
+  </data>
+  <data name="Label_ActionIcon" xml:space="preserve">
+    <value>Simge</value>
+  </data>
+  <data name="Label_ActionKind" xml:space="preserve">
+    <value>Eylem türü</value>
+  </data>
+  <data name="Label_ActionLabel" xml:space="preserve">
+    <value>Düğme etiketi</value>
+  </data>
+  <data name="Label_ActionProgram" xml:space="preserve">
+    <value>Program / komut</value>
+  </data>
+  <data name="Label_ActionSnoozeSeconds" xml:space="preserve">
+    <value>Erteleme saniyesi</value>
+  </data>
+  <data name="Label_ActionTarget" xml:space="preserve">
+    <value>Hedef</value>
+  </data>
+  <data name="Label_ActionUrl" xml:space="preserve">
+    <value>URL</value>
+  </data>
+  <data name="Label_BulkAppearanceTarget" xml:space="preserve">
+    <value>Görünüm hedefi</value>
+  </data>
+  <data name="Label_ExportReminderSelection" xml:space="preserve">
+    <value>Hangi hatırlatıcılar?</value>
+  </data>
+  <data name="Label_ImportCollision" xml:space="preserve">
+    <value>Aynı kimlikli bir öğe zaten varsa:</value>
+  </data>
+  <data name="Label_RemSnoozeButtons" xml:space="preserve">
+    <value>Erteleme düğmeleri</value>
+  </data>
+  <data name="Label_RemSnoozeDuration1" xml:space="preserve">
+    <value>İlk erteleme (saniye)</value>
+  </data>
+  <data name="Label_RemSnoozeDuration2" xml:space="preserve">
+    <value>İkinci erteleme (saniye)</value>
+  </data>
+  <data name="Label_RemSnoozeLabel1" xml:space="preserve">
+    <value>İlk düğme etiketi</value>
+  </data>
+  <data name="Label_RemSnoozeLabel2" xml:space="preserve">
+    <value>İkinci düğme etiketi</value>
+  </data>
+  <data name="Label_RemSnoozeMax" xml:space="preserve">
+    <value>En fazla erteleme</value>
+  </data>
+  <data name="Label_RemTags" xml:space="preserve">
+    <value>Etiketler</value>
+  </data>
+  <data name="Label_RemTheme" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="Label_TagColor" xml:space="preserve">
+    <value>Renk</value>
+  </data>
+  <data name="Label_TagIcon" xml:space="preserve">
+    <value>Simge</value>
+  </data>
+  <data name="Label_TagName" xml:space="preserve">
+    <value>Ad</value>
+  </data>
+  <data name="MsgBox_ActionAccentInvalid" xml:space="preserve">
+    <value>Geçerli bir hex renk girin (örneğin #0078C7).</value>
+  </data>
+  <data name="MsgBox_ActionTargetRequired" xml:space="preserve">
+    <value>Bu eylem türü için hedef gereklidir.</value>
+  </data>
+  <data name="MsgBox_BulkDeleteBody" xml:space="preserve">
+    <value>Seçili {0} hatırlatıcı silinsin mi?</value>
+  </data>
+  <data name="MsgBox_BulkDeleteTitle" xml:space="preserve">
+    <value>Hatırlatıcıları sil</value>
+  </data>
+  <data name="MsgBox_DeleteTagBody" xml:space="preserve">
+    <value>"{0}" etiketi silinsin mi? Tüm hatırlatıcılardan kaldırılır.</value>
+  </data>
+  <data name="MsgBox_DeleteTagTitle" xml:space="preserve">
+    <value>Etiketi sil</value>
+  </data>
+  <data name="MsgBox_SnoozeInvalidBody" xml:space="preserve">
+    <value>Etkin her erteleme düğmesi için sıfırdan büyük bir süre girin.</value>
+  </data>
+  <data name="MsgBox_SnoozeInvalidTitle" xml:space="preserve">
+    <value>Geçersiz erteleme ayarları</value>
+  </data>
+  <data name="MsgBox_TagNameRequired" xml:space="preserve">
+    <value>Etiket adı zorunludur.</value>
+  </data>
+  <data name="Msg_ExportDependenciesSummary" xml:space="preserve">
+    <value>{0} bağımlılık öğesi eklendi; {1} eksik başvuru atlandı.</value>
+  </data>
+  <data name="Msg_ExportNoScope" xml:space="preserve">
+    <value>Dışa aktarmak için en az bir öğe seçin.</value>
+  </data>
+  <data name="Msg_ExportSelectTag" xml:space="preserve">
+    <value>Dışa aktarılacak bir etiket seçin.</value>
+  </data>
+  <data name="Msg_ExportSuccessBody" xml:space="preserve">
+    <value>{0} hatırlatıcı, {1} preset ve {2} etiket dışa aktarıldı.</value>
+  </data>
+  <data name="Msg_ExportSuccessTitle" xml:space="preserve">
+    <value>Dışa aktarma tamamlandı</value>
+  </data>
+  <data name="Msg_ExportWriteErrorBody" xml:space="preserve">
+    <value>Dışa aktarma dosyası yazılamadı:&#10;{0}</value>
+  </data>
+  <data name="Msg_ImportGlobalApplied" xml:space="preserve">
+    <value>Genel ayarlar da uygulandı.</value>
+  </data>
+  <data name="Msg_ImportReadErrorBody" xml:space="preserve">
+    <value>İçe aktarma dosyası okunamadı:&#10;{0}</value>
+  </data>
+  <data name="Msg_ImportSuccessBody" xml:space="preserve">
+    <value>{0} hatırlatıcı, {1} preset ve {2} etiket içe aktarıldı.</value>
+  </data>
+  <data name="Msg_ImportSuccessTitle" xml:space="preserve">
+    <value>İçe aktarma tamamlandı</value>
+  </data>
+  <data name="Option_ImportMerge" xml:space="preserve">
+    <value>Birleştir</value>
+  </data>
+  <data name="Option_ImportNewCopy" xml:space="preserve">
+    <value>Yeni kopya</value>
+  </data>
+  <data name="Option_ImportReplace" xml:space="preserve">
+    <value>Değiştir</value>
+  </data>
+  <data name="Ph_Countdown" xml:space="preserve">
+    <value>Geri sayım</value>
+  </data>
+  <data name="Ph_Date" xml:space="preserve">
+    <value>Tarih (kısa)</value>
+  </data>
+  <data name="Ph_DateLong" xml:space="preserve">
+    <value>Tarih (uzun)</value>
+  </data>
+  <data name="Ph_DateTime" xml:space="preserve">
+    <value>Tarih ve saat</value>
+  </data>
+  <data name="Ph_Elapsed" xml:space="preserve">
+    <value>Geçen süre</value>
+  </data>
+  <data name="Ph_Name" xml:space="preserve">
+    <value>Hatırlatıcı adı</value>
+  </data>
+  <data name="Ph_Random" xml:space="preserve">
+    <value>Rastgele metin</value>
+  </data>
+  <data name="Ph_SnoozeCount" xml:space="preserve">
+    <value>Erteleme sayısı</value>
+  </data>
+  <data name="Ph_Tags" xml:space="preserve">
+    <value>Etiket listesi</value>
+  </data>
+  <data name="Ph_Time" xml:space="preserve">
+    <value>Saat</value>
+  </data>
+  <data name="Ph_TimeSeconds" xml:space="preserve">
+    <value>Saat (saniyeli)</value>
+  </data>
+  <data name="Ph_Title" xml:space="preserve">
+    <value>Başlık</value>
+  </data>
+  <data name="Ph_TriggerCount" xml:space="preserve">
+    <value>Tetiklenme sayısı</value>
+  </data>
+  <data name="Scope_AllReminders" xml:space="preserve">
+    <value>Tüm hatırlatıcılar</value>
+  </data>
+  <data name="Scope_SelectedReminders" xml:space="preserve">
+    <value>Seçili hatırlatıcılar ({0})</value>
+  </data>
+  <data name="Scope_TagReminders" xml:space="preserve">
+    <value>Şu etikete sahip hatırlatıcılar:</value>
+  </data>
+  <data name="SnoozeSecond" xml:space="preserve">
+    <value>{0} sn</value>
+  </data>
+  <data name="Snooze_Count0" xml:space="preserve">
+    <value>Yok</value>
+  </data>
+  <data name="Snooze_Count1" xml:space="preserve">
+    <value>1 düğme</value>
+  </data>
+  <data name="Snooze_Count2" xml:space="preserve">
+    <value>2 düğme</value>
+  </data>
+  <data name="Snooze_MaxHint" xml:space="preserve">
+    <value>0 = sınırsız</value>
+  </data>
+  <data name="Snooze_SecondsUnit" xml:space="preserve">
+    <value>sn</value>
+  </data>
+  <data name="Snooze_UseGlobal" xml:space="preserve">
+    <value>Genel erteleme varsayılanlarını kullan</value>
+  </data>
+  <data name="Tag_Untitled" xml:space="preserve">
+    <value>Adsız</value>
+  </data>
+  <data name="TransferError_ApplyFailed" xml:space="preserve">
+    <value>İçe aktarma uygulanamadı; mevcut veriler değiştirilmedi.</value>
+  </data>
+  <data name="TransferError_InvalidEnvelope" xml:space="preserve">
+    <value>İçe aktarma dosyası geçerli bir RetroPopup dışa aktarması değil.</value>
+  </data>
+  <data name="TransferError_InvalidJson" xml:space="preserve">
+    <value>Dosya geçerli JSON değil.</value>
+  </data>
+  <data name="TransferError_InvalidOptions" xml:space="preserve">
+    <value>Seçilen içe aktarma seçenekleri geçersiz.</value>
+  </data>
+  <data name="TransferError_InvalidPreset" xml:space="preserve">
+    <value>İçe aktarma dosyası geçersiz bir görünüm preseti içeriyor.</value>
+  </data>
+  <data name="TransferError_InvalidReminder" xml:space="preserve">
+    <value>İçe aktarma dosyası geçersiz bir hatırlatıcı içeriyor.</value>
+  </data>
+  <data name="TransferError_InvalidTag" xml:space="preserve">
+    <value>İçe aktarma dosyası geçersiz bir etiket içeriyor.</value>
+  </data>
+  <data name="TransferError_UnsupportedVersion" xml:space="preserve">
+    <value>Bu dışa aktarma dosyası sürümü desteklenmiyor.</value>
+  </data>
+  <data name="Transfer_ErrorTitle" xml:space="preserve">
+    <value>Aktarım hatası</value>
+  </data>
+  <data name="MsgBox_UnsavedTitle" xml:space="preserve">
+    <value>Kaydedilmemiş değişiklikler</value>
+  </data>
+  <data name="MsgBox_UnsavedBody" xml:space="preserve">
+    <value>Bu hatırlatıcıda kaydedilmemiş değişiklikler var.{0}{0}Evet: kaydet ve devam et{0}Hayır: değişiklikleri at{0}İptal: düzenlemeye devam et</value>
+  </data>
+  <data name="MsgBox_ShortIntervalTitle" xml:space="preserve">
+    <value>Çok kısa aralık</value>
+  </data>
+  <data name="MsgBox_ShortIntervalBody" xml:space="preserve">
+    <value>Aralık yalnızca {0} saniye. Bu kadar sık çalışan bir hatırlatıcı art arda çok sayıda popup açar. Yine de kaydedilsin mi?</value>
+  </data>
+  <data name="PresetUpdateFromEditor_Title" xml:space="preserve">
+    <value>Preset güncellensin mi?</value>
+  </data>
+  <data name="PresetUpdateFromEditor_Body" xml:space="preserve">
+    <value>"{0}" presetinin üzerine düzenleyicideki mevcut görünüm yazılacak. Devam edilsin mi?</value>
+  </data>
+  <data name="MsgBox_ImportReplaceTitle" xml:space="preserve">
+    <value>Değiştirme onayı</value>
+  </data>
+  <data name="MsgBox_ImportReplaceBody" xml:space="preserve">
+    <value>"Değiştir" seçildi: aynı kimliğe sahip mevcut hatırlatıcılar, presetler ve etiketler dosyadakilerle tamamen değiştirilecek. Bu işlem geri alınamaz. Devam edilsin mi?</value>
+  </data>
+  <data name="MsgBox_TagNameDuplicate" xml:space="preserve">
+    <value>Bu adda bir etiket zaten var.</value>
+  </data>
+  <data name="Check_ExportShareMode" xml:space="preserve">
+    <value>Paylaşım için: erteleme, sayaç ve duraklatma durumunu dışa aktarma</value>
+  </data>
+  <data name="ThemeName_Windows95" xml:space="preserve">
+    <value>Windows 95/98</value>
+  </data>
+  <data name="ThemeName_Windows11" xml:space="preserve">
+    <value>Windows 11</value>
+  </data>
+  <data name="ThemeName_Dark" xml:space="preserve">
+    <value>Koyu Mod</value>
+  </data>
+  <data name="ThemeName_Terminal" xml:space="preserve">
+    <value>Terminal</value>
+  </data>
+  <data name="ThemeName_Neon" xml:space="preserve">
+    <value>Neon</value>
+  </data>
+  <data name="ThemeName_StickyNote" xml:space="preserve">
+    <value>Yapışkan Not</value>
+  </data>
+  <data name="ThemeName_Pixel" xml:space="preserve">
+    <value>Piksel (8-bit)</value>
+  </data>
+  <data name="ThemeName_Sunset" xml:space="preserve">
+    <value>Gün Batımı</value>
+  </data>
+  <data name="ThemeName_Minecraft" xml:space="preserve">
+    <value>Minecraft</value>
+  </data>
+  <data name="ThemeName_Cs2" xml:space="preserve">
+    <value>CS2</value>
+  </data>
+  <data name="ThemeName_Pubg" xml:space="preserve">
+    <value>PUBG</value>
+  </data>
+  <data name="ThemeName_Dota2" xml:space="preserve">
+    <value>Dota 2</value>
+  </data>
+  <data name="ThemeName_Metin2" xml:space="preserve">
+    <value>Metin2</value>
+  </data>
+  <data name="ThemeName_Fortnite" xml:space="preserve">
+    <value>Fortnite</value>
+  </data>
+  <data name="ThemeName_Valorant" xml:space="preserve">
+    <value>Valorant</value>
+  </data>
+  <data name="ThemeName_LeagueofLegends" xml:space="preserve">
+    <value>League of Legends</value>
+  </data>
+  <data name="ThemeName_AmongUs" xml:space="preserve">
+    <value>Among Us</value>
+  </data>
+  <data name="ThemeName_Roblox" xml:space="preserve">
+    <value>Roblox</value>
+  </data>
+  <data name="ThemeName_Zelda" xml:space="preserve">
+    <value>Zelda</value>
+  </data>
+  <data name="ThemeName_Pokemon" xml:space="preserve">
+    <value>Pokémon</value>
+  </data>
+  <data name="ThemeName_EldenRing" xml:space="preserve">
+    <value>Elden Ring</value>
+  </data>
+  <data name="ThemeName_Cyberpunk" xml:space="preserve">
+    <value>Cyberpunk</value>
+  </data>
+  <data name="ThemeName_GTA" xml:space="preserve">
+    <value>GTA</value>
+  </data>
+  <data name="ThemeName_Windows98" xml:space="preserve">
+    <value>Windows 98</value>
+  </data>
+  <data name="ThemeName_WindowsME" xml:space="preserve">
+    <value>Windows ME</value>
+  </data>
+  <data name="ThemeName_macOSAqua" xml:space="preserve">
+    <value>macOS Aqua</value>
+  </data>
+  <data name="ThemeName_ClassicMac" xml:space="preserve">
+    <value>Classic Mac</value>
+  </data>
+  <data name="ThemeName_Amiga" xml:space="preserve">
+    <value>Amiga</value>
+  </data>
+  <data name="ThemeName_ICQ" xml:space="preserve">
+    <value>ICQ</value>
+  </data>
+  <data name="ThemeName_Winamp" xml:space="preserve">
+    <value>Winamp</value>
+  </data>
+  <data name="ThemeName_GameBoy" xml:space="preserve">
+    <value>Game Boy</value>
+  </data>
+  <data name="ThemeName_NES" xml:space="preserve">
+    <value>NES</value>
+  </data>
+  <data name="ThemeName_Vaporwave" xml:space="preserve">
+    <value>Vaporwave</value>
+  </data>
+  <data name="ThemeName_Synthwave" xml:space="preserve">
+    <value>Synthwave</value>
+  </data>
+  <data name="ThemeName_Paper" xml:space="preserve">
+    <value>Paper</value>
+  </data>
+  <data name="ThemeName_Blueprint" xml:space="preserve">
+    <value>Blueprint</value>
+  </data>
+  <data name="ThemeName_Matrix" xml:space="preserve">
+    <value>Matrix</value>
+  </data>
+  <data name="ThemeName_RetroCRT" xml:space="preserve">
+    <value>Retro CRT</value>
+  </data>
+  <data name="ThemeName_Pastel" xml:space="preserve">
+    <value>Pastel</value>
+  </data>
+  <data name="ThemeName_Glassmorphism" xml:space="preserve">
+    <value>Glassmorphism</value>
+  </data>
+  <data name="ThemeName_Brutalist" xml:space="preserve">
+    <value>Brutalist</value>
+  </data>
+  <data name="Card_QuickAddTitle" xml:space="preserve">
+    <value>Hızlı ekle</value>
+  </data>
+  <data name="QuickAdd_Placeholder" xml:space="preserve">
+    <value>Ne hatırlatılsın? (ör. Su iç)</value>
+  </data>
+  <data name="QuickAdd_Button" xml:space="preserve">
+    <value>Ekle</value>
+  </data>
+  <data name="QuickAdd_When5m" xml:space="preserve">
+    <value>5 dakika sonra</value>
+  </data>
+  <data name="QuickAdd_When15m" xml:space="preserve">
+    <value>15 dakika sonra</value>
+  </data>
+  <data name="QuickAdd_When30m" xml:space="preserve">
+    <value>30 dakika sonra</value>
+  </data>
+  <data name="QuickAdd_When1h" xml:space="preserve">
+    <value>1 saat sonra</value>
+  </data>
+  <data name="QuickAdd_WhenTomorrow" xml:space="preserve">
+    <value>Yarın 09:00</value>
+  </data>
+  <data name="QuickAdd_WhenDaily" xml:space="preserve">
+    <value>Her gün 09:00</value>
+  </data>
+  <data name="QuickAdd_WhenWeekdays" xml:space="preserve">
+    <value>Hafta içi 09:00</value>
+  </data>
+  <data name="QuickAdd_WhenHourly" xml:space="preserve">
+    <value>Her saat</value>
+  </data>
+  <data name="Btn_RemEdit" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Btn_RemMore" xml:space="preserve">
+    <value>Daha fazla ▾</value>
+  </data>
+  <data name="Btn_RemLess" xml:space="preserve">
+    <value>Daha az ▴</value>
+  </data>
+  <data name="Btn_RemClose" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="Card_RemindersSubtitleSimple" xml:space="preserve">
+    <value>Yazıp Enter'a basın; ayrıntılar için bir hatırlatıcıya çift tıklayın.</value>
+  </data>
+  <data name="QuickAdd_Added" xml:space="preserve">
+    <value>Hatırlatıcı eklendi.</value>
+  </data>
+  <data name="QuickAdd_Hint" xml:space="preserve">
+    <value>Zamanı yazabilirsiniz: 20 dk · 1sa 30dk · 14:30 · yarın 18:00 · 25.12 09:00 · her 45 dk · her gün 08:30 · hafta içi 09:00</value>
+  </data>
+  <data name="QuickAdd_Invalid" xml:space="preserve">
+    <value>Zaman anlaşılamadı. Örnekler: 20 dk, 14:30, yarın 18:00, her 45 dk, her gün 08:30</value>
+  </data>
+  <data name="Btn_QuickAdvanced" xml:space="preserve">
+    <value>Ayrıntılı…</value>
+  </data>
+  <data name="Btn_ListMore" xml:space="preserve">
+    <value>Filtre ve toplu işlemler ▾</value>
+  </data>
+  <data name="Btn_ListLess" xml:space="preserve">
+    <value>Filtre ve toplu işlemler ▴</value>
   </data>
 </root>

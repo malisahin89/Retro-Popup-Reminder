@@ -1,4 +1,6 @@
+using RetroPopup.Properties;
 using System.Drawing;
+using RetroPopup.Models;
 using System.Drawing.Drawing2D;
 
 namespace RetroPopup.Rendering;
@@ -11,7 +13,7 @@ public sealed partial class PopupRenderer
         Rectangle close = CloseRect;
 
         // --- İkon ---
-        if (_config.Theme == "Windows 8")
+        if (_config.Theme == ThemeCatalog.Windows8)
         {
             Rectangle tile = new(card.X + Scale(14), card.Y + Scale(9), Scale(38), Scale(38));
             using GraphicsPath tp = RoundedRect(tile, Scale(2));
@@ -23,7 +25,7 @@ public sealed partial class PopupRenderer
         else
         {
             Rectangle icon = new(card.X + Scale(16), card.Y + Scale(11), Scale(38), Scale(30));
-            if (_config.Theme == "Classic MSN")
+            if (_config.Theme == ThemeCatalog.ClassicMsn)
             {
                 DrawButterfly(g, icon);
             }
@@ -31,21 +33,35 @@ public sealed partial class PopupRenderer
             {
                 (Color top, Color bottom, Color line) = _config.Theme switch
                 {
-                    "Windows XP" => (Color.FromArgb(255, 248, 224), Color.FromArgb(255, 178, 64), Color.FromArgb(140, 82, 0)),
-                    "Windows 10" => (Color.FromArgb(86, 168, 244), Color.FromArgb(12, 96, 196), Color.FromArgb(200, 255, 255, 255)),
-                    "Windows Vista" => (Color.FromArgb(255, 255, 255), Color.FromArgb(190, 222, 248), Color.FromArgb(88, 132, 176)),
-                    "Windows 7" => (Color.FromArgb(255, 255, 255), Color.FromArgb(196, 226, 250), Color.FromArgb(80, 126, 172)),
-                    "Glass Aero" => (Color.FromArgb(255, 255, 255), Color.FromArgb(206, 222, 240), Color.FromArgb(96, 116, 140)),
-                    _ => (Color.FromArgb(255, 255, 255), Color.FromArgb(198, 226, 252), Color.FromArgb(30, 88, 156)),
+                    ThemeCatalog.WindowsXp => (Color.FromArgb(255, 248, 224), Color.FromArgb(255, 178, 64), Color.FromArgb(140, 82, 0)),
+                    ThemeCatalog.Windows10 => (Color.FromArgb(86, 168, 244), Color.FromArgb(12, 96, 196), Color.FromArgb(200, 255, 255, 255)),
+                    ThemeCatalog.WindowsVista => (Color.FromArgb(255, 255, 255), Color.FromArgb(190, 222, 248), Color.FromArgb(88, 132, 176)),
+                    ThemeCatalog.Windows7 => (Color.FromArgb(255, 255, 255), Color.FromArgb(196, 226, 250), Color.FromArgb(80, 126, 172)),
+                    ThemeCatalog.GlassAero => (Color.FromArgb(255, 255, 255), Color.FromArgb(206, 222, 240), Color.FromArgb(96, 116, 140)),
+                    ThemeCatalog.Windows95 => (Color.FromArgb(255, 255, 224), Color.FromArgb(230, 200, 90), Color.FromArgb(10, 10, 10)),
+                    ThemeCatalog.Windows11 => (Color.FromArgb(120, 190, 250), Color.FromArgb(0, 103, 192), Color.FromArgb(255, 255, 255)),
+                    ThemeCatalog.Dark => (Color.FromArgb(110, 170, 255), Color.FromArgb(36, 100, 210), Color.FromArgb(230, 236, 255)),
+                    ThemeCatalog.Terminal => (Color.FromArgb(0, 60, 20), Color.FromArgb(0, 110, 40), Color.FromArgb(51, 255, 119)),
+                    ThemeCatalog.Neon => (Color.FromArgb(120, 40, 160), Color.FromArgb(40, 10, 90), Color.FromArgb(0, 240, 255)),
+                    ThemeCatalog.StickyNote => (Color.FromArgb(255, 252, 230), Color.FromArgb(240, 214, 120), Color.FromArgb(130, 100, 0)),
+                    ThemeCatalog.Pixel => (Color.FromArgb(249, 199, 79), Color.FromArgb(233, 69, 96), Color.FromArgb(255, 255, 255)),
+                    ThemeCatalog.Sunset => (Color.FromArgb(255, 240, 200), Color.FromArgb(255, 150, 110), Color.FromArgb(255, 255, 255)),
+                    ThemeCatalog.Minecraft => (Color.FromArgb(230, 230, 230), Color.FromArgb(150, 150, 150), Color.FromArgb(40, 40, 40)),
+                    ThemeCatalog.Cs2 => (Color.FromArgb(70, 77, 86), Color.FromArgb(36, 42, 49), Color.FromArgb(240, 161, 59)),
+                    ThemeCatalog.Pubg => (Color.FromArgb(204, 200, 164), Color.FromArgb(150, 146, 110), Color.FromArgb(40, 48, 28)),
+                    ThemeCatalog.Dota2 => (Color.FromArgb(96, 34, 34), Color.FromArgb(42, 14, 14), Color.FromArgb(200, 162, 74)),
+                    ThemeCatalog.Metin2 => (Color.FromArgb(236, 206, 146), Color.FromArgb(176, 124, 62), Color.FromArgb(60, 36, 16)),
+                    ThemeCatalog.Fortnite => (Color.FromArgb(255, 236, 90), Color.FromArgb(255, 184, 0), Color.FromArgb(20, 16, 70)),
+                    _ => ExtraEnvelope(),
                 };
                 DrawEnvelope(g, icon, top, bottom, line);
             }
         }
 
         // --- Başlık ---
-        string titleFamily = _config.Theme is "Windows XP" or "Classic MSN"
+        string titleFamily = ThemeFontFamily() ?? (_config.Theme is ThemeCatalog.WindowsXp or ThemeCatalog.ClassicMsn
             ? PickFont("Tahoma", "Segoe UI")
-            : PickFont("Segoe UI Semibold", "Segoe UI");
+            : PickFont("Segoe UI Semibold", "Segoe UI"));
         var titleRect = new RectangleF(
             card.X + Scale(66), card.Y + Scale(12),
             Math.Max(Scale(40), close.X - (card.X + Scale(66)) - Scale(6)), Scale(30));
@@ -57,9 +73,9 @@ public sealed partial class PopupRenderer
         DrawCloseButton(g, close, HoverClose, pal);
 
         // --- Yerleşim (küçük yüksekliklerde sıkıştırılmış düzen) ---
-        Rectangle button = ButtonRect;
+        Rectangle buttonRow = ActionRowBounds();
         int contentTop = card.Y + Scale(52) + Scale(8);
-        int contentBottom = button.Y - Scale(6);
+        int contentBottom = buttonRow.Y - Scale(10);
         int available = Math.Max(Scale(24), contentBottom - contentTop);
         bool compact = available < Scale(108);
 
@@ -70,16 +86,21 @@ public sealed partial class PopupRenderer
 
         int avatarRadius = _config.Theme switch
         {
-            "Windows XP" => Scale(5),
-            "Windows 8" => Scale(2),
+            ThemeCatalog.WindowsXp => Scale(5),
+            ThemeCatalog.Windows8 => Scale(2),
+            ThemeCatalog.Windows95 or ThemeCatalog.Terminal or ThemeCatalog.Pixel
+                or ThemeCatalog.Minecraft or ThemeCatalog.Cs2 or ThemeCatalog.Pubg => 0,
+            ThemeCatalog.Dota2 or ThemeCatalog.Metin2 or ThemeCatalog.Fortnite => Scale(3),
+            ThemeCatalog.StickyNote => Scale(2),
+            _ when XS is { Sharp: true } => 0,
             _ => Scale(8)
         };
         DrawAvatarBlock(g, avatar, avatarRadius);
 
         // --- İsim ve mesaj ---
-        string bodyFamily = _config.Theme is "Windows XP" or "Classic MSN"
+        string bodyFamily = ThemeFontFamily() ?? (_config.Theme is ThemeCatalog.WindowsXp or ThemeCatalog.ClassicMsn
             ? PickFont("Tahoma", "Segoe UI")
-            : PickFont("Segoe UI", "Tahoma");
+            : PickFont("Segoe UI", "Tahoma"));
 
         int textX = avatar.Right + Scale(18);
         int textW = Math.Max(Scale(50), card.Right - Scale(20) - textX);
@@ -90,12 +111,12 @@ public sealed partial class PopupRenderer
         float msgSize;
         if (compact)
         {
-            int nameH = Math.Max(Scale(14), available / 2);
+            int nameH = Math.Clamp(available / 2, Scale(14), Scale(28));
             nameRect = new RectangleF(textX, contentTop - Scale(1), textW, nameH);
             int msgY = contentTop + nameH - Scale(2);
             msgRect = new RectangleF(textX, msgY, textW, Math.Max(Scale(10), contentBottom - msgY));
-            nameSize = ScaleFont(Math.Min(_config.FontSizeName, 18f));
-            msgSize = ScaleFont(Math.Min(_config.FontSizeMessage, 14f));
+            nameSize = ScaleFont(Math.Min(_config.FontSizeName, 16f));
+            msgSize = ScaleFont(Math.Min(_config.FontSizeMessage, 13f));
         }
         else
         {
@@ -108,28 +129,51 @@ public sealed partial class PopupRenderer
         }
 
         using (Font nameFont = new(bodyFamily, nameSize, FontStyle.Bold))
-        using (Font msgFont = new(bodyFamily, msgSize, FontStyle.Regular))
         using (StringFormat nameFmt = SingleLine())
         using (StringFormat msgFmt = Wrapped())
+        using (Font msgFont = FitMessageFont(g, _config.Message, bodyFamily, msgSize, msgRect, msgFmt))
         {
             DrawText(g, _config.Name, nameFont, pal.Name, nameRect, nameFmt, pal.Shadow);
             DrawText(g, _config.Message, msgFont, pal.Message, msgRect, msgFmt, pal.Shadow);
         }
-
-        // --- Eylem düğmesi ---
-        DrawActionButton(g, button, HoverButton, pal, _config.ButtonText ?? string.Empty);
-
-        // --- Ertele düğmeleri (hatırlatıcı popup'larında) ---
-        if (ShowSnooze)
+        // Actions and snooze buttons
+        var layout = ComputeLayout();
+        foreach (var hit in layout.Actions)
         {
-            Rectangle snooze = SnoozeRect;
-            if (!snooze.IsEmpty)
-                DrawActionButton(g, snooze, HoverSnooze, pal, SnoozeText);
-
-            Rectangle snooze2 = SnoozeRect2;
-            if (!snooze2.IsEmpty)
-                DrawActionButton(g, snooze2, HoverSnooze2, pal, SnoozeText2);
+            bool hover = HoverActionIndex == hit.ActionIndex;
+            DrawActionButton(g, hit.Rect, hover, pal, hit.Action.Label,
+                ParseColor(hit.Action.AccentColor, Color.Transparent), hit.Action.Icon);
         }
+
+        if (layout.Overflow != null)
+        {
+            string moreLabel = Strings.Get("Action_OverflowMore", layout.Overflow.HiddenActionIndices.Count);
+            DrawActionButton(g, layout.Overflow.Rect, HoverOverflow, pal, moreLabel, null, string.Empty);
+        }
+
+        foreach (var hit in layout.Snoozes)
+        {
+            bool hover = HoverSnoozeIndex == hit.SnoozeIndex;
+            DrawActionButton(g, hit.Rect, hover, pal, hit.Snooze.Label, null, string.Empty);
+        }
+    }
+
+    /// <summary>
+    /// Mesaj verilen kutuya sığmıyorsa yazı tipini (en fazla 9 pt'ye kadar) küçültür;
+    /// yine sığmazsa fazlası çizimde "..." ile kesilir.
+    /// </summary>
+    private Font FitMessageFont(Graphics g, string? text, string family, float size, RectangleF rect, StringFormat fmt)
+    {
+        float min = Math.Min(size, ScaleFont(9f));
+        float current = size;
+        while (current > min && !string.IsNullOrEmpty(text))
+        {
+            using var probe = new Font(family, current, FontStyle.Regular);
+            var measured = g.MeasureString(text, probe, new SizeF(rect.Width, 100000f), StringFormat.GenericDefault);
+            if (measured.Height <= rect.Height) break;
+            current -= 0.5f;
+        }
+        return new Font(family, Math.Max(min, current), FontStyle.Regular);
     }
 
     // ===== İKONLAR =====

@@ -1,4 +1,5 @@
 using System.Drawing;
+using RetroPopup.Models;
 using System.Drawing.Drawing2D;
 
 namespace RetroPopup.Rendering;
@@ -7,27 +8,70 @@ public sealed partial class PopupRenderer
 {
     private void DrawThemeBackground(Graphics g, Rectangle bounds, GraphicsPath path, int radius)
     {
+        if (XS is { } xs) { DrawExtraBackground(g, bounds, path, xs); return; }
         switch (_config.Theme)
         {
-            case "Windows XP":
+            case ThemeCatalog.WindowsXp:
                 DrawXpBackground(g, bounds, path);
                 break;
-            case "Windows Vista":
+            case ThemeCatalog.WindowsVista:
                 DrawVistaBackground(g, bounds, path);
                 break;
-            case "Windows 7":
+            case ThemeCatalog.Windows7:
                 DrawWin7Background(g, bounds, path);
                 break;
-            case "Windows 8":
+            case ThemeCatalog.Windows8:
                 DrawWin8Background(g, bounds, path);
                 break;
-            case "Windows 10":
+            case ThemeCatalog.Windows10:
                 DrawWin10Background(g, bounds, path);
                 break;
-            case "Glass Aero":
+            case ThemeCatalog.GlassAero:
                 DrawGlassBackground(g, bounds, path);
                 break;
-            case "Classic MSN":
+            case ThemeCatalog.Windows95:
+                DrawWin95Background(g, bounds, path);
+                break;
+            case ThemeCatalog.Windows11:
+                DrawWin11Background(g, bounds, path);
+                break;
+            case ThemeCatalog.Dark:
+                DrawDarkBackground(g, bounds, path);
+                break;
+            case ThemeCatalog.Terminal:
+                DrawTerminalBackground(g, bounds, path);
+                break;
+            case ThemeCatalog.Neon:
+                DrawNeonBackground(g, bounds, path);
+                break;
+            case ThemeCatalog.StickyNote:
+                DrawStickyBackground(g, bounds, path);
+                break;
+            case ThemeCatalog.Pixel:
+                DrawPixelBackground(g, bounds, path);
+                break;
+            case ThemeCatalog.Sunset:
+                DrawSunsetBackground(g, bounds, path);
+                break;
+            case ThemeCatalog.Minecraft:
+                DrawMinecraftBackground(g, bounds, path);
+                break;
+            case ThemeCatalog.Cs2:
+                DrawCs2Background(g, bounds, path);
+                break;
+            case ThemeCatalog.Pubg:
+                DrawPubgBackground(g, bounds, path);
+                break;
+            case ThemeCatalog.Dota2:
+                DrawDotaBackground(g, bounds, path);
+                break;
+            case ThemeCatalog.Metin2:
+                DrawMetinBackground(g, bounds, path);
+                break;
+            case ThemeCatalog.Fortnite:
+                DrawFortniteBackground(g, bounds, path);
+                break;
+            case ThemeCatalog.ClassicMsn:
             default:
                 DrawClassicBackground(g, bounds, path);
                 break;
@@ -38,9 +82,10 @@ public sealed partial class PopupRenderer
     {
         using GraphicsPath path = RoundedRect(card, radius);
 
+        if (XS is { } xs) { DrawExtraBorder(g, card, path, xs); return; }
         switch (_config.Theme)
         {
-            case "Classic MSN":
+            case ThemeCatalog.ClassicMsn:
             {
                 using (var pen = new Pen(Color.FromArgb(240, 2, 20, 46), ScaleF(1.4f)))
                     g.DrawPath(pen, path);
@@ -49,7 +94,7 @@ public sealed partial class PopupRenderer
                     g.DrawPath(pen, ip);
                 break;
             }
-            case "Windows XP":
+            case ThemeCatalog.WindowsXp:
             {
                 using (var pen = new Pen(Color.FromArgb(255, 0, 58, 116), ScaleF(1.4f)))
                     g.DrawPath(pen, path);
@@ -58,14 +103,14 @@ public sealed partial class PopupRenderer
                     g.DrawPath(pen, ip);
                 break;
             }
-            case "Windows Vista":
-            case "Windows 7":
-            case "Glass Aero":
+            case ThemeCatalog.WindowsVista:
+            case ThemeCatalog.Windows7:
+            case ThemeCatalog.GlassAero:
             {
                 using (var pen = new Pen(Color.FromArgb(130, 0, 10, 22), 1f))
                 using (var op = RoundedRect(Rectangle.Inflate(card, 1, 1), radius + 1))
                     g.DrawPath(pen, op);
-                Color edge = _config.Theme == "Glass Aero"
+                Color edge = _config.Theme == ThemeCatalog.GlassAero
                     ? Color.FromArgb(215, 236, 244, 255)
                     : Color.FromArgb(205, 226, 246, 255);
                 using (var pen = new Pen(edge, ScaleF(1.25f)))
@@ -75,13 +120,27 @@ public sealed partial class PopupRenderer
                     g.DrawPath(pen, ip);
                 break;
             }
-            case "Windows 8":
+            case ThemeCatalog.Windows8:
             {
                 using (var pen = new Pen(Color.FromArgb(255, 56, 56, 56), 1f))
                     g.DrawPath(pen, path);
                 break;
             }
-            case "Windows 10":
+            case ThemeCatalog.Windows95: DrawWin95Border(g, card); break;
+            case ThemeCatalog.Windows11: DrawSimpleBorder(g, path, Color.FromArgb(255, 224, 224, 224)); break;
+            case ThemeCatalog.Dark: DrawSimpleBorder(g, path, Color.FromArgb(255, 60, 64, 67)); break;
+            case ThemeCatalog.Terminal: DrawTerminalBorder(g, card); break;
+            case ThemeCatalog.Neon: DrawNeonBorder(g, card, radius); break;
+            case ThemeCatalog.StickyNote: DrawStickyBorder(g, card, path); break;
+            case ThemeCatalog.Pixel: DrawPixelBorder(g, card); break;
+            case ThemeCatalog.Sunset: DrawSimpleBorder(g, path, Color.FromArgb(140, 255, 255, 255)); break;
+            case ThemeCatalog.Minecraft: DrawMinecraftBorder(g, card); break;
+            case ThemeCatalog.Cs2: DrawCs2Border(g, card); break;
+            case ThemeCatalog.Pubg: DrawPubgBorder(g, card); break;
+            case ThemeCatalog.Dota2: DrawDotaBorder(g, card); break;
+            case ThemeCatalog.Metin2: DrawMetinBorder(g, card); break;
+            case ThemeCatalog.Fortnite: DrawFortniteBorder(g, card); break;
+            case ThemeCatalog.Windows10:
             {
                 using (var pen = new Pen(Color.FromArgb(255, 222, 224, 230), 1f))
                     g.DrawPath(pen, path);
@@ -216,19 +275,28 @@ public sealed partial class PopupRenderer
         // Vista Aero: koyu lacivert cam, güçlü beyaz parlama, cam çizgisi.
         int a = BlurEnabled ? 150 : 205;
         using (var lg = Grad(card, 90f,
-            (0f, Color.FromArgb(a, 30, 86, 142)),
-            (0.50f, Color.FromArgb(Math.Min(255, a + 18), 14, 54, 102)),
-            (1f, Color.FromArgb(Math.Min(255, a + 30), 5, 24, 56))))
+            (0f, Color.FromArgb(a, 24, 62, 100)),
+            (0.50f, Color.FromArgb(Math.Min(255, a + 18), 10, 36, 70)),
+            (1f, Color.FromArgb(Math.Min(255, a + 30), 3, 14, 36))))
             g.FillPath(lg, path);
 
         var state = g.Save();
         g.SetClip(path, CombineMode.Intersect);
 
-        // Cyan renk yıkaması
-        using (var lg = Grad(card, 45f,
-            (0f, Color.FromArgb(68, 138, 218, 255)),
-            (0.60f, Color.FromArgb(18, 80, 170, 230))))
-            g.FillRectangle(lg, card);
+        // Vista'ya özgü: sol üstten köşegen cam yansıması (belirgin kenarlı)
+        using (var glare = new GraphicsPath())
+        {
+            glare.AddPolygon(new[]
+            {
+                new Point(card.X, card.Y),
+                new Point(card.X + (int)(card.Width * 0.58f), card.Y),
+                new Point(card.X, card.Y + (int)(card.Height * 0.95f)),
+            });
+            using var gb = Grad(card, 35f,
+                (0f, Color.FromArgb(70, 190, 230, 255)),
+                (1f, Color.FromArgb(12, 120, 190, 240)));
+            g.FillPath(gb, glare);
+        }
 
         // Kesintisiz cam parlaması: üstten alta yumuşak geçiş, ortada çizgi yok
         using (var lg = Grad(card, 90f,
@@ -265,9 +333,9 @@ public sealed partial class PopupRenderer
         // Windows 7 Aero: daha açık, canlı mavi cam; çift yansıma bandı.
         int a = BlurEnabled ? 165 : 215;
         using (var lg = Grad(card, 90f,
-            (0f, Color.FromArgb(a, 58, 128, 196)),
-            (0.45f, Color.FromArgb(Math.Min(255, a + 10), 26, 88, 158)),
-            (1f, Color.FromArgb(Math.Min(255, a + 24), 10, 48, 108))))
+            (0f, Color.FromArgb(a, 118, 188, 240)),
+            (0.45f, Color.FromArgb(Math.Min(255, a + 10), 66, 146, 214)),
+            (1f, Color.FromArgb(Math.Min(255, a + 24), 34, 104, 178))))
             g.FillPath(lg, path);
 
         var state = g.Save();
@@ -428,31 +496,150 @@ public sealed partial class PopupRenderer
 
     private TextPalette GetPalette()
     {
+        var pal = GetRawPalette();
+        // Kullanıcı/global renkleri temanın zeminine uymuyorsa (ör. açık zeminde beyaz yazı)
+        // okunmaz metin yerine temanın okunabilir varsayılanı kullanılır.
+        Color surface = ApproxSurface();
+        Color titleSurface = ApproxTitleSurface() ?? surface;
+        bool lightSurface = Luminance(surface) > 0.5;
+        bool lightTitle = Luminance(titleSurface) > 0.5;
+        Color fallbackMain = lightSurface ? Color.FromArgb(28, 32, 38) : Color.White;
+        Color fallbackSoft = lightSurface ? Color.FromArgb(92, 100, 112) : Color.FromArgb(226, 238, 252);
+        Color fallbackTitle = lightTitle ? Color.FromArgb(28, 32, 38) : Color.White;
+        return pal with
+        {
+            Title = Readable(pal.Title, titleSurface, fallbackTitle),
+            Name = Readable(pal.Name, surface, fallbackMain),
+            Message = Readable(pal.Message, surface, fallbackSoft),
+        };
+    }
+
+    /// <summary>Başlığın çizildiği alan gövdeden farklı renkteyse (şerit/başlık çubuğu) o rengi verir.</summary>
+    private Color? ApproxTitleSurface() => _config.Theme switch
+    {
+        ThemeCatalog.WindowsXp => Color.FromArgb(38, 122, 230),
+        ThemeCatalog.Windows95 => Color.FromArgb(8, 36, 140),
+        ThemeCatalog.Pixel => Color.FromArgb(233, 69, 96),
+        _ when XS is { TitleBar: not XTitleBar.None } => Primary,
+        _ => null,
+    };
+
+    /// <summary>Temanın metin altındaki ortalama zemin rengi (kontrast denetimi için yaklaşık).</summary>
+    private Color ApproxSurface() => _config.Theme switch
+    {
+        ThemeCatalog.WindowsXp => Color.FromArgb(242, 247, 253),
+        ThemeCatalog.Windows10 => Color.FromArgb(249, 250, 252),
+        ThemeCatalog.Windows8 => Color.FromArgb(33, 33, 33),
+        ThemeCatalog.WindowsVista => Color.FromArgb(16, 56, 104),
+        ThemeCatalog.Windows7 => Color.FromArgb(30, 92, 160),
+        ThemeCatalog.GlassAero => Color.FromArgb(34, 48, 66),
+        ThemeCatalog.Windows95 => Color.FromArgb(192, 192, 192),
+        ThemeCatalog.Windows11 => Color.FromArgb(255, 255, 255),
+        ThemeCatalog.Dark => Color.FromArgb(35, 36, 39),
+        ThemeCatalog.Terminal => Color.FromArgb(5, 10, 5),
+        ThemeCatalog.Neon => Color.FromArgb(22, 12, 46),
+        ThemeCatalog.StickyNote => Color.FromArgb(255, 243, 168),
+        ThemeCatalog.Pixel => Color.FromArgb(26, 26, 46),
+        ThemeCatalog.Sunset => Color.FromArgb(190, 80, 160),
+        ThemeCatalog.Minecraft => Color.FromArgb(110, 76, 46),
+        ThemeCatalog.Cs2 => Color.FromArgb(27, 32, 38),
+        ThemeCatalog.Pubg => Color.FromArgb(58, 67, 42),
+        ThemeCatalog.Dota2 => Color.FromArgb(24, 24, 27),
+        ThemeCatalog.Metin2 => Color.FromArgb(50, 32, 18),
+        ThemeCatalog.Fortnite => Color.FromArgb(34, 22, 92),
+        _ when XS != null => ColSecondary(Color.Gray),
+        _ => Mix(Primary, Secondary, 0.6f),
+    };
+
+    private static double Luminance(Color c)
+    {
+        static double Lin(int v)
+        {
+            double s = v / 255.0;
+            return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4);
+        }
+        return 0.2126 * Lin(c.R) + 0.7152 * Lin(c.G) + 0.0722 * Lin(c.B);
+    }
+
+    private static Color Readable(Color text, Color surface, Color fallback)
+    {
+        double l1 = Luminance(text), l2 = Luminance(surface);
+        double ratio = (Math.Max(l1, l2) + 0.05) / (Math.Min(l1, l2) + 0.05);
+        return ratio >= 2.5 ? text : fallback;
+    }
+
+    private TextPalette GetRawPalette()
+    {
         Color text = ParseColor(_config.ColorText, Color.White);
         Color msg = ParseColor(_config.ColorMessage, Color.FromArgb(212, 232, 255));
 
+        if (XS is { } xs) return ExtraPalette(xs);
+
         return _config.Theme switch
         {
-            "Windows XP" => new TextPalette(
+            ThemeCatalog.WindowsXp => new TextPalette(
                 Color.White, Color.FromArgb(16, 46, 96), Color.FromArgb(56, 74, 104),
                 Color.White, Color.White, true),
-            "Windows Vista" => new TextPalette(
+            ThemeCatalog.WindowsVista => new TextPalette(
                 ParseColor(_config.ColorText, Color.White), ParseColor(_config.ColorText, Color.White),
                 ParseColor(_config.ColorMessage, Color.FromArgb(226, 242, 255)),
                 Color.White, Color.White, true),
-            "Windows 7" => new TextPalette(
+            ThemeCatalog.Windows7 => new TextPalette(
                 ParseColor(_config.ColorText, Color.White), ParseColor(_config.ColorText, Color.White),
                 ParseColor(_config.ColorMessage, Color.FromArgb(230, 244, 255)),
                 Color.White, Color.White, true),
-            "Glass Aero" => new TextPalette(
+            ThemeCatalog.GlassAero => new TextPalette(
                 ParseColor(_config.ColorText, Color.White), ParseColor(_config.ColorText, Color.White),
                 ParseColor(_config.ColorMessage, Color.FromArgb(224, 234, 246)),
                 Color.White, Color.White, true),
-            "Windows 8" => new TextPalette(
+            ThemeCatalog.Windows8 => new TextPalette(
                 Mix(Accent, Color.White, 0.35f), ParseColor(_config.ColorText, Color.White),
                 ParseColor(_config.ColorMessage, Color.FromArgb(204, 204, 204)),
                 Color.White, Color.White, false),
-            "Windows 10" => new TextPalette(
+            ThemeCatalog.Windows95 => new TextPalette(
+                ParseColor(_config.ColorText, Color.White), ParseColor(_config.ColorMessage, Color.Black),
+                ParseColor(_config.ColorMessage, Color.Black),
+                Color.Black, Color.Black, false),
+            ThemeCatalog.Windows11 => new TextPalette(
+                text, text, ParseColor(_config.ColorMessage, Color.FromArgb(95, 95, 95)),
+                Color.White, Color.FromArgb(60, 60, 60), false),
+            ThemeCatalog.Dark => new TextPalette(
+                text, text, ParseColor(_config.ColorMessage, Color.FromArgb(168, 174, 181)),
+                Color.White, Color.FromArgb(200, 204, 210), false),
+            ThemeCatalog.Terminal => new TextPalette(
+                text, text, ParseColor(_config.ColorMessage, Color.FromArgb(31, 191, 85)),
+                text, text, false),
+            ThemeCatalog.Neon => new TextPalette(
+                text, text, ParseColor(_config.ColorMessage, Color.FromArgb(201, 184, 255)),
+                Color.White, ParseColor(_config.ColorAccent, Color.Cyan), true),
+            ThemeCatalog.StickyNote => new TextPalette(
+                text, text, ParseColor(_config.ColorMessage, Color.FromArgb(74, 66, 32)),
+                Color.FromArgb(58, 48, 0), Color.FromArgb(90, 74, 0), false),
+            ThemeCatalog.Pixel => new TextPalette(
+                text, text, ParseColor(_config.ColorMessage, Color.FromArgb(200, 214, 229)),
+                Color.FromArgb(26, 26, 46), Color.White, false),
+            ThemeCatalog.Sunset => new TextPalette(
+                text, text, ParseColor(_config.ColorMessage, Color.FromArgb(255, 233, 243)),
+                Color.White, Color.White, true),
+            ThemeCatalog.Minecraft => new TextPalette(
+                text, text, ParseColor(_config.ColorMessage, Color.FromArgb(240, 230, 200)),
+                Color.White, Color.White, true),
+            ThemeCatalog.Cs2 => new TextPalette(
+                text, text, ParseColor(_config.ColorMessage, Color.FromArgb(174, 182, 191)),
+                Color.White, Color.FromArgb(190, 198, 206), false),
+            ThemeCatalog.Pubg => new TextPalette(
+                text, text, ParseColor(_config.ColorMessage, Color.FromArgb(207, 203, 168)),
+                Color.FromArgb(28, 33, 20), Color.FromArgb(244, 241, 224), false),
+            ThemeCatalog.Dota2 => new TextPalette(
+                text, text, ParseColor(_config.ColorMessage, Color.FromArgb(184, 176, 160)),
+                Color.FromArgb(234, 217, 168), ParseColor(_config.ColorAccent, Color.FromArgb(200, 162, 74)), false),
+            ThemeCatalog.Metin2 => new TextPalette(
+                text, text, ParseColor(_config.ColorMessage, Color.FromArgb(217, 201, 160)),
+                Color.FromArgb(243, 226, 184), Color.FromArgb(243, 226, 184), true),
+            ThemeCatalog.Fortnite => new TextPalette(
+                text, text, ParseColor(_config.ColorMessage, Color.FromArgb(220, 230, 255)),
+                Color.FromArgb(14, 12, 52), Color.White, true),
+            ThemeCatalog.Windows10 => new TextPalette(
                 ParseColor(_config.ColorText, Color.FromArgb(28, 32, 38)),
                 ParseColor(_config.ColorText, Color.FromArgb(28, 32, 38)),
                 ParseColor(_config.ColorMessage, Color.FromArgb(92, 100, 112)),

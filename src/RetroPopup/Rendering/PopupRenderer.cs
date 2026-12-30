@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.IO;
@@ -32,9 +32,6 @@ public sealed partial class PopupRenderer
     }
 
     public bool HoverClose { get; set; }
-    public bool HoverButton { get; set; }
-    public bool HoverSnooze { get; set; }
-    public bool HoverSnooze2 { get; set; }
     public bool ShowSnooze { get; set; }
     public string SnoozeText { get; set; } = Strings.Get("SnoozeButtonDefault");
     public string SnoozeText2 { get; set; } = string.Empty;
@@ -55,13 +52,10 @@ public sealed partial class PopupRenderer
         {
             int max = Math.Max(0, Math.Min(Card.Width, Card.Height) / 2);
             int r = Math.Clamp(Scale(_config.Radius), 0, max);
-            return _config.Theme switch
-            {
-                "Windows 8" => Math.Min(r, Scale(3)),
-                "Windows XP" => Math.Min(r, Scale(12)),
-                "Windows 10" => Math.Min(r, Scale(14)),
-                _ => r
-            };
+            int? themeMax = ThemeCatalog.MaxRadius(_config.Theme);
+            if (themeMax.HasValue)
+                r = Math.Min(r, Scale(themeMax.Value));
+            return r;
         }
     }
 
@@ -75,57 +69,6 @@ public sealed partial class PopupRenderer
         }
     }
 
-    private int ActionAreaWidth => Math.Min(Scale(SnoozeCount >= 2 ? 360 : 300), Card.Width - Scale(40));
-
-    private int SnoozeCount => !ShowSnooze ? 0 : string.IsNullOrEmpty(SnoozeText2) ? 1 : 2;
-
-    private int SnoozeButtonWidth => SnoozeCount >= 2
-        ? Scale(92)
-        : Math.Min(Scale(132), (int)(ActionAreaWidth * 0.42f));
-
-    private int SnoozeGap => Scale(6);
-
-    private int SnoozeAreaWidth => SnoozeCount * (SnoozeButtonWidth + SnoozeGap);
-
-    private int ActionButtonWidth
-    {
-        get
-        {
-            int width = SnoozeCount > 0 ? ActionAreaWidth - SnoozeAreaWidth : ActionAreaWidth;
-            return Math.Max(Scale(80), width);
-        }
-    }
-
-    public Rectangle ButtonRect
-    {
-        get
-        {
-            Rectangle card = Card;
-            int h = Scale(34);
-            return new Rectangle(card.X + Scale(20), card.Bottom - Scale(46), ActionButtonWidth, h);
-        }
-    }
-
-    public Rectangle SnoozeRect
-    {
-        get
-        {
-            if (SnoozeCount < 1) return Rectangle.Empty;
-            Rectangle button = ButtonRect;
-            return new Rectangle(button.Right + SnoozeGap, button.Y, SnoozeButtonWidth, button.Height);
-        }
-    }
-
-    public Rectangle SnoozeRect2
-    {
-        get
-        {
-            if (SnoozeCount < 2) return Rectangle.Empty;
-            Rectangle first = SnoozeRect;
-            return new Rectangle(first.Right + SnoozeGap, first.Y, SnoozeButtonWidth, first.Height);
-        }
-    }
-
     private Rectangle AvatarRect(Rectangle card)
     {
         int size = Math.Min(Scale(104), Math.Max(Scale(40), card.Height - Scale(132)));
@@ -136,8 +79,7 @@ public sealed partial class PopupRenderer
     private Color Secondary => ParseColor(_config.ColorSecondary, Color.FromArgb(0, 76, 139));
     private Color Accent => ParseColor(_config.ColorAccent, Color.FromArgb(0, 120, 215));
 
-    public static bool ThemeUsesBlur(string? theme) =>
-        theme == "Glass Aero" || theme == "Windows Vista" || theme == "Windows 7";
+    public static bool ThemeUsesBlur(string? theme) => ThemeCatalog.ThemeUsesBlur(theme);
 
     public static string ResolveImagePath(string? path)
     {
@@ -229,7 +171,18 @@ public sealed partial class PopupRenderer
     {
         int spread = Math.Max(4, Scale(15));
         int offset = Math.Max(1, Scale(3));
-        bool light = _config.Theme == "Windows 10";
+        bool light = _config.Theme is ThemeCatalog.Windows10 or ThemeCatalog.Windows11 or ThemeCatalog.StickyNote;
+
+        if (_config.Theme == ThemeCatalog.Pixel)
+        {
+            // Sert, kaydırılmış piksel gölgesi
+            int off = Math.Max(3, Scale(6));
+            using var hard = new SolidBrush(Color.FromArgb(140, 0, 0, 0));
+            g.FillRectangle(hard, card.X + off, card.Y + off, card.Width, card.Height);
+            return;
+        }
+        if (_config.Theme == ThemeCatalog.Terminal || _config.Theme == ThemeCatalog.Neon) return; // parıltı kenarlıkta çizilir
+
         Color tint = light ? Color.FromArgb(60, 24, 40, 72) : Color.FromArgb(90, 0, 8, 24);
 
         var state = g.Save();
@@ -289,7 +242,9 @@ public sealed partial class PopupRenderer
     {
         Trimming = StringTrimming.EllipsisWord,
         Alignment = StringAlignment.Near,
-        LineAlignment = StringAlignment.Near
+        LineAlignment = StringAlignment.Near,
+        // Yalnızca tam sığan satırlar çizilir; fazlası "..." ile biter (yarım satır kesilmez).
+        FormatFlags = StringFormatFlags.LineLimit
     };
 
     // ===== YARDIMCILAR =====

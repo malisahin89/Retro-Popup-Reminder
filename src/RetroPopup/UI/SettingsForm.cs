@@ -21,12 +21,6 @@ public sealed partial class SettingsForm : Form
     private static readonly Color LineColor = Color.FromArgb(226, 231, 238);
     private static readonly Color AccentColor = Color.FromArgb(0, 120, 212);
 
-    private static readonly string[] ThemeNames =
-    {
-        "Classic MSN", "Windows XP", "Windows Vista", "Windows 7",
-        "Windows 8", "Windows 10", "Glass Aero"
-    };
-
     internal const string SectionGeneral = "general";
     private const string SectionTexts = "texts";
     private const string SectionColors = "colors";

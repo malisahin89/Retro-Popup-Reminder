@@ -95,12 +95,16 @@ internal static class Program
         private readonly int _snoozeMinutes2;
         private readonly Action<int>? _snoozeRequested;
         private readonly Action? _actionInvoked;
+        private readonly ResolvedPopup? _resolved;
+        private readonly Action<PopupActionItem>? _actionRequested;
+        private readonly Action<PopupSnoozeItem>? _snoozeItemRequested;
+
         private int targetY;
         private bool closing;
         private bool _hoverClose;
-        private bool _hoverButton;
-        private bool _hoverSnooze;
-        private bool _hoverSnooze2;
+        private int _hoverActionIndex = -1;
+        private int _hoverSnoozeIndex = -1;
+        private bool _hoverOverflow;
         private bool _blurEnabled;
 
         private const int BaseScreenWidth = 1920;
@@ -129,10 +133,15 @@ internal static class Program
         private int PopupHeight => Math.Max(180, (int)(_config.Height * _scale));
 
         public PopupForm(PopupConfig config, int snoozeMinutes = 0, int snoozeMinutes2 = 0,
-            Action<int>? snoozeRequested = null, Action? actionInvoked = null)
+            Action<int>? snoozeRequested = null, Action? actionInvoked = null, ResolvedPopup? resolved = null,
+            Action<PopupActionItem>? actionRequested = null,
+            Action<PopupSnoozeItem>? snoozeItemRequested = null)
         {
             Icon = AppIcon.Create();
             _config = config;
+            _resolved = resolved;
+            _actionRequested = actionRequested;
+            _snoozeItemRequested = snoozeItemRequested;
             _snoozeMinutes = Math.Max(0, snoozeMinutes);
             // İki erteleme seçeneği aynıysa veya ilk seçenek yoksa ikincisi gösterilmez.
             _snoozeMinutes2 = _snoozeMinutes > 0 && snoozeMinutes2 > 0 && snoozeMinutes2 != _snoozeMinutes
@@ -171,6 +180,8 @@ internal static class Program
                 SnoozeText = SnoozeLabel(_snoozeMinutes),
                 SnoozeText2 = _snoozeMinutes2 > 0 ? SnoozeLabel(_snoozeMinutes2) : string.Empty,
             };
+            if (_resolved != null)
+                _renderer.SetItems(_resolved.Actions, _resolved.Snoozes);
 
             SetLocation(area);
 
@@ -201,54 +212,60 @@ internal static class Program
                 if (GetCloseRect().Contains(e.Location))
                 {
                     CloseAnimated();
+                    return;
                 }
-                else if (GetSnoozeRect().Contains(e.Location))
+
+                foreach (var hit in _renderer.SnoozeHits)
                 {
-                    var callback = _snoozeRequested;
-                    int minutes = _snoozeMinutes;
-                    CloseAnimated();
-                    callback?.Invoke(minutes);
+                    if (!hit.Rect.Contains(e.Location)) continue;
+                    ActivateSnooze(hit);
+                    return;
                 }
-                else if (GetSnoozeRect2().Contains(e.Location))
+
+                foreach (var hit in _renderer.ActionHits)
                 {
-                    var callback = _snoozeRequested;
-                    int minutes = _snoozeMinutes2;
-                    CloseAnimated();
-                    callback?.Invoke(minutes);
+                    if (!hit.Rect.Contains(e.Location)) continue;
+                    ActivateAction(hit.Action, hit.ActionIndex);
+                    return;
                 }
-                else if (GetButtonRect().Contains(e.Location))
+
+                var overflow = _renderer.OverflowHit;
+                if (overflow != null && overflow.Rect.Contains(e.Location))
                 {
-                    var callback = _actionInvoked;
-                    CloseAnimated();
-                    callback?.Invoke();
+                    ShowOverflowMenu(overflow, e.Location);
                 }
             };
 
             MouseMove += (_, e) =>
             {
                 bool newHoverClose = GetCloseRect().Contains(e.Location);
-                bool newHoverButton = GetButtonRect().Contains(e.Location);
-                bool newHoverSnooze = GetSnoozeRect().Contains(e.Location);
-                bool newHoverSnooze2 = GetSnoozeRect2().Contains(e.Location);
-                if (_hoverClose != newHoverClose || _hoverButton != newHoverButton ||
-                    _hoverSnooze != newHoverSnooze || _hoverSnooze2 != newHoverSnooze2)
+                int newHoverAction = -1;
+                foreach (var hit in _renderer.ActionHits)
+                    if (hit.Rect.Contains(e.Location)) { newHoverAction = hit.ActionIndex; break; }
+                int newHoverSnooze = -1;
+                foreach (var hit in _renderer.SnoozeHits)
+                    if (hit.Rect.Contains(e.Location)) { newHoverSnooze = hit.SnoozeIndex; break; }
+                var overflow = _renderer.OverflowHit;
+                bool newHoverOverflow = overflow != null && overflow.Rect.Contains(e.Location);
+                if (_hoverClose != newHoverClose || _hoverActionIndex != newHoverAction ||
+                    _hoverSnoozeIndex != newHoverSnooze || _hoverOverflow != newHoverOverflow)
                 {
                     _hoverClose = newHoverClose;
-                    _hoverButton = newHoverButton;
-                    _hoverSnooze = newHoverSnooze;
-                    _hoverSnooze2 = newHoverSnooze2;
+                    _hoverActionIndex = newHoverAction;
+                    _hoverSnoozeIndex = newHoverSnooze;
+                    _hoverOverflow = newHoverOverflow;
                     RenderFrame();
                 }
             };
 
             MouseLeave += (_, _) =>
             {
-                if (_hoverClose || _hoverButton || _hoverSnooze || _hoverSnooze2)
+                if (_hoverClose || _hoverActionIndex >= 0 || _hoverSnoozeIndex >= 0 || _hoverOverflow)
                 {
                     _hoverClose = false;
-                    _hoverButton = false;
-                    _hoverSnooze = false;
-                    _hoverSnooze2 = false;
+                    _hoverActionIndex = -1;
+                    _hoverSnoozeIndex = -1;
+                    _hoverOverflow = false;
                     RenderFrame();
                 }
             };
@@ -444,9 +461,9 @@ internal static class Program
             EnsureSurface();
 
             _renderer.HoverClose = _hoverClose;
-            _renderer.HoverButton = _hoverButton;
-            _renderer.HoverSnooze = _hoverSnooze;
-            _renderer.HoverSnooze2 = _hoverSnooze2;
+            _renderer.HoverActionIndex = _hoverActionIndex;
+            _renderer.HoverSnoozeIndex = _hoverSnoozeIndex;
+            _renderer.HoverOverflow = _hoverOverflow;
             _renderer.BlurEnabled = _blurEnabled;
 
             Bitmap canvas = _canvas!;
@@ -567,12 +584,60 @@ internal static class Program
         private int Scale(int baseValue) => (int)Math.Round(baseValue * _scale);
 
         private Rectangle GetCloseRect() => _renderer.CloseRect;
-        private Rectangle GetButtonRect() => _renderer.ButtonRect;
-        private Rectangle GetSnoozeRect() => _renderer.SnoozeRect;
-        private Rectangle GetSnoozeRect2() => _renderer.SnoozeRect2;
+
+        private void ActivateSnooze(PopupSnoozeHit hit)
+        {
+            if (_resolved != null)
+            {
+                var itemCallback = _snoozeItemRequested;
+                CloseAnimated();
+                itemCallback?.Invoke(hit.Snooze);
+                return;
+            }
+
+            var callback = _snoozeRequested;
+            int minutes = hit.SnoozeIndex == 0 ? _snoozeMinutes : _snoozeMinutes2;
+            if (minutes <= 0) return;
+            CloseAnimated();
+            callback?.Invoke(minutes);
+        }
+
+        private void ActivateAction(PopupActionItem action, int index)
+        {
+            if (_resolved != null)
+            {
+                var itemCallback = _actionRequested;
+                CloseAnimated();
+                itemCallback?.Invoke(action);
+                return;
+            }
+
+            var callback = _actionInvoked;
+            CloseAnimated();
+            callback?.Invoke();
+        }
+
+        private void ShowOverflowMenu(PopupOverflowHit overflow, Point location)
+        {
+            var menu = new ContextMenuStrip();
+            foreach (int index in overflow.HiddenActionIndices)
+            {
+                if (index < 0 || index >= _renderer.ActionItems.Count) continue;
+                var action = _renderer.ActionItems[index];
+                var item = new ToolStripMenuItem(action.Label);
+                int captured = index;
+                item.Click += (_, _) => ActivateAction(action, captured);
+                menu.Items.Add(item);
+            }
+            if (menu.Items.Count == 0) { menu.Dispose(); return; }
+            menu.Closed += (_, _) => BeginInvoke(new Action(menu.Dispose));
+            menu.Show(this, location);
+        }
 
         private static string SnoozeLabel(int minutes) =>
             minutes >= 60 && minutes % 60 == 0 ? Strings.Get("SnoozeHour", minutes / 60) : Strings.Get("SnoozeMinute", minutes);
+
+        public void Dismiss() => CloseAnimated();
 
         private void CloseAnimated()
         {

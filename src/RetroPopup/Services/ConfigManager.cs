@@ -37,7 +37,8 @@ public static class ConfigManager
                 var legacy = JsonSerializer.Deserialize<PopupConfig>(legacyJson, Options);
                 if (legacy != null)
                 {
-                    Save(legacy);
+                    ThemeCatalog.NormalizeConfig(legacy);
+                    try { Save(legacy); } catch { }
                     return legacy;
                 }
             }
@@ -50,7 +51,8 @@ public static class ConfigManager
         if (!System.IO.File.Exists(ConfigPath))
         {
             var defaults = new PopupConfig();
-            Save(defaults);
+            try { Save(defaults); }
+            catch { /* Yazılamayan klasör açılışı engellemesin; varsayılanlarla devam edilir. */ }
             return defaults;
         }
 
@@ -58,7 +60,9 @@ public static class ConfigManager
         {
             var json = System.IO.File.ReadAllText(ConfigPath);
             var config = JsonSerializer.Deserialize<PopupConfig>(json, Options);
-            return config ?? new PopupConfig();
+            if (config == null) return new PopupConfig();
+            ThemeCatalog.NormalizeConfig(config);
+            return config;
         }
         catch
         {
@@ -91,7 +95,11 @@ public static class ConfigManager
         try
         {
             if (!System.IO.File.Exists(path)) return;
-            System.IO.File.Copy(path, path + ".bozuk", true);
+            // Önceki bir yedeği ezmemek için doluysa zaman damgalı ad kullan.
+            string backup = path + ".bozuk";
+            if (System.IO.File.Exists(backup))
+                backup = $"{path}.bozuk-{DateTime.Now:yyyyMMddHHmmss}";
+            System.IO.File.Copy(path, backup, true);
         }
         catch
         {
