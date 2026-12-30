@@ -11,8 +11,8 @@ No .NET runtime installation is required. Source code and documentation live on 
 
 | File | Size | MD5 |
 |------|------|-----|
-| `RetroPopup.zip` | 66.691.065 bytes | `499F71E757DAF55E9DED7B0A20115B85` |
-| `RetroPopup.exe` (inside zip) | 163.483.366 bytes | `9F8706B96E9813BDC54D93655493CBC6` |
+| `RetroPopup.zip` | 66.640.775 bytes | `F7EED377E36CAED9E3892E2393EEF772` |
+| `RetroPopup.exe` (inside zip) | 163.909.350 bytes | `87810883A4A744E3E7BDA987E4073F19` |
 
 Verify on Windows PowerShell:
 
