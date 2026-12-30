@@ -489,7 +489,7 @@ public sealed partial class PopupRenderer
                 Color green = effectiveAccent ?? Primary;
                 if (hover) using (var br = new SolidBrush(Color.FromArgb(70, green))) g.FillRectangle(br, b);
                 using (var pen = new Pen(green, 1f)) g.DrawRectangle(pen, b.X, b.Y, b.Width - 1, b.Height - 1);
-                DrawButtonText(g, b, pal, false, "[ " + text + " ]", icon);
+                DrawButtonText(g, b, pal, false, text, icon);
                 return true;
             }
             case ThemeCatalog.Neon:

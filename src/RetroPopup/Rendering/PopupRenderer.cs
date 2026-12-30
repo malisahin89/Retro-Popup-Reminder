@@ -146,7 +146,7 @@ public sealed partial class PopupRenderer
 
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-        g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+        g.TextRenderingHint = TextHint;
         g.InterpolationMode = InterpolationMode.HighQualityBicubic;
 
         Rectangle card = Card;

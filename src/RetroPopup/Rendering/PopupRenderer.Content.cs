@@ -65,7 +65,8 @@ public sealed partial class PopupRenderer
         var titleRect = new RectangleF(
             card.X + Scale(66), card.Y + Scale(12),
             Math.Max(Scale(40), close.X - (card.X + Scale(66)) - Scale(6)), Scale(30));
-        using (Font titleFont = new(titleFamily, ScaleFont(_config.FontSizeTitle), FontStyle.Bold))
+        float titleSize = FitLineSize(g, _config.Title, titleFamily, ScaleFont(_config.FontSizeTitle), titleRect.Width);
+        using (Font titleFont = new(titleFamily, titleSize, FontStyle.Bold))
         using (StringFormat sf = SingleLine())
             DrawText(g, _config.Title, titleFont, pal.Title, titleRect, sf, pal.Shadow);
 
@@ -128,7 +129,7 @@ public sealed partial class PopupRenderer
             msgSize = ScaleFont(_config.FontSizeMessage);
         }
 
-        using (Font nameFont = new(bodyFamily, nameSize, FontStyle.Bold))
+        using (Font nameFont = new(bodyFamily, FitLineSize(g, _config.Name, bodyFamily, nameSize, nameRect.Width), FontStyle.Bold))
         using (StringFormat nameFmt = SingleLine())
         using (StringFormat msgFmt = Wrapped())
         using (Font msgFont = FitMessageFont(g, _config.Message, bodyFamily, msgSize, msgRect, msgFmt))

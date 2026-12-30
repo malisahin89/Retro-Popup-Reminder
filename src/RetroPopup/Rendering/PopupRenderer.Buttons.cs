@@ -241,10 +241,7 @@ public sealed partial class PopupRenderer
 
     private void DrawButtonText(Graphics g, Rectangle b, TextPalette pal, bool shadow, string text, string? icon = null)
     {
-        string family = ThemeFontFamily() ?? (_config.Theme is ThemeCatalog.WindowsXp or ThemeCatalog.ClassicMsn
-            ? PickFont("Tahoma", "Segoe UI")
-            : PickFont("Segoe UI Semibold", "Segoe UI"));
-        using Font font = new(family, ScaleFont(_config.FontSizeButton), FontStyle.Bold);
+        using Font font = new(ButtonFontFamily, ButtonFontSize, FontStyle.Bold);
         using var sf = new StringFormat
         {
             Alignment = StringAlignment.Center,
@@ -258,7 +255,7 @@ public sealed partial class PopupRenderer
             DrawActionIcon(g, new Rectangle(b.X + Scale(10), b.Y, Scale(14), b.Height), icon!, pal.Button);
             textRect = new RectangleF(b.X + Scale(26), b.Y, Math.Max(Scale(8), b.Width - Scale(32)), b.Height);
         }
-        DrawText(g, text ?? string.Empty, font, pal.Button, textRect, sf, shadow);
+        DrawText(g, ButtonCaption(text), font, pal.Button, textRect, sf, shadow);
     }
 
     private void DrawActionIcon(Graphics g, Rectangle r, string icon, Color color)

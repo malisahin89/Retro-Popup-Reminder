@@ -33,6 +33,8 @@ public sealed partial class PopupRenderer
         public List<PopupActionHit> Actions { get; } = new();
         public List<PopupSnoozeHit> Snoozes { get; } = new();
         public PopupOverflowHit? Overflow { get; set; }
+        /// <summary>Tüm düğmelerde ortak kullanılan yazı boyutu.</summary>
+        public float FontSize { get; set; }
     }
 
     private List<PopupActionItem> GetEffectiveActions()
@@ -63,30 +65,19 @@ public sealed partial class PopupRenderer
         return list;
     }
 
-    private Font ButtonLayoutFont(string family) =>
-        new(family, ScaleFont(_config.FontSizeButton), FontStyle.Bold);
-
     private string ButtonFontFamily =>
         ThemeFontFamily() ?? (_config.Theme is ThemeCatalog.WindowsXp or ThemeCatalog.ClassicMsn
             ? PickFont("Tahoma", "Segoe UI")
             : PickFont("Segoe UI Semibold", "Segoe UI"));
 
-    private int MeasureButtonWidth(string? label)
-    {
-        using var font = ButtonLayoutFont(ButtonFontFamily);
-        Size size = TextRenderer.MeasureText(label ?? string.Empty, font);
-        int min = Scale(72);
-        int max = Scale(210);
-        return Math.Clamp(size.Width + Scale(30), min, max);
-    }
+    /// <summary>Temanın düğmede gerçekte çizdiği metin; ölçüm de çizim de bunu kullanır.</summary>
+    private string ButtonCaption(string? label) =>
+        _config.Theme == ThemeCatalog.Terminal ? "[ " + label + " ]" : label ?? string.Empty;
 
-    private int MeasureOverflowWidth(int hiddenCount)
-    {
-        string label = Strings.Get("Action_OverflowMore", hiddenCount);
-        using var font = ButtonLayoutFont(ButtonFontFamily);
-        Size size = TextRenderer.MeasureText(label, font);
-        return Math.Clamp(size.Width + Scale(24), Scale(64), Scale(140));
-    }
+    /// <summary>Metnin iki yanında düğmenin kendisine ayrılan pay (bkz. DrawButtonText).</summary>
+    private int ButtonChrome(string? icon) => Scale(string.IsNullOrWhiteSpace(icon) ? 18 : 34);
+
+    internal float ButtonFontSize => ComputeLayout().FontSize;
 
     public IReadOnlyList<PopupActionHit> ActionHits => ComputeLayout().Actions;
     public IReadOnlyList<PopupSnoozeHit> SnoozeHits => ComputeLayout().Snoozes;
@@ -111,31 +102,15 @@ public sealed partial class PopupRenderer
             widths[i] += each + (i < rem ? 1 : 0);
     }
 
-    private static void StretchByNatural(List<int> widths, IReadOnlyList<int> natural, int extra, int minWidth)
+    /// <summary>Toplamı bütçeyi aşan genişlikleri, alt sınırın üstündeki paylarıyla orantılı daraltır.</summary>
+    private static void ShrinkToBudget(List<int> widths, int budget, int minWidth)
     {
-        if (extra <= 0 || widths.Count == 0) return;
-        int totalSlack = 0;
+        int excess = widths.Sum() - budget;
+        int slack = widths.Sum(w => w - minWidth);
+        if (excess <= 0 || slack <= 0) return;
+        double keep = Math.Max(0, slack - excess) / (double)slack;
         for (int i = 0; i < widths.Count; i++)
-            totalSlack += Math.Max(0, natural[i] - minWidth);
-        if (totalSlack <= 0)
-        {
-            StretchEven(widths, extra);
-            return;
-        }
-
-        int used = 0;
-        for (int i = 0; i < widths.Count; i++)
-        {
-            int slack = Math.Max(0, natural[i] - minWidth);
-            if (slack == 0) continue;
-            int add = i == widths.Count - 1
-                ? extra - used
-                : (int)Math.Floor(extra * (double)slack / totalSlack);
-            add = Math.Clamp(add, 0, Math.Max(0, natural[i] - widths[i]));
-            widths[i] += add;
-            used += add;
-        }
-        if (used < extra) widths[^1] += extra - used;
+            widths[i] = minWidth + (int)Math.Floor((widths[i] - minWidth) * keep);
     }
 
     // Fare hareketi başına birkaç kez istenen düzen; girdiler değişmedikçe yeniden hesaplanmaz.
@@ -148,7 +123,7 @@ public sealed partial class PopupRenderer
         sb.Append(UseExplicitItems).Append('|').Append(ShowSnooze).Append('|').Append(_size.Width).Append('x').Append(_size.Height)
           .Append('|').Append(_scale).Append('|').Append(_config.Theme).Append('|').Append(_config.FontSizeButton)
           .Append('|').Append(_config.ButtonText).Append('|').Append(SnoozeText).Append('|').Append(SnoozeText2);
-        foreach (var a in ActionItems) sb.Append('|').Append((int)a.Kind).Append(':').Append(a.Label);
+        foreach (var a in ActionItems) sb.Append('|').Append((int)a.Kind).Append(':').Append(a.Label).Append(':').Append(a.Icon);
         sb.Append('#');
         foreach (var s in SnoozeItems) sb.Append('|').Append(s.Seconds).Append(':').Append(s.Label);
         return sb.ToString();
@@ -163,282 +138,111 @@ public sealed partial class PopupRenderer
         return _layoutCache;
     }
 
+    // Önce yazı küçültülür; en küçük boyutta da sığmayan aksiyonlar "+N" menüsüne gider.
     private ButtonLayout ComputeLayoutUncached()
     {
-        var layout = new ButtonLayout();
+        float size = ScaleFont(_config.FontSizeButton);
+        var layout = new ButtonLayout { FontSize = size };
         var actions = GetEffectiveActions();
         var snoozes = GetEffectiveSnoozes();
         Rectangle row = ActionRowBounds();
         int avail = row.Width;
-        int limit = row.Right;
-        if (avail <= 0) return layout;
+        int count = actions.Count + snoozes.Count;
+        if (avail <= 0 || count == 0) return layout;
 
         int gap = Math.Max(0, Scale(6));
         int minW = Math.Clamp(Scale(72), 1, avail);
-        int actionCount = actions.Count;
-        int snoozeCount = snoozes.Count;
-        if (actionCount + snoozeCount == 0) return layout;
 
-        var actionNat = actions.Select(a => Math.Max(1, MeasureButtonWidth(a.Label))).ToList();
-        var snoozeNat = snoozes.Select(s => Math.Max(1, MeasureButtonWidth(s.Label))).ToList();
-        int gapTotal = gap * Math.Max(0, actionCount + snoozeCount - 1);
-        int totalNat = actionNat.Sum() + snoozeNat.Sum() + gapTotal;
+        using var surface = new Bitmap(1, 1);
+        using var g = Graphics.FromImage(surface);
+        g.TextRenderingHint = TextHint;
 
-        var actionWidths = new List<int>();
-        var snoozeWidths = new List<int>();
+        int Need(string? label, string? icon, float fontSize) =>
+            Math.Clamp(MeasureLine(g, ButtonCaption(label), ButtonFontFamily, fontSize) + ButtonChrome(icon), minW, avail);
+
+        float floor = MinFitSize(size);
+        List<int> actionNeed;
+        List<int> snoozeNeed;
+        while (true)
+        {
+            actionNeed = actions.Select(a => Need(a.Label, a.Icon, size)).ToList();
+            snoozeNeed = snoozes.Select(s => Need(s.Label, null, size)).ToList();
+            if (size <= floor || actionNeed.Sum() + snoozeNeed.Sum() + gap * (count - 1) <= avail) break;
+            size = Math.Max(floor, size - 0.5f);
+        }
+        layout.FontSize = size;
+
+        int OverflowWidth(int hidden) => Math.Min(avail,
+            Math.Max(Scale(64), MeasureLine(g, ButtonCaption(Strings.Get("Action_OverflowMore", hidden)),
+                ButtonFontFamily, size) + ButtonChrome(null)));
+
+        var actionWidths = actionNeed;
+        var snoozeWidths = snoozeNeed;
         int overflowWidth = 0;
-        var hiddenIndices = new List<int>();
 
-        if (totalNat <= avail)
+        if (actionNeed.Sum() + snoozeNeed.Sum() + gap * (count - 1) > avail)
         {
-            var widths = actionNat.Concat(snoozeNat).ToList();
-            StretchEven(widths, avail - totalNat);
-            actionWidths.AddRange(widths.Take(actionCount));
-            snoozeWidths.AddRange(widths.Skip(actionCount));
-        }
-        else if (minW * (actionCount + snoozeCount) + gapTotal <= avail)
-        {
-            var widths = Enumerable.Repeat(minW, actionCount + snoozeCount).ToList();
-            StretchByNatural(widths, actionNat.Concat(snoozeNat).ToList(), avail - (minW * (actionCount + snoozeCount) + gapTotal), minW);
-            actionWidths.AddRange(widths.Take(actionCount));
-            snoozeWidths.AddRange(widths.Skip(actionCount));
-        }
-        else
-        {
-            int snoozeCap = Math.Max(minW, Scale(110));
-            var overSnooze = snoozeNat.Select(w => Math.Clamp(w, minW, snoozeCap)).ToList();
-
-            int chosenK = -1;
-            int chosenSn = 0;
-            int chosenOverflow = 0;
-            for (int sn = snoozeCount; sn >= 0 && chosenK < 0; sn--)
+            // Ertelemenin menüsü yok: aksiyonlara en az yeri bırakıp ertelemeleri daraltırız.
+            int reserve = actions.Count switch
             {
-                if (actionCount == 0 && sn == 0) continue;
-                int snWidth = 0;
-                for (int i = 0; i < sn; i++) snWidth += overSnooze[i];
-                for (int k = actionCount; k >= 0; k--)
-                {
-                    int hidden = actionCount - k;
-                    int ovW = hidden > 0 ? MeasureOverflowWidth(hidden) : 0;
-                    int itemCount = k + (hidden > 0 ? 1 : 0) + sn;
-                    if (itemCount == 0) continue;
-                    int needed = k * minW + ovW + snWidth + gap * Math.Max(0, itemCount - 1);
-                    if (needed <= avail)
-                    {
-                        chosenK = k;
-                        chosenSn = sn;
-                        chosenOverflow = ovW;
-                        break;
-                    }
-                }
+                0 => 0,
+                1 => minW,
+                _ => minW + gap + OverflowWidth(actions.Count - 1),
+            };
+            int sn = snoozes.Count;
+            // Ertelemelerin kendi aralarındaki ve aksiyonlardan ayıran boşluklar.
+            int SnoozeGaps() => gap * Math.Max(0, sn - (actions.Count == 0 ? 1 : 0));
+            while (sn > 0 && reserve + sn * minW + SnoozeGaps() > avail) sn--;
+            snoozeWidths = snoozeNeed.Take(sn).ToList();
+            ShrinkToBudget(snoozeWidths, avail - reserve - SnoozeGaps(), minW);
+
+            int room = avail - snoozeWidths.Sum() - SnoozeGaps();
+
+            int visible = actions.Count;
+            for (; visible > 0; visible--)
+            {
+                int hidden = actions.Count - visible;
+                int needed = actionNeed.Take(visible).Sum() + gap * (visible - 1)
+                    + (hidden > 0 ? gap + OverflowWidth(hidden) : 0);
+                if (needed <= room) break;
             }
 
-            if (chosenK < 0)
+            actionWidths = actionNeed.Take(visible).ToList();
+            if (visible == 0 && actions.Count > 0)
             {
-                // Extremely narrow container: single item fills the available row.
-                if (actionCount > 0)
-                {
-                    chosenK = 0;
-                    chosenSn = 0;
-                    chosenOverflow = Math.Max(1, avail);
-                }
-                else
-                {
-                    chosenK = 0;
-                    chosenSn = 1;
-                    chosenOverflow = 0;
-                }
+                // İlk aksiyon tek başına bile sığmıyorsa menüye gizlemek yerine kırpılarak gösterilir.
+                int first = actions.Count == 1 ? room : room - gap - OverflowWidth(actions.Count - 1);
+                if (first >= minW) actionWidths.Add(first);
             }
 
-            int hiddenCount = actionCount - chosenK;
+            int hiddenCount = actions.Count - actionWidths.Count;
             if (hiddenCount > 0)
-                hiddenIndices = Enumerable.Range(chosenK, hiddenCount).ToList();
-
-            if (actionCount > 0 && chosenK == 0 && hiddenCount > 0)
-                overflowWidth = Math.Min(Math.Max(1, MeasureOverflowWidth(hiddenCount)), avail);
-            else
-                overflowWidth = chosenOverflow;
-
-            if (chosenK > 0)
-            {
-                actionWidths = Enumerable.Repeat(minW, chosenK).ToList();
-                int fixedWidths = overflowWidth + (chosenSn > 0 ? overSnooze.Take(chosenSn).Sum() : 0);
-                int itemCount = chosenK + (overflowWidth > 0 ? 1 : 0) + chosenSn;
-                int fixedTotal = fixedWidths + gap * Math.Max(0, itemCount - 1) + chosenK * minW;
-                int extra = Math.Max(0, avail - fixedTotal);
-                StretchByNatural(actionWidths, actionNat, extra, minW);
-            }
-            else if (overflowWidth > 0)
-            {
-                int snWidth = chosenSn > 0 ? overSnooze.Take(chosenSn).Sum() : 0;
-                int itemCount = 1 + chosenSn;
-                int used = overflowWidth + snWidth + gap * Math.Max(0, itemCount - 1);
-                overflowWidth = Math.Max(1, Math.Min(avail, overflowWidth + Math.Max(0, avail - used)));
-            }
-
-            if (chosenSn > 0)
-            {
-                snoozeWidths = overSnooze.Take(chosenSn).ToList();
-                if (chosenK == 0 && overflowWidth == 0)
-                {
-                    // Only snooze buttons: distribute the whole row among them.
-                    int used = snoozeWidths.Sum() + gap * Math.Max(0, snoozeWidths.Count - 1);
-                    int extra = Math.Max(0, avail - used);
-                    if (extra > 0)
-                    {
-                        int each = extra / snoozeWidths.Count;
-                        int rem = extra % snoozeWidths.Count;
-                        for (int i = 0; i < snoozeWidths.Count; i++)
-                            snoozeWidths[i] += each + (i < rem ? 1 : 0);
-                    }
-                }
-            }
-
-            // Normalize the planned widths so the sum plus gaps never exceeds the row.
-            NormalizePlannedWidths(actionWidths, snoozeWidths, ref overflowWidth, hiddenIndices.Count, gap, avail);
+                overflowWidth = actionWidths.Count == 0 ? room : OverflowWidth(hiddenCount);
         }
+
+        int items = actionWidths.Count + snoozeWidths.Count + (overflowWidth > 0 ? 1 : 0);
+        int extra = avail - actionWidths.Sum() - snoozeWidths.Sum() - overflowWidth - gap * Math.Max(0, items - 1);
+        var stretched = actionWidths.Concat(snoozeWidths).ToList();
+        StretchEven(stretched, extra);
 
         int cursor = row.X;
-        for (int i = 0; i < actionWidths.Count && i < actions.Count; i++)
+        Rectangle Next(int width)
         {
-            int maxWidth = limit - cursor;
-            if (maxWidth <= 0) break;
-            int width = Math.Min(Math.Max(1, actionWidths[i]), maxWidth);
-            if (width <= 0) break;
-            var rect = new Rectangle(cursor, row.Y, width, row.Height);
-            layout.Actions.Add(new PopupActionHit(rect, i, actions[i]));
-            cursor += width + gap;
+            var rect = new Rectangle(cursor, row.Y, Math.Max(1, Math.Min(width, row.Right - cursor)), row.Height);
+            cursor = rect.Right + gap;
+            return rect;
         }
 
-        if (hiddenIndices.Count > 0 && overflowWidth > 0)
-        {
-            int maxWidth = limit - cursor;
-            if (maxWidth > 0)
-            {
-                int width = Math.Min(Math.Max(1, overflowWidth), maxWidth);
-                if (width > 0)
-                {
-                    var rect = new Rectangle(cursor, row.Y, width, row.Height);
-                    layout.Overflow = new PopupOverflowHit(rect, hiddenIndices);
-                    cursor += width + gap;
-                }
-            }
-        }
+        for (int i = 0; i < actionWidths.Count; i++)
+            layout.Actions.Add(new PopupActionHit(Next(stretched[i]), i, actions[i]));
 
-        for (int i = 0; i < snoozeWidths.Count && i < snoozes.Count; i++)
-        {
-            int maxWidth = limit - cursor;
-            if (maxWidth <= 0) break;
-            int width = Math.Min(Math.Max(1, snoozeWidths[i]), maxWidth);
-            if (width <= 0) break;
-            var rect = new Rectangle(cursor, row.Y, width, row.Height);
-            layout.Snoozes.Add(new PopupSnoozeHit(rect, i, snoozes[i]));
-            cursor += width + gap;
-        }
+        if (overflowWidth > 0)
+            layout.Overflow = new PopupOverflowHit(Next(overflowWidth),
+                Enumerable.Range(actionWidths.Count, actions.Count - actionWidths.Count).ToList());
+
+        for (int i = 0; i < snoozeWidths.Count; i++)
+            layout.Snoozes.Add(new PopupSnoozeHit(Next(stretched[actionWidths.Count + i]), i, snoozes[i]));
 
         return layout;
-    }
-
-    /// <summary>
-    /// Plandaki genişlikler satıra sığmıyorsa veya negatif/0 ise güvenli biçimde düzeltir.
-    /// Tüm genişlikler en az 1 piksel kalır ve toplam + boşluklar satır genişliğini aşmaz.
-    /// </summary>
-    private static void NormalizePlannedWidths(List<int> actionWidths,
-        List<int> snoozeWidths, ref int overflowWidth, int hiddenCount, int gap, int avail)
-    {
-        int itemCount = actionWidths.Count + snoozeWidths.Count + (hiddenCount > 0 && overflowWidth > 0 ? 1 : 0);
-        if (itemCount <= 0) return;
-
-        int reservedGaps = gap * Math.Max(0, itemCount - 1);
-        int widthsTotal = actionWidths.Sum() + snoozeWidths.Sum() + (hiddenCount > 0 && overflowWidth > 0 ? overflowWidth : 0);
-        int excess = widthsTotal + reservedGaps - avail;
-        if (excess <= 0) return;
-
-        // Önce sığdırılamayan öğeleri sondan çıkar, sonra kalanları kısalt.
-        while (excess > 0 && itemCount > 1)
-        {
-            bool removed = false;
-            if (snoozeWidths.Count > 0)
-            {
-                int w = snoozeWidths[^1];
-                snoozeWidths.RemoveAt(snoozeWidths.Count - 1);
-                excess -= w + gap;
-                itemCount--;
-                removed = true;
-            }
-            else if (hiddenCount > 0 && overflowWidth > 0 && actionWidths.Count > 0)
-            {
-                // Aksiyon görünürlüğünü korumak için taşma düğmesini kaldır.
-                excess -= overflowWidth + gap;
-                overflowWidth = 0;
-                itemCount--;
-                removed = true;
-            }
-            else if (hiddenCount > 0 && overflowWidth > 0)
-            {
-                excess -= overflowWidth;
-                overflowWidth = 0;
-                itemCount--;
-                removed = true;
-            }
-            else if (actionWidths.Count > 1)
-            {
-                excess -= actionWidths[^1] + gap;
-                actionWidths.RemoveAt(actionWidths.Count - 1);
-                itemCount--;
-                removed = true;
-            }
-            if (!removed) break;
-        }
-
-        // Kalan tek/az öğeyi satıra sığacak şekilde kısalt.
-        if (excess > 0)
-        {
-            int remainingAvail = Math.Max(1, avail - gap * Math.Max(0, itemCount - 1));
-            if (actionWidths.Count > 0)
-            {
-                int total = actionWidths.Sum() + snoozeWidths.Sum() + overflowWidth;
-                if (total > remainingAvail)
-                {
-                    int over = total - remainingAvail;
-                    for (int i = actionWidths.Count - 1; i >= 0 && over > 0; i--)
-                    {
-                        int cut = Math.Min(over, Math.Max(0, actionWidths[i] - 1));
-                        actionWidths[i] -= cut;
-                        over -= cut;
-                    }
-                    for (int i = snoozeWidths.Count - 1; i >= 0 && over > 0; i--)
-                    {
-                        int cut = Math.Min(over, Math.Max(0, snoozeWidths[i] - 1));
-                        snoozeWidths[i] -= cut;
-                        over -= cut;
-                    }
-                    if (overflowWidth > 0 && over > 0)
-                    {
-                        int cut = Math.Min(over, Math.Max(0, overflowWidth - 1));
-                        overflowWidth -= cut;
-                        over -= cut;
-                    }
-                }
-            }
-            else if (snoozeWidths.Count > 0)
-            {
-                int total = snoozeWidths.Sum();
-                if (total > remainingAvail)
-                {
-                    int over = total - remainingAvail;
-                    for (int i = snoozeWidths.Count - 1; i >= 0 && over > 0; i--)
-                    {
-                        int cut = Math.Min(over, Math.Max(0, snoozeWidths[i] - 1));
-                        snoozeWidths[i] -= cut;
-                        over -= cut;
-                    }
-                }
-            }
-            else if (overflowWidth > remainingAvail)
-            {
-                overflowWidth = remainingAvail;
-            }
-        }
     }
 }
