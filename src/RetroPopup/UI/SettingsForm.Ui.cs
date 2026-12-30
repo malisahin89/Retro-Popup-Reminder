@@ -8,6 +8,10 @@ public sealed partial class SettingsForm
 {
     // ===== KÜÇÜK YARDIMCILAR =====
 
+    // Ortak yazı tipleri: her kontrol için yeni GDI nesnesi üretmek (ve dil değişiminde sızdırmak) yerine paylaşılır.
+    private static readonly Font UiFontBody = new("Segoe UI", 9.5f);
+    private static readonly Font UiFontSmall = new("Segoe UI", 9f);
+
     private sealed class ScrollSectionPanel : Panel
     {
         public ScrollSectionPanel()
@@ -50,7 +54,7 @@ public sealed partial class SettingsForm
             TextAlign = ContentAlignment.MiddleLeft,
             ForeColor = InkColor,
             BackColor = Color.White,
-            Font = new Font("Segoe UI", 9.5f),
+            Font = UiFontBody,
             Margin = new Padding(0, 0, 10, 0),
         };
         layout.Controls.Add(caption, 0, row);
@@ -147,7 +151,7 @@ public sealed partial class SettingsForm
         return new TextBox
         {
             Anchor = AnchorStyles.Left | AnchorStyles.Right,
-            Font = new Font("Segoe UI", 9.5f),
+            Font = UiFontBody,
             BorderStyle = BorderStyle.FixedSingle,
         };
     }
@@ -158,7 +162,7 @@ public sealed partial class SettingsForm
         {
             Anchor = AnchorStyles.Left | AnchorStyles.Right,
             DropDownStyle = ComboBoxStyle.DropDownList,
-            Font = new Font("Segoe UI", 9.5f),
+            Font = UiFontBody,
         };
         combo.Items.AddRange(items);
         return combo;
@@ -174,7 +178,7 @@ public sealed partial class SettingsForm
             DecimalPlaces = decimals,
             Width = 140,
             Anchor = AnchorStyles.Left,
-            Font = new Font("Segoe UI", 9.5f),
+            Font = UiFontBody,
             BorderStyle = BorderStyle.FixedSingle,
             TextAlign = HorizontalAlignment.Left,
         };
@@ -187,7 +191,7 @@ public sealed partial class SettingsForm
             Text = text,
             AutoSize = true,
             Anchor = AnchorStyles.Left,
-            Font = new Font("Segoe UI", 9.5f),
+            Font = UiFontBody,
             ForeColor = InkColor,
         };
     }
@@ -210,7 +214,7 @@ public sealed partial class SettingsForm
             HoverFillColor = Color.FromArgb(238, 243, 250),
             BorderColor = LineColor,
             TextColor = InkColor,
-            Font = new Font("Segoe UI", 9f),
+            Font = UiFontSmall,
         };
     }
 

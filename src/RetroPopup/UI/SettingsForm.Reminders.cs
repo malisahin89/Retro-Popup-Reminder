@@ -59,13 +59,22 @@ public sealed partial class SettingsForm
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 2,
+            RowCount = 4,
             BackColor = Color.White,
             Margin = Padding.Empty,
         };
         listRows.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        listRows.RowStyles.Add(new RowStyle(SizeType.Absolute, 174));
-        listRows.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+        listRows.RowStyles.Add(new RowStyle(SizeType.Absolute, 0));
+        listRows.RowStyles.Add(new RowStyle(SizeType.Absolute, 190));
+        listRows.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
+        listRows.RowStyles.Add(new RowStyle(SizeType.Absolute, 0));
+        _remListRows = listRows;
+
+        var filterBar = BuildFilterBar();
+        filterBar.Dock = DockStyle.Fill;
+        filterBar.Visible = false;
+        _remFilterBar = filterBar;
+        listRows.Controls.Add(filterBar, 0, 0);
 
         var listHost = new Panel
         {
@@ -81,6 +90,7 @@ public sealed partial class SettingsForm
             ItemHeight = 46,
             IntegralHeight = false,
             BorderStyle = BorderStyle.FixedSingle,
+            SelectionMode = SelectionMode.MultiExtended,
             Font = new Font("Segoe UI", 9f),
             BackColor = Color.FromArgb(249, 250, 252),
             ForeColor = InkColor,
@@ -89,11 +99,27 @@ public sealed partial class SettingsForm
         _lstReminders.SelectedIndexChanged += (_, _) =>
         {
             if (_loadingReminder) return;
-            int index = _lstReminders.SelectedIndex;
-            Reminder? selected = index >= 0 && index < _store.Reminders.Count
-                ? _store.Reminders[index]
-                : null;
+            if (_lstReminders.SelectedIndices.Count > 1 && !_remMoreOpen) SetRemindersMore(true);
+            Reminder? selected = GetReminderAtListIndex(_lstReminders.SelectedIndex);
+            // Çoklu seçim işlemleri aynı hatırlatıcıda kalıyorsa düzenleyiciyi sıfırlama.
+            if (selected != null && ReferenceEquals(selected, _editingReminder)) return;
+            if (!ConfirmDiscardEditorChanges())
+            {
+                RestoreListSelectionToEditing();
+                return;
+            }
+            if (selected != null)
+            {
+                int index = _visibleReminders.IndexOf(selected);
+                if (index >= 0 && index != _lstReminders.SelectedIndex) SelectReminderInList(index);
+            }
             LoadReminderIntoEditor(selected);
+        };
+
+        _lstReminders.DoubleClick += (_, _) =>
+        {
+            if (_lstReminders.SelectedIndices.Count == 1 && GetReminderAtListIndex(_lstReminders.SelectedIndex) != null)
+                ShowReminderEditor();
         };
 
         _lblReminderEmpty = new Label
@@ -110,14 +136,23 @@ public sealed partial class SettingsForm
         listHost.Controls.Add(_lstReminders);
         listHost.Controls.Add(_lblReminderEmpty);
         _lblReminderEmpty.BringToFront();
-        listRows.Controls.Add(listHost, 0, 0);
+        listRows.Controls.Add(listHost, 0, 1);
 
         _btnReminderNew = MakeSmallButton(Strings.Get("BtnRemNew"), 70);
         _btnReminderNew.Click += (_, _) =>
         {
+            if (!ConfirmDiscardEditorChanges()) return;
             ClearReminderSelection();
             LoadReminderIntoEditor(null);
+            ShowReminderEditor();
         };
+        _btnReminderEdit = MakeSmallButton(Strings.Get("Btn_RemEdit"), 80);
+        _btnReminderEdit.Click += (_, _) =>
+        {
+            if (GetReminderAtListIndex(_lstReminders.SelectedIndex) != null) ShowReminderEditor();
+        };
+        _btnReminderMore = MakeSmallButton(Strings.Get("Btn_ListMore"), 200);
+        _btnReminderMore.Click += (_, _) => SetRemindersMore(!_remMoreOpen);
         _btnReminderDelete = MakeSmallButton(Strings.Get("BtnRemDelete"), 60);
         _btnReminderDelete.Click += (_, _) => DeleteSelectedReminder();
         _btnReminderTest = MakeSmallButton(Strings.Get("BtnRemTest"), 118);
@@ -132,70 +167,33 @@ public sealed partial class SettingsForm
             Margin = Padding.Empty,
             Padding = Padding.Empty,
         };
-        foreach (var button in new[] { _btnReminderNew, _btnReminderDelete, _btnReminderTest })
+        foreach (var button in new[] { _btnReminderNew, _btnReminderEdit, _btnReminderDelete, _btnReminderTest, _btnReminderMore })
         {
             button.Margin = new Padding(0, 4, 8, 0);
             listButtons.Controls.Add(button);
         }
-        listRows.Controls.Add(listButtons, 0, 1);
+        listRows.Controls.Add(listButtons, 0, 2);
+
+        var bulkBar = BuildBulkBar();
+        bulkBar.Visible = false;
+        _remBulkBar = bulkBar;
+        listRows.Controls.Add(bulkBar, 0, 3);
 
         var listCard = MakeCard(Strings.Get("Card_RemindersTitle"),
-            Strings.Get("Card_RemindersSubtitle"),
-            listRows, 174 + 44);
-
-        // --- Düzenleyici kartı ---
-        _txtRemTitle = MakeTextBox();
-        _txtRemName = MakeTextBox();
-        _txtRemMessage = MakeTextBox();
-        _txtRemButton = MakeTextBox();
-        _txtRemAction = MakeTextBox();
-
-        _cmbRemKind = MakeCombo(GetReminderKindNames());
-        _cmbRemKind.SelectedIndex = 0;
-        _cmbRemKind.SelectedIndexChanged += (_, _) =>
-        {
-            if (_loadingReminder) return;
-            BuildReminderScheduleRows(null, (ScheduleKind)Math.Max(0, _cmbRemKind.SelectedIndex));
-        };
-
-        _chkRemEnabled = MakeCheck(Strings.Get("Check_RemEnabled"));
-        _chkRemEnabled.Checked = true;
-
-        int[] editorHeights = { 40, 40, 40, 40, 40, 40, 140, 32, 44 };
-        var editorTable = new TableLayoutPanel
+            Strings.Get("Card_RemindersSubtitleSimple"),
+            listRows, 190 + 40);
+        _remListCard = listCard;
+        // --- Düzenleyici kartı (sekmeli) ---
+        _remTabs = new TabControl
         {
             Dock = DockStyle.Fill,
-            ColumnCount = 2,
-            RowCount = editorHeights.Length,
-            BackColor = Color.White,
-            Margin = Padding.Empty,
+            Font = new Font("Segoe UI", 9.5f),
+            Padding = new Point(14, 5),
         };
-        editorTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130));
-        editorTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        foreach (int height in editorHeights)
-            editorTable.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
-
-        AddRow(editorTable, 0, Strings.Get("Label_RemTitle"), _txtRemTitle);
-        AddRow(editorTable, 1, Strings.Get("Label_RemName"), _txtRemName);
-        AddRow(editorTable, 2, Strings.Get("Label_RemMessage"), _txtRemMessage);
-        AddRow(editorTable, 3, Strings.Get("Label_RemButton"), _txtRemButton);
-        AddRow(editorTable, 4, Strings.Get("Label_RemAction"), _txtRemAction);
-        AddRow(editorTable, 5, Strings.Get("Label_RemKind"), _cmbRemKind);
-
-        _remScheduleHost = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            ColumnCount = 2,
-            RowCount = 3,
-            BackColor = Color.White,
-            Margin = Padding.Empty,
-        };
-        _remScheduleHost.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100));
-        _remScheduleHost.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        editorTable.Controls.Add(_remScheduleHost, 0, 6);
-        editorTable.SetColumnSpan(_remScheduleHost, 2);
-
-        AddRow(editorTable, 7, string.Empty, _chkRemEnabled);
+        _remTabs.TabPages.Add(BuildReminderContentTab());
+        _remTabs.TabPages.Add(BuildReminderTimingTab());
+        _remTabs.TabPages.Add(BuildReminderAppearanceTab());
+        _remTabs.TabPages.Add(BuildReminderSnoozeTab());
 
         _btnReminderSave = MakeSmallButton(Strings.Get("BtnRemSave"), 92);
         _btnReminderSave.FillColor = AccentColor;
@@ -205,12 +203,20 @@ public sealed partial class SettingsForm
         _btnReminderSave.Font = new Font("Segoe UI Semibold", 9f, FontStyle.Bold);
         _btnReminderSave.Click += (_, _) => SaveReminderFromEditor();
 
+        _btnReminderClose = MakeSmallButton(Strings.Get("Btn_RemClose"), 78);
+        _btnReminderClose.Click += (_, _) =>
+        {
+            if (ConfirmDiscardEditorChanges()) HideReminderEditor();
+        };
+
         _btnReminderRevert = MakeSmallButton(Strings.Get("BtnRemRevert"), 78);
         _btnReminderRevert.Click += (_, _) => ReloadEditorFromSelection();
 
         var editorButtons = new FlowLayoutPanel
         {
             Dock = DockStyle.Fill,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
             FlowDirection = FlowDirection.RightToLeft,
             WrapContents = false,
             BackColor = Color.White,
@@ -218,9 +224,11 @@ public sealed partial class SettingsForm
             Padding = Padding.Empty,
         };
         _btnReminderSave.Margin = new Padding(8, 4, 0, 0);
-        _btnReminderRevert.Margin = new Padding(0, 4, 0, 0);
+        _btnReminderRevert.Margin = new Padding(0, 4, 8, 0);
+        _btnReminderClose.Margin = new Padding(0, 4, 0, 0);
         editorButtons.Controls.Add(_btnReminderSave);
         editorButtons.Controls.Add(_btnReminderRevert);
+        editorButtons.Controls.Add(_btnReminderClose);
 
         _lblReminderStatus = new Label
         {
@@ -230,6 +238,7 @@ public sealed partial class SettingsForm
             ForeColor = MutedColor,
             Font = new Font("Segoe UI", 8.5f),
             AutoSize = false,
+            Padding = new Padding(4, 0, 0, 0),
         };
 
         var buttonRow = new TableLayoutPanel
@@ -239,28 +248,75 @@ public sealed partial class SettingsForm
             RowCount = 1,
             BackColor = Color.White,
             Margin = Padding.Empty,
+            Padding = new Padding(0, 4, 0, 0),
         };
         buttonRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         buttonRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         buttonRow.Controls.Add(_lblReminderStatus, 0, 0);
         buttonRow.Controls.Add(editorButtons, 1, 0);
-        editorTable.Controls.Add(buttonRow, 0, 8);
-        editorTable.SetColumnSpan(buttonRow, 2);
+
+        var editorRoot = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 2,
+            BackColor = Color.White,
+            Margin = Padding.Empty,
+        };
+        editorRoot.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        editorRoot.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        editorRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
+        editorRoot.Controls.Add(_remTabs, 0, 0);
+        editorRoot.Controls.Add(buttonRow, 0, 1);
 
         _cardReminderEditor = MakeCard(Strings.Get("Card_RemEditorTitle"),
             Strings.Get("Card_RemEditorSubtitle"),
-            editorTable, editorHeights.Sum());
+            editorRoot, EditorTabContentHeight);
+
+        _cardReminderEditor.Visible = false;
 
         return MakeSection(listCard, _cardReminderEditor);
     }
 
+    // ===== Gizli gelişmiş düzenleyici, katlanan çubuklar =====
+
+    private RoundedButton _btnReminderEdit = null!, _btnReminderMore = null!, _btnReminderClose = null!;
+    private TableLayoutPanel _remListRows = null!;
+    private Control _remFilterBar = null!, _remBulkBar = null!;
+    private CardPanel _remListCard = null!;
+    private bool _remMoreOpen;
+
+    private void ShowReminderEditor()
+    {
+        _cardReminderEditor.Visible = true;
+        if (_cardReminderEditor.Parent?.Parent is ScrollableControl scroll)
+            scroll.ScrollControlIntoView(_cardReminderEditor);
+    }
+
+    private void HideReminderEditor() => _cardReminderEditor.Visible = false;
+
+    private void SetRemindersMore(bool open)
+    {
+        if (_remListRows == null || open == _remMoreOpen) return;
+        _remMoreOpen = open;
+        _remListRows.SuspendLayout();
+        _remListRows.RowStyles[0].Height = open ? 66 : 0;
+        _remListRows.RowStyles[3].Height = open ? 42 : 0;
+        _remFilterBar.Visible = open;
+        _remBulkBar.Visible = open;
+        _remListCard.Height += open ? 108 : -108;
+        _btnReminderMore.Text = Strings.Get(open ? "Btn_ListLess" : "Btn_ListMore");
+        _remListRows.ResumeLayout(true);
+    }
+
     private void InitializeRemindersUi()
     {
+        RefreshFilterBar();
         RefreshReminderList(null);
-        if (_store.Reminders.Count > 0)
+        if (_visibleReminders.Count > 0)
         {
             SelectReminderInList(0);
-            LoadReminderIntoEditor(_store.Reminders[0]);
+            LoadReminderIntoEditor(_visibleReminders[0]);
         }
         else
         {
@@ -276,13 +332,17 @@ public sealed partial class SettingsForm
         {
             _lstReminders.BeginUpdate();
             _lstReminders.Items.Clear();
+            _visibleReminders.Clear();
 
+            var reminders = BuildFilteredReminders();
+            _lstReminders.ItemHeight = _groupByTag ? 58 : 46;
             int selectIndex = -1;
-            for (int i = 0; i < _store.Reminders.Count; i++)
+            for (int i = 0; i < reminders.Count; i++)
             {
-                var reminder = _store.Reminders[i];
+                var reminder = reminders[i];
+                _visibleReminders.Add(reminder);
                 _lstReminders.Items.Add(reminder);
-                if (selectId.HasValue && reminder.Id == selectId.Value)
+                if (selectId.HasValue && selectId.Value != Guid.Empty && reminder.Id == selectId.Value)
                     selectIndex = i;
             }
 
@@ -343,27 +403,58 @@ public sealed partial class SettingsForm
         }
     }
 
+    private void RestoreListSelectionToEditing()
+    {
+        int index = _editingReminder == null ? -1 : _visibleReminders.IndexOf(_editingReminder);
+        if (index >= 0) SelectReminderInList(index);
+        else ClearReminderSelection();
+    }
+
     private void ReloadEditorFromSelection()
     {
-        int index = _lstReminders.SelectedIndex;
-        Reminder? selected = index >= 0 && index < _store.Reminders.Count ? _store.Reminders[index] : null;
+        Reminder? selected = GetReminderAtListIndex(_lstReminders.SelectedIndex);
         LoadReminderIntoEditor(selected);
     }
 
     private void OnReminderDrawItem(object? sender, DrawItemEventArgs e)
     {
-        if (e.Index < 0 || e.Index >= _store.Reminders.Count) return;
-        var reminder = _store.Reminders[e.Index];
+        if (e.Index < 0 || e.Index >= _visibleReminders.Count) return;
+        var reminder = _visibleReminders[e.Index];
         bool selected = (e.State & DrawItemState.Selected) != 0;
 
         var background = selected ? ReminderSelectedRowBrush : ReminderRowBrush;
         e.Graphics.FillRectangle(background, e.Bounds);
 
+        int headerHeight = 0;
+        if (_groupByTag)
+        {
+            headerHeight = 16;
+            if (_reminderGroupHeaders.TryGetValue(reminder.Id, out Tag? headerTag))
+            {
+                string headerText = headerTag == null
+                    ? Strings.Get("Filter_Untagged")
+                    : headerTag.Name;
+                Color headerColor = headerTag == null
+                    ? MutedColor
+                    : Rendering.PopupRenderer.ParseColor(headerTag.Color, AccentColor);
+                var headerRect = new Rectangle(e.Bounds.X + 10, e.Bounds.Y + 1, e.Bounds.Width - 20, headerHeight);
+                using var dotBrush = new SolidBrush(headerColor);
+                e.Graphics.FillEllipse(dotBrush, e.Bounds.X + 10, e.Bounds.Y + 5, 7, 7);
+                TextRenderer.DrawText(e.Graphics, headerText, ReminderSubFont,
+                    new Rectangle(headerRect.X + 12, headerRect.Y, headerRect.Width - 12, headerRect.Height),
+                    headerColor, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+            }
+        }
+
+        int contentTop = e.Bounds.Y + headerHeight;
+        int contentHeight = e.Bounds.Height - headerHeight;
         int x = e.Bounds.X + 10;
         int width = Math.Max(10, e.Bounds.Width - 20);
-        var titleRect = new Rectangle(x, e.Bounds.Y + 4, Math.Max(10, width - 96), 20);
-        var subRect = new Rectangle(x, e.Bounds.Y + 23, width, 18);
-        var nextRect = new Rectangle(e.Bounds.Right - 100, e.Bounds.Y + 6, 90, 18);
+        var tags = TagService.TagsFor(_store, reminder);
+        int markerWidth = Math.Min(60, tags.Count * 14);
+        var titleRect = new Rectangle(x, contentTop + 4, Math.Max(10, width - 96 - markerWidth), 20);
+        var subRect = new Rectangle(x, contentTop + 23, width, 18);
+        var nextRect = new Rectangle(e.Bounds.Right - 100, contentTop + 6, 90, 18);
 
         string title = (reminder.Enabled ? string.Empty : Strings.Get("DrawItem_Passive")) +
                        (string.IsNullOrWhiteSpace(reminder.Title) ? Strings.Get("DrawItem_NoTitle") : reminder.Title);
@@ -371,15 +462,36 @@ public sealed partial class SettingsForm
             reminder.Enabled ? InkColor : MutedColor,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
 
+        if (tags.Count > 0)
+        {
+            int markerX = Math.Max(x + 20, e.Bounds.Right - 104 - markerWidth);
+            int markerY = contentTop + 8;
+            int maxMarkers = Math.Min(tags.Count, 4);
+            for (int i = 0; i < maxMarkers; i++)
+            {
+                Color markerColor = Rendering.PopupRenderer.ParseColor(tags[i].Color, AccentColor);
+                using var markerBrush = new SolidBrush(markerColor);
+                e.Graphics.FillEllipse(markerBrush, markerX + i * 14, markerY, 10, 10);
+                if (!string.IsNullOrWhiteSpace(tags[i].Icon))
+                {
+                    string glyph = tags[i].Icon.Trim();
+                    var glyphRect = new Rectangle(markerX + i * 14, markerY, 10, 10);
+                    using var glyphFont = new Font("Segoe UI", 6.5f, FontStyle.Bold);
+                    TextRenderer.DrawText(e.Graphics, glyph.Substring(0, 1).ToUpperInvariant(), glyphFont, glyphRect,
+                        Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                }
+            }
+        }
+
         DateTime? next = reminder.Enabled ? ReminderSchedule.GetNextTrigger(reminder, DateTime.Now) : null;
-        string nextText = !reminder.Enabled ? Strings.Get("DrawItem_PassiveStatus") : next.HasValue ? FormatNextTrigger(next.Value) : "—";
+        string nextText = !reminder.Enabled ? Strings.Get("DrawItem_PassiveStatus") : next.HasValue ? FormatNextTrigger(next.Value) : "-";
         TextRenderer.DrawText(e.Graphics, nextText, ReminderSubFont, nextRect,
             selected ? Color.FromArgb(0, 88, 168) : AccentColor,
             TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
 
         string description = DescribeSchedule(reminder);
         if (reminder.SnoozeUntil.HasValue)
-            description += Strings.Get("DrawItem_SnoozedUntil", reminder.SnoozeUntil.Value.ToString("HH:mm"));
+            description += Strings.Get("DrawItem_SnoozedUntil", FormatClock(reminder.SnoozeUntil.Value, DateTime.Now));
         TextRenderer.DrawText(e.Graphics, description, ReminderSubFont, subRect, MutedColor,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
 
@@ -428,19 +540,26 @@ public sealed partial class SettingsForm
         return string.Join(", ", names);
     }
 
+    private static string FormatClock(DateTime value, DateTime now)
+    {
+        bool withSeconds = value.Second != 0 || (value > now && (value - now).TotalSeconds < 60);
+        return withSeconds ? value.ToString("HH:mm:ss") : value.ToString("HH:mm");
+    }
+
     private static string FormatNextTrigger(DateTime trigger)
     {
         var now = DateTime.Now;
         if (trigger <= now) return Strings.Get("DrawItem_Now");
-        if (trigger.Date == now.Date) return trigger.ToString("HH:mm");
-        if (trigger.Date == now.Date.AddDays(1)) return Strings.Get("DrawItem_Tomorrow", trigger.ToString("HH:mm"));
-        if (trigger.Date == now.Date.AddDays(-1)) return Strings.Get("DrawItem_Yesterday", trigger.ToString("HH:mm"));
+        string clock = FormatClock(trigger, now);
+        if (trigger.Date == now.Date) return clock;
+        if (trigger.Date == now.Date.AddDays(1)) return Strings.Get("DrawItem_Tomorrow", clock);
+        if (trigger.Date == now.Date.AddDays(-1)) return Strings.Get("DrawItem_Yesterday", clock);
         if ((trigger - now).TotalDays < 7)
         {
             int index = Array.IndexOf(ReminderDayOrder, trigger.DayOfWeek);
             string dayName = index >= 0 ? GetReminderDayShortName(index) : trigger.DayOfWeek.ToString();
-            return $"{dayName} {trigger:HH:mm}";
+            return $"{dayName} {clock}";
         }
-        return trigger.ToString("dd.MM HH:mm");
+        return trigger.Second != 0 ? trigger.ToString("G") : trigger.ToString("g");
     }
 }

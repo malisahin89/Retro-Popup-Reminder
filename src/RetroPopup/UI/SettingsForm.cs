@@ -449,25 +449,33 @@ public sealed partial class SettingsForm : Form
             pair.Value.Selected = pair.Key == id;
             pair.Value.Invalidate();
         }
+
+        RefreshPreview();
     }
 
     private void TestPopup()
     {
         CollectValues();
-        var clone = CloneConfig(_config);
-        using var popup = new Program.PopupForm(clone);
+        var display = BuildResolvedPreviewDisplay();
+        bool hasResolvedActions = _currentSection == SectionReminders && _remTabs != null;
+        using var popup = hasResolvedActions
+            ? new Program.PopupForm(display.Config, resolved: display)
+            : new Program.PopupForm(display.Config);
         popup.ShowDialog(this);
     }
 
-    private static PopupConfig CloneConfig(PopupConfig source)
-    {
-        var json = JsonSerializer.Serialize(source);
-        return JsonSerializer.Deserialize<PopupConfig>(json) ?? new PopupConfig();
-    }
+    private static PopupConfig CloneConfig(PopupConfig source) => source.Clone();
 
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
+        // "Kaydet ve Uygula" (veya Enter) kaydedilmemiş hatırlatıcı düzenlemesini sessizce atmasın.
+        if (DialogResult == DialogResult.OK && !ConfirmDiscardEditorChanges())
+        {
+            e.Cancel = true;
+            DialogResult = DialogResult.None;
+            return;
+        }
         base.OnFormClosing(e);
         if (DialogResult == DialogResult.OK)
             CollectValues();

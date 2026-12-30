@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using RetroPopup.Properties;
 
 using RetroPopup.Models;
+using RetroPopup.Services;
 
 namespace RetroPopup.UI;
 
@@ -90,6 +91,24 @@ public sealed partial class SettingsForm
                 break;
         }
 
+        if (!TryReadSnoozeSettings(out var snoozeSettings, out var snoozeError))
+        {
+            MessageBox.Show(this, snoozeError ?? Strings.Get("MsgBox_SnoozeInvalidBody"),
+                Strings.Get("MsgBox_SnoozeInvalidTitle"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        var editorActions = CloneEditorActions();
+        foreach (var action in editorActions)
+        {
+            action.Label = (action.Label ?? string.Empty).Trim();
+            action.Target = (action.Target ?? string.Empty).Trim();
+            action.Arguments = (action.Arguments ?? string.Empty).Trim();
+            action.AccentColor = (action.AccentColor ?? string.Empty).Trim();
+            action.Icon = (action.Icon ?? string.Empty).Trim();
+            if (action.SnoozeSeconds <= 0) action.SnoozeSeconds = 300;
+        }
+        var editorTagIds = GetEditorTagIds();
+
         var now = DateTime.Now;
         var reminder = _editingReminder;
         bool isNew = reminder == null;
@@ -116,7 +135,23 @@ public sealed partial class SettingsForm
         target.ButtonText = _txtRemButton.Text.Trim();
         if (target.ButtonText.Length == 0) target.ButtonText = Strings.Get("DefaultButtonText");
         target.ActionUrl = _txtRemAction.Text.Trim();
+        if (editorActions.Count > 0)
+        {
+            var firstAction = editorActions[0];
+            target.ButtonText = string.IsNullOrWhiteSpace(firstAction.Label)
+                ? Strings.Get("DefaultButtonText")
+                : firstAction.Label.Trim();
+            target.ActionUrl = firstAction.Kind == ReminderActionKind.Url
+                ? firstAction.Target.Trim()
+                : string.Empty;
+        }
+        target.Actions = editorActions;
+        target.Snooze = snoozeSettings;
+        target.TagIds = editorTagIds;
         target.Enabled = _chkRemEnabled.Checked;
+        target.PresetId = _remPresetId;
+        target.AppearanceOverride = _remOverride?.HasLocalOverrides() == true ? _remOverride.Clone() : null;
+        target.UseGlobalColorsWithTheme = _remUseGlobalColors;
 
         target.Kind = kind;
         target.OneTimeAt = oneTimeAt;
@@ -158,21 +193,31 @@ public sealed partial class SettingsForm
         _cardReminderEditor.Title = Strings.Get("EditorTitleEdit");
         _cardReminderEditor.Invalidate();
         _lblReminderStatus.Text = Strings.Get("Status_Saved");
+        RefreshActionList(syncLegacy: true);
+        RefreshReminderAppearanceUi();
+        MarkEditorClean();
         RemindersApplied?.Invoke();
+        RefreshPreviewIfReminders();
+        HideReminderEditor();
     }
 
     private void DeleteSelectedReminder()
     {
-        int index = _lstReminders.SelectedIndex;
-        if (index < 0 || index >= _store.Reminders.Count) return;
+        if (_lstReminders.SelectedIndices.Count > 1)
+        {
+            BulkDeleteSelected();
+            return;
+        }
 
-        var reminder = _store.Reminders[index];
+        int index = _lstReminders.SelectedIndex;
+        var reminder = GetReminderAtListIndex(index);
+        if (reminder == null) return;
         string name = string.IsNullOrWhiteSpace(reminder.Title) ? Strings.Get("MsgBox_DeleteNameThis") : $"\"{reminder.Title}\"";
         var answer = MessageBox.Show(this, Strings.Get("MsgBox_DeleteBody", name),
             Strings.Get("MsgBox_DeleteTitle"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
         if (answer != DialogResult.Yes) return;
 
-        _store.Reminders.RemoveAt(index);
+        _store.Reminders.Remove(reminder);
 
         bool previous = _loadingReminder;
         _loadingReminder = true;
@@ -185,11 +230,11 @@ public sealed partial class SettingsForm
             _loadingReminder = previous;
         }
 
-        if (_store.Reminders.Count > 0)
+        if (_visibleReminders.Count > 0)
         {
-            int nextIndex = Math.Min(index, _store.Reminders.Count - 1);
+            int nextIndex = Math.Min(index, _visibleReminders.Count - 1);
             SelectReminderInList(nextIndex);
-            LoadReminderIntoEditor(_store.Reminders[nextIndex]);
+            LoadReminderIntoEditor(_visibleReminders[nextIndex]);
         }
         else
         {
@@ -202,23 +247,13 @@ public sealed partial class SettingsForm
 
     private void TestSelectedReminder()
     {
-        int index = _lstReminders.SelectedIndex;
-        Reminder? reminder = index >= 0 && index < _store.Reminders.Count ? _store.Reminders[index] : null;
-        if (reminder == null)
-        {
-            MessageBox.Show(this, Strings.Get("MsgBox_SelectReminderBody"),
-                Strings.Get("MsgBox_SelectReminderTitle"), MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
-        }
-
+        // Düzenleyicideki güncel (henüz kaydedilmemiş olabilir) içerik test edilir;
+        // böylece yeni bir hatırlatıcı da kaydedilmeden denenebilir.
         CollectValues();
-        var cfg = CloneConfig(_config);
-        cfg.Title = reminder.Title;
-        cfg.Name = reminder.Name;
-        cfg.Message = reminder.Message;
-        cfg.ButtonText = string.IsNullOrWhiteSpace(reminder.ButtonText) ? Strings.Get("DefaultButtonText") : reminder.ButtonText;
+        Reminder source = BuildEditorReminderDraft();
+        var display = PopupConfigResolver.ResolveForDisplay(_config, source, _store, sample: true);
 
-        using var popup = new Program.PopupForm(cfg);
+        using var popup = new Program.PopupForm(display.Config, resolved: display);
         popup.ShowDialog(this);
     }
 

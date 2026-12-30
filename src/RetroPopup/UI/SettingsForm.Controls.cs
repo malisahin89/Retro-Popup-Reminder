@@ -311,11 +311,12 @@ public sealed partial class SettingsForm
 
     private sealed class RoundedButton : Button
     {
+        private static readonly Font ButtonDefaultFont = new("Segoe UI", 9.5f);
         private bool _hover;
 
         public RoundedButton()
         {
-            Font = new Font("Segoe UI", 9.5f);
+            Font = ButtonDefaultFont;
             FlatStyle = FlatStyle.Flat;
             FlatAppearance.BorderSize = 0;
             UseVisualStyleBackColor = false;
@@ -450,6 +451,8 @@ public sealed partial class SettingsForm
     {
         public PopupConfig Config = null!;
         public Image? Avatar;
+        public List<PopupActionItem>? Actions;
+        public List<PopupSnoozeItem>? Snoozes;
 
         public PreviewPanel()
         {
@@ -485,6 +488,8 @@ public sealed partial class SettingsForm
             g.TranslateTransform(x, y);
 
             var renderer = new PopupRenderer(Config, Avatar, new Size(width, height), factor);
+            if (Actions != null)
+                renderer.SetItems(Actions, Snoozes ?? new List<PopupSnoozeItem>());
             renderer.Draw(g);
 
             g.Restore(state);

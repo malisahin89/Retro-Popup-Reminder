@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Windows.Forms;
 using RetroPopup.Properties;
 
+using RetroPopup.Models;
 using RetroPopup.Rendering;
 using RetroPopup.Services;
 
@@ -202,25 +204,65 @@ public sealed partial class SettingsForm
         _store.SnoozeMinutesSecondary = (int)_numSnooze2.Value;
     }
 
+    private ResolvedPopup ResolveEditorDisplay(bool sample)
+    {
+        var draft = BuildEditorReminderDraft();
+        return PopupConfigResolver.ResolveForDisplay(_config, draft, _store, sample: sample);
+    }
+
     private void RefreshPreview()
     {
-        if (!string.Equals(_previewAvatarPath, _config.AvatarImagePath, StringComparison.OrdinalIgnoreCase))
+        bool reminderPreview = _currentSection == SectionReminders && _remTabs != null;
+        ResolvedPopup? resolved = reminderPreview ? ResolveEditorDisplay(sample: true) : null;
+        PopupConfig previewConfig = resolved?.Config ?? _config;
+        _preview.Config = previewConfig;
+        _preview.Actions = resolved?.Actions;
+        _preview.Snoozes = resolved?.Snoozes;
+
+        if (!string.Equals(_previewAvatarPath, previewConfig.AvatarImagePath, StringComparison.OrdinalIgnoreCase))
         {
-            _previewAvatarPath = _config.AvatarImagePath;
+            _previewAvatarPath = previewConfig.AvatarImagePath;
             _avatarPreview.Image = null;
             _previewAvatar?.Dispose();
-            _previewAvatar = PopupRenderer.LoadImage(_config.AvatarImagePath);
+            _previewAvatar = PopupRenderer.LoadImage(previewConfig.AvatarImagePath);
             _avatarPreview.Image = _previewAvatar;
             _preview.Avatar = _previewAvatar;
         }
+        _preview.Avatar = _previewAvatar;
 
-        int positionIndex = Array.IndexOf(PositionKeys, _config.Position);
-        string positionName = positionIndex >= 0 && positionIndex < PositionKeys.Length
-            ? Strings.Get("Pos_" + PositionKeys[positionIndex])
-            : Strings.Get("Pos_BottomRight");
-        _previewHint.Text = $"{_config.Width} × {_config.Height} px  ·  {positionName}";
+        if (reminderPreview)
+        {
+            string hint = Strings.Get("PreviewHint_Reminder");
+            if (resolved != null && resolved.UnknownPlaceholders.Count > 0)
+                hint += "  -  " + Strings.Get("Hint_UnknownPlaceholder",
+                    string.Join(", ", resolved.UnknownPlaceholders.Select(k => "{" + k + "}")));
+            _previewHint.Text = hint;
+        }
+        else
+        {
+            int positionIndex = Array.IndexOf(PositionKeys, previewConfig.Position);
+            string positionName = positionIndex >= 0 && positionIndex < PositionKeys.Length
+                ? Strings.Get("Pos_" + PositionKeys[positionIndex])
+                : Strings.Get("Pos_BottomRight");
+            _previewHint.Text = $"{previewConfig.Width} x {previewConfig.Height} px  -  {positionName}";
+        }
 
         _preview.Invalidate();
+    }
+
+    private void RefreshPreviewIfReminders()
+    {
+        if (_currentSection == SectionReminders && _preview != null)
+            RefreshPreview();
+    }
+
+    /// <summary>Test popup'i icin etkin gorunum: baska bolumde global, Hatirlaticilar'da cozumlenmis.</summary>
+    private ResolvedPopup BuildResolvedPreviewDisplay()
+    {
+        CollectValues();
+        if (_currentSection == SectionReminders && _remTabs != null)
+            return ResolveEditorDisplay(sample: true);
+        return new ResolvedPopup { Config = _config.Clone(), Actions = new List<PopupActionItem>(), Snoozes = new List<PopupSnoozeItem>() };
     }
 
     private void ResetAvatarToDefault()

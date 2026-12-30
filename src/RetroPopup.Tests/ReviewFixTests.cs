@@ -1,0 +1,119 @@
+using System.Globalization;
+using RetroPopup.Models;
+using RetroPopup.Services;
+using Xunit;
+
+namespace RetroPopup.Tests;
+
+public class ReviewFixTests
+{
+    [Theory]
+    [InlineData("{date:Q}")]
+    [InlineData("{time:%}")]
+    [InlineData("{datetime:zzzzzzzzzzzzzzzzzzzz}")]
+    public void Placeholder_InvalidDateFormat_DoesNotThrow(string template)
+    {
+        var ctx = new PlaceholderContext { Now = new DateTime(2026, 5, 4, 10, 30, 0), Culture = CultureInfo.InvariantCulture };
+        string result = PlaceholderEngine.Resolve(template, ctx);
+        Assert.False(string.IsNullOrEmpty(result));
+    }
+
+    [Fact]
+    public void NormalizeConfig_ClampsOutOfRangeAndNonFiniteValues()
+    {
+        var config = new PopupConfig
+        {
+            Width = 100000, Height = -5, Radius = 999, DisplaySeconds = -1, AnimationSpeed = 0,
+            Opacity = float.NaN, FontSizeTitle = 0, FontSizeName = -3, FontSizeMessage = float.PositiveInfinity, FontSizeButton = 500,
+        };
+        ThemeCatalog.NormalizeConfig(config);
+        Assert.Equal(1920, config.Width);
+        Assert.Equal(180, config.Height);
+        Assert.Equal(60, config.Radius);
+        Assert.Equal(0, config.DisplaySeconds);
+        Assert.Equal(1, config.AnimationSpeed);
+        Assert.Equal(1.0f, config.Opacity);
+        Assert.Equal(8f, config.FontSizeTitle);
+        Assert.Equal(8f, config.FontSizeName);
+        Assert.Equal(17f, config.FontSizeMessage);
+        Assert.Equal(48f, config.FontSizeButton);
+    }
+
+    [Fact]
+    public void Resolver_ClampsHandEditedOverrides()
+    {
+        var reminder = new Reminder { AppearanceOverride = new AppearanceOverride { Width = 0, FontSizeTitle = -1 } };
+        var resolved = PopupConfigResolver.Resolve(new PopupConfig(), reminder, null);
+        Assert.Equal(320, resolved.Width);
+        Assert.Equal(8f, resolved.FontSizeTitle);
+    }
+
+    [Fact]
+    public void TagService_IsNameTaken_IgnoresCaseSpacesAndSelf()
+    {
+        var a = new Tag { Id = Guid.NewGuid(), Name = "İş" };
+        var b = new Tag { Id = Guid.NewGuid(), Name = "Ev" };
+        var tags = new[] { a, b };
+        Assert.True(TagService.IsNameTaken(tags, "  ev ", Guid.NewGuid()));
+        Assert.False(TagService.IsNameTaken(tags, "Ev", b.Id));
+        Assert.False(TagService.IsNameTaken(tags, "Yeni", Guid.NewGuid()));
+        Assert.False(TagService.IsNameTaken(tags, "  ", Guid.NewGuid()));
+    }
+
+
+    [Fact]
+    public void Export_ShareMode_StripsPersonalRuntimeState()
+    {
+        var store = new ReminderStore { Paused = true };
+        store.Reminders.Add(new Reminder
+        {
+            Title = "x", Kind = ScheduleKind.Daily,
+            SnoozeUntil = DateTime.Now.AddHours(1), SnoozeCount = 3, TriggerCount = 9,
+            LastTriggeredAt = new DateTime(2026, 1, 1, 8, 0, 0),
+        });
+        var share = TransferService.BuildExport(store, new PopupConfig(),
+            new ExportRequest { IncludeGlobalSettings = true, ShareMode = true });
+        var r = Assert.Single(share.Envelope.Reminders);
+        Assert.Null(r.SnoozeUntil);
+        Assert.Equal(0, r.SnoozeCount);
+        Assert.Equal(0, r.TriggerCount);
+        Assert.NotNull(r.LastTriggeredAt);
+        Assert.False(share.Envelope.GlobalSettings!.Paused);
+
+        var backup = TransferService.BuildExport(store, new PopupConfig(),
+            new ExportRequest { IncludeGlobalSettings = true });
+        Assert.True(backup.Envelope.GlobalSettings!.Paused);
+        Assert.Equal(9, backup.Envelope.Reminders[0].TriggerCount);
+    }
+
+    [Fact]
+    public void AllThemes_HaveUniqueIdsAndDistinctPalettes()
+    {
+        var themes = ThemeCatalog.Themes;
+        Assert.Equal(themes.Count, themes.Select(t => t.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.Equal(themes.Count, themes.Select(t => (t.ColorPrimary, t.ColorSecondary, t.ColorAccent)).Distinct().Count());
+        foreach (var t in themes)
+            Assert.NotEqual(t.DisplayNameKey, RetroPopup.Properties.Strings.Get(t.DisplayNameKey));
+    }
+
+    [Theory]
+    [InlineData(448, 216, 1f)]
+    [InlineData(320, 180, 1f)]
+    [InlineData(900, 500, 2f)]
+    public void AllThemes_RenderWithoutThrowing(int w, int h, float scale)
+    {
+        foreach (var t in ThemeCatalog.Themes)
+        {
+            var cfg = new PopupConfig { Theme = t.Id, Message = new string('x', 400) };
+            ThemeCatalog.ApplyDefaults(cfg);
+            var r = new RetroPopup.Rendering.PopupRenderer(cfg, null, new System.Drawing.Size(w, h), scale);
+            r.SetItems(
+                new[] { new PopupActionItem { Label = "Tamam" }, new PopupActionItem { Label = "Aç" }, new PopupActionItem { Label = "Kapat" } },
+                new[] { new PopupSnoozeItem { Seconds = 300, Label = "5 dk" } });
+            r.HoverClose = true;
+            using var bmp = new System.Drawing.Bitmap(w, h);
+            using var g = System.Drawing.Graphics.FromImage(bmp);
+            r.Draw(g);
+        }
+    }
+}

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 using System.Drawing;
 using System.Text.Json;
 using System.Windows.Forms;
@@ -24,6 +25,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private readonly Queue<Reminder> _queue = new();
     private ToolStripMenuItem _menuPause = null!;
     private ToolStripMenuItem _menuStartup = null!;
+    private Font? _menuBoldFont;
     private string _appliedLanguage = Strings.DefaultLanguageCode;
 
     private PopupConfig _style;
@@ -93,10 +95,9 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _menuStartup = new ToolStripMenuItem(Strings.Get("Tray_Startup"));
         _menuStartup.Click += (_, _) => ToggleStartup();
 
-        var open = new ToolStripMenuItem(Strings.Get("Tray_OpenSettings"))
-        {
-            Font = new Font(SystemFonts.MenuFont ?? Control.DefaultFont, FontStyle.Bold),
-        };
+        _menuBoldFont?.Dispose();
+        _menuBoldFont = new Font(SystemFonts.MenuFont ?? Control.DefaultFont, FontStyle.Bold);
+        var open = new ToolStripMenuItem(Strings.Get("Tray_OpenSettings")) { Font = _menuBoldFont };
         open.Click += (_, _) => OpenSettings(SettingsForm.SectionGeneral);
         _menu.Items.Add(open);
 
@@ -155,10 +156,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         RefreshTrayState();
     }
 
-    /// <summary>
-    /// Duraklatma sırasında kaçırılan tekrarlayan tetiklemeleri, devam edince toplu göstermemek için
-    /// "son tetiklenme" zamanını şimdiye çeker. Tek seferlik hatırlatıcılar etkilenmez.
-    /// </summary>
+    /// <summary>Duraklatma sırasında kaçırılan tetiklemeler devam edince toplu gösterilmesin.</summary>
     private void SuppressMissed(DateTime now)
     {
         foreach (var r in _store.Reminders)
@@ -169,9 +167,24 @@ internal sealed class TrayApplicationContext : ApplicationContext
         }
     }
 
+    private bool _saveErrorNotified;
+
     private void TrySaveStore()
     {
-        try { ReminderStoreManager.Save(_store); } catch { }
+        try
+        {
+            ReminderStoreManager.Save(_store);
+            _saveErrorNotified = false;
+        }
+        catch (Exception ex)
+        {
+            // Her başarısız denemede balon göstermemek için tek seferlik uyarı.
+            if (_saveErrorNotified) return;
+            _saveErrorNotified = true;
+            string message = ex.Message;
+            PostToUi(() => _tray.ShowBalloonTip(6000, Strings.Get("Msg_SaveErrorTitle"),
+                Strings.Get("Msg_SaveErrorBody", message), ToolTipIcon.Warning));
+        }
     }
 
     // ===== POPUP KUYRUĞU =====
@@ -190,27 +203,20 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
         var reminder = _queue.Dequeue();
 
-        var cfg = CloneConfig(_style);
-        cfg.Title = string.IsNullOrWhiteSpace(reminder.Title) ? Strings.Get("DefaultReminderTitle") : reminder.Title;
-        cfg.Name = reminder.Name ?? string.Empty;
-        cfg.Message = reminder.Message ?? string.Empty;
-        cfg.ButtonText = string.IsNullOrWhiteSpace(reminder.ButtonText) ? Strings.Get("DefaultButtonText") : reminder.ButtonText;
+        var resolved = PopupConfigResolver.ResolveForDisplay(_style, reminder, _store);
+        var cfg = resolved.Config;
 
         Guid reminderId = reminder.Id;
-        int snoozeMinutes = _store.SnoozeMinutes;
-        int snoozeMinutes2 = _store.SnoozeMinutesSecondary;
-        Action<int>? onSnooze = snoozeMinutes > 0 ? minutes => ApplySnooze(reminderId, minutes) : null;
+        Action<PopupSnoozeItem> onSnoozeItem = item =>
+        {
+            if (item == null) return;
+            ApplySnoozeSeconds(reminderId, item.Seconds);
+        };
+        Action<PopupActionItem> onActionItem = action => ExecuteAction(reminderId, action);
 
-        Action? onAction = null;
-        string url = (reminder.ActionUrl ?? string.Empty).Trim();
-        if (url.Length > 0)
-            onAction = () => OpenUrl(url);
+        var popup = new Program.PopupForm(cfg, 0, 0, null, null,
+            resolved, onActionItem, onSnoozeItem);
 
-        var popup = new Program.PopupForm(cfg,
-            onSnooze != null ? snoozeMinutes : 0,
-            onSnooze != null ? snoozeMinutes2 : 0,
-            onSnooze,
-            onAction);
         popup.FormClosed += (_, _) =>
         {
             if (ReferenceEquals(_activePopup, popup)) _activePopup = null;
@@ -228,15 +234,109 @@ internal sealed class TrayApplicationContext : ApplicationContext
             popup.Show();
     }
 
-    private void ApplySnooze(Guid reminderId, int minutes)
+    private void ApplySnoozeSeconds(Guid reminderId, int seconds)
     {
         var reminder = _store.Reminders.FirstOrDefault(r => r.Id == reminderId);
         if (reminder == null) return;
 
-        reminder.SnoozeUntil = DateTime.Now.AddMinutes(Math.Max(1, minutes));
+        var custom = reminder.Snooze;
+        if (custom != null && !custom.UseGlobal && custom.MaxCount > 0 &&
+            Math.Max(0, reminder.SnoozeCount) >= custom.MaxCount)
+            return;
+
+        reminder.SnoozeCount = Math.Max(0, reminder.SnoozeCount) + 1;
+        reminder.SnoozeUntil = DateTime.Now.AddSeconds(Math.Max(1, seconds));
         TrySaveStore();
         _scheduler.Reschedule();
         RefreshTrayState();
+    }
+
+    private void ExecuteAction(Guid reminderId, PopupActionItem action)
+    {
+        if (action == null) return;
+        switch (action.Kind)
+        {
+            case ReminderActionKind.Url:
+                if (!string.IsNullOrWhiteSpace(action.Target))
+                    OpenUrl(action.Target.Trim());
+                break;
+
+            case ReminderActionKind.Program:
+                RunProgram(action);
+                break;
+
+            case ReminderActionKind.FileOrFolder:
+                OpenFileOrFolder(action);
+                break;
+
+            case ReminderActionKind.Close:
+                break;
+
+            case ReminderActionKind.Snooze:
+                ApplySnoozeSeconds(reminderId, action.SnoozeSeconds);
+                break;
+
+            case ReminderActionKind.CloseAll:
+                CloseAllPopups();
+                break;
+        }
+    }
+
+    private void RunProgram(PopupActionItem action)
+    {
+        string target = Environment.ExpandEnvironmentVariables((action.Target ?? string.Empty).Trim());
+        if (target.Length == 0) return;
+        string args = action.Arguments ?? string.Empty;
+
+        string confirmText = Strings.Get("Action_ConfirmProgramBody",
+            string.IsNullOrWhiteSpace(action.Label) ? target : action.Label, target, args);
+        DialogResult answer = MessageBox.Show(confirmText, Strings.Get("Action_ConfirmProgramTitle"),
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (answer != DialogResult.Yes) return;
+
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = target,
+                Arguments = args,
+                UseShellExecute = true,
+            });
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(Strings.Get("Action_ProgramErrorBody", target, ex.Message),
+                Strings.Get("Action_ErrorTitle"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    private void OpenFileOrFolder(PopupActionItem action)
+    {
+        string target = Environment.ExpandEnvironmentVariables((action.Target ?? string.Empty).Trim());
+        if (target.Length == 0) return;
+
+        if (!File.Exists(target) && !Directory.Exists(target))
+        {
+            MessageBox.Show(Strings.Get("Action_TargetMissingBody", target),
+                Strings.Get("Action_WarningTitle"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(Strings.Get("Action_FileErrorBody", target, ex.Message),
+                Strings.Get("Action_ErrorTitle"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    private void CloseAllPopups()
+    {
+        _queue.Clear();
+        try { _activePopup?.Dismiss(); } catch { }
     }
 
     private void ShowTestPopup()
@@ -298,6 +398,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
             _scheduler.OnResumedFromPause();
             RefreshTrayState();
+            BuildMenu();
         }
         form.RemindersApplied += ApplyRemindersLive;
         _settingsForm = form;
@@ -331,6 +432,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
                     SuppressMissed(DateTime.Now);
 
                 _scheduler.OnResumedFromPause();
+                BuildMenu();
             }
         }
         finally
@@ -412,6 +514,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         try { _showSettingsEvent.Dispose(); } catch { }
         try { _tray.Visible = false; _tray.Dispose(); } catch { }
         try { _menu.Dispose(); } catch { }
+        try { _menuBoldFont?.Dispose(); } catch { }
         try { _icon.Dispose(); } catch { }
         try { _invoker.Dispose(); } catch { }
 

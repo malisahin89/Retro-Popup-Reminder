@@ -105,7 +105,15 @@ public sealed class ReminderScheduler : IDisposable
                 if (!trigger.HasValue || trigger.Value > now) continue;
 
                 if (reminder.SnoozeUntil.HasValue && reminder.SnoozeUntil.Value <= now)
+                {
                     reminder.SnoozeUntil = null;
+                }
+                else
+                {
+                    // Yeni tetikleme turu: erteleme sayacı sıfırlanır.
+                    reminder.SnoozeCount = 0;
+                    reminder.TriggerCount = Math.Max(0, reminder.TriggerCount) + 1;
+                }
 
                 if (reminder.Kind == ScheduleKind.OneTime)
                     reminder.Completed = true;

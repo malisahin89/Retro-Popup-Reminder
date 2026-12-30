@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using RetroPopup.Properties;
 
 namespace RetroPopup.Models;
@@ -16,7 +17,8 @@ public enum ScheduleKind
 
 /// <summary>
 /// Tek bir hatırlatıcı: popup içeriği + zamanlama kuralı + çalışma durumu.
-/// Görünüm (tema, renk, boyut vb.) PopupConfig'ten gelir.
+/// Görünüm (tema, renk, boyut vb.) PopupConfig'ten gelir; hatırlatıcıya özel
+/// görünüm ise preset ve AppearanceOverride alanlarıyla üzerine yazılır.
 /// </summary>
 public sealed class Reminder
 {
@@ -64,4 +66,33 @@ public sealed class Reminder
 
     /// <summary>Tek seferlik hatırlatıcı gösterildi mi?</summary>
     public bool Completed { get; set; }
+
+    /// <summary>Toplam tetiklenme sayısı.</summary>
+    public int TriggerCount { get; set; }
+
+    /// <summary>Bu tetikleme turundaki erteleme sayısı; yeni tetiklemede sıfırlanır.</summary>
+    public int SnoozeCount { get; set; }
+
+    // Görünüm (Faz 2)
+    /// <summary>Bağlı olduğu özel tema/preset; boşsa global görünüm tabanı kullanılır.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Guid? PresetId { get; set; }
+
+    /// <summary>Hatırlatıcıya özel görünüm alanları; null/boşsa tabandan devralınır.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AppearanceOverride? AppearanceOverride { get; set; }
+
+    /// <summary>Tema seçiliyken tema paleti yerine global renklerin kullanılıp kullanılmayacağı.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool UseGlobalColorsWithTheme { get; set; }
+
+    // Ekstralar (Faz 3)
+    /// <summary>Popup'ta gösterilecek çoklu aksiyon butonları. Eski ActionUrl/ButtonText ilk aksiyona dönüştürülür.</summary>
+    public List<ReminderAction> Actions { get; set; } = new();
+
+    /// <summary>Hatırlatıcıya özel erteleme bloğu (varsayılan: genel ayarları kullan).</summary>
+    public SnoozeSettings Snooze { get; set; } = new();
+
+    /// <summary>Atanmış etiket kimlikleri.</summary>
+    public List<Guid> TagIds { get; set; } = new();
 }

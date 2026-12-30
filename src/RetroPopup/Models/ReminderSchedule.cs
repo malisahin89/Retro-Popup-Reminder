@@ -8,6 +8,9 @@ public static class ReminderSchedule
 {
     private const long MaxSteps = 20000;
 
+    /// <summary>Erteleme süreleri için üst sınır: 366 gün (saniye).</summary>
+    public const int MaxDelaySeconds = 366 * 24 * 60 * 60;
+
     public static bool TryParseTimeOfDay(string? text, out TimeSpan value)
     {
         value = default;
