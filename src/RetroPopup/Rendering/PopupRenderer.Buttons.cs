@@ -22,6 +22,7 @@ public sealed partial class PopupRenderer
 
     private void DrawCloseButton(Graphics g, Rectangle r, bool hover, TextPalette pal)
     {
+        if (DrawChromeClose(g, r, hover)) return;
         if (DrawExtraCloseButton(g, r, hover, pal)) return;
         switch (_config.Theme)
         {
@@ -164,7 +165,7 @@ public sealed partial class PopupRenderer
             case ThemeCatalog.Windows10:
             {
                 Color fill = hover ? Lighten(primary, 14) : primary;
-                int rad = Math.Max(2, Scale(4));
+                int rad = 0;
                 using GraphicsPath p = RoundedRect(b, rad);
                 using (var sh = new SolidBrush(Color.FromArgb(34, 0, 20, 50)))
                     FillRounded(g, sh, new Rectangle(b.X, b.Y + Scale(1), b.Width, b.Height), rad);

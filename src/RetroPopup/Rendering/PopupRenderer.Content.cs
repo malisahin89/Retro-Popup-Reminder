@@ -13,7 +13,15 @@ public sealed partial class PopupRenderer
         Rectangle close = CloseRect;
 
         // --- İkon ---
-        if (_config.Theme == ThemeCatalog.Windows8)
+        if (Chrome != XChrome.Default)
+        {
+            // Bu pencerelerin başlığında ikon bulunmaz.
+        }
+        else if (Decor == XDecor.Visor)
+        {
+            DrawVisor(g, new Rectangle(card.X + Scale(16), card.Y + Scale(13), Scale(38), Scale(26)));
+        }
+        else if (_config.Theme == ThemeCatalog.Windows8)
         {
             Rectangle tile = new(card.X + Scale(14), card.Y + Scale(9), Scale(38), Scale(38));
             using GraphicsPath tp = RoundedRect(tile, Scale(2));
@@ -62,13 +70,17 @@ public sealed partial class PopupRenderer
         string titleFamily = ThemeFontFamily() ?? (_config.Theme is ThemeCatalog.WindowsXp or ThemeCatalog.ClassicMsn
             ? PickFont("Tahoma", "Segoe UI")
             : PickFont("Segoe UI Semibold", "Segoe UI"));
-        var titleRect = new RectangleF(
-            card.X + Scale(66), card.Y + Scale(12),
-            Math.Max(Scale(40), close.X - (card.X + Scale(66)) - Scale(6)), Scale(30));
-        float titleSize = FitLineSize(g, _config.Title, titleFamily, ScaleFont(_config.FontSizeTitle), titleRect.Width);
+        RectangleF titleRect = TitleRect(card);
+        // Çizgili başlıklarda yazı küçük durur; yoksa sürükleme çizgileri kapanır.
+        float titleScale = Chrome is XChrome.ClassicMac or XChrome.Amiga || Decor == XDecor.Winamp ? 0.8f : 1f;
+        float titleSize = FitLineSize(g, _config.Title, titleFamily, ScaleFont(_config.FontSizeTitle * titleScale), titleRect.Width);
         using (Font titleFont = new(titleFamily, titleSize, FontStyle.Bold))
         using (StringFormat sf = SingleLine())
+        {
+            if (Chrome != XChrome.Default) sf.Alignment = StringAlignment.Center;
+            DrawTitleStripes(g, card, titleRect, MeasureLine(g, _config.Title ?? string.Empty, titleFamily, titleSize), pal);
             DrawText(g, _config.Title, titleFont, pal.Title, titleRect, sf, pal.Shadow);
+        }
 
         // --- Kapatma düğmesi ---
         DrawCloseButton(g, close, HoverClose, pal);
@@ -89,6 +101,7 @@ public sealed partial class PopupRenderer
         {
             ThemeCatalog.WindowsXp => Scale(5),
             ThemeCatalog.Windows8 => Scale(2),
+            ThemeCatalog.Windows10 => 0,
             ThemeCatalog.Windows95 or ThemeCatalog.Terminal or ThemeCatalog.Pixel
                 or ThemeCatalog.Minecraft or ThemeCatalog.Cs2 or ThemeCatalog.Pubg => 0,
             ThemeCatalog.Dota2 or ThemeCatalog.Metin2 or ThemeCatalog.Fortnite => Scale(3),
@@ -134,6 +147,7 @@ public sealed partial class PopupRenderer
         using (StringFormat msgFmt = Wrapped())
         using (Font msgFont = FitMessageFont(g, _config.Message, bodyFamily, msgSize, msgRect, msgFmt))
         {
+            if (Decor == XDecor.Winamp) DrawLcdPanel(g, nameRect, msgRect);
             DrawText(g, _config.Name, nameFont, pal.Name, nameRect, nameFmt, pal.Shadow);
             DrawText(g, _config.Message, msgFont, pal.Message, msgRect, msgFmt, pal.Shadow);
         }

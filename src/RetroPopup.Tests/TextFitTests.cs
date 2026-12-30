@@ -32,6 +32,21 @@ public class TextFitTests
         Assert.Single(renderer.SnoozeHits);
     }
 
+    [Theory]
+    [MemberData(nameof(AllThemes))]
+    public void EveryTheme_DrawsAtSmallAndLargeSizes(string theme)
+    {
+        var config = new PopupConfig { Theme = theme, Title = LongLabel, Name = LongLabel, Message = LongLabel };
+        ThemeCatalog.ApplyDefaults(config);
+        foreach (var (size, scale) in new[] { (new Size(320, 180), 1f), (new Size(896, 432), 2f) })
+        {
+            var renderer = new PopupRenderer(config, null, size, scale);
+            using var bitmap = new Bitmap(size.Width, size.Height);
+            using var g = Graphics.FromImage(bitmap);
+            renderer.Draw(g);
+        }
+    }
+
     [Fact]
     public void CrowdedRow_ShrinksButtonFont()
     {

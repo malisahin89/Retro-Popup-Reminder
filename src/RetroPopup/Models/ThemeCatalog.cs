@@ -91,7 +91,7 @@ public static class ThemeCatalog
             Id = Windows10, DisplayNameKey = "ThemeName_Windows10",
             ColorPrimary = "#0078D4", ColorSecondary = "#FAFBFD", ColorAccent = "#0078D4",
             ColorText = "#1C2026", ColorMessage = "#5C6470", ColorBorder = "#DEE0E6",
-            MaxRadius = 14,
+            MaxRadius = 0,
         },
         new ThemeDefinition
         {
@@ -187,7 +187,7 @@ public static class ThemeCatalog
         new ThemeDefinition
         {
             Id = Metin2, DisplayNameKey = "ThemeName_Metin2",
-            ColorPrimary = "#B8893B", ColorSecondary = "#3A2616", ColorAccent = "#8E2B1C",
+            ColorPrimary = "#B8893B", ColorSecondary = "#3A2616", ColorAccent = "#6B4A24",
             ColorText = "#F3E2B8", ColorMessage = "#D9C9A0", ColorBorder = "#B8893B",
             MaxRadius = 8,
         },

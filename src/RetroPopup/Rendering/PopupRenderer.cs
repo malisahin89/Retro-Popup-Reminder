@@ -65,6 +65,7 @@ public sealed partial class PopupRenderer
         get
         {
             Rectangle card = Card;
+            if (Chrome != XChrome.Default) return ChromeCloseRect(card);
             int s = Scale(26);
             return new Rectangle(card.Right - s - Scale(12), card.Y + Scale(11), s, s);
         }

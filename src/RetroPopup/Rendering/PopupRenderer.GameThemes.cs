@@ -111,9 +111,12 @@ public sealed partial class PopupRenderer
         var state = g.Save();
         g.SetClip(path, CombineMode.Intersect);
 
-        // Üstte turuncu HUD çubuğu
-        using (var bar = new SolidBrush(Primary))
-            g.FillRectangle(bar, card.X, card.Y, card.Width, Math.Max(2, Scale(3)));
+        // Üstte iki takımın rengi: solda mavi, sağda turuncu
+        Color blue = Color.FromArgb(93, 121, 174);
+        int bar = Math.Max(3, Scale(5));
+        using (var left = new SolidBrush(blue)) g.FillRectangle(left, card.X, card.Y, card.Width / 2, bar);
+        using (var right = new SolidBrush(Primary))
+            g.FillRectangle(right, card.X + card.Width / 2, card.Y, card.Width - card.Width / 2, bar);
 
         // Çapraz ince tarama (taktik ekran dokusu)
         using (var pen = new Pen(Color.FromArgb(10, 255, 255, 255), 1f))
@@ -124,8 +127,10 @@ public sealed partial class PopupRenderer
         int sepY = card.Y + Scale(52);
         using (var pen = new Pen(Color.FromArgb(70, 255, 255, 255), 1f))
             g.DrawLine(pen, card.X + Scale(16), sepY, card.Right - Scale(16), sepY);
-        using (var acc = new Pen(Primary, Math.Max(2f, ScaleF(2f))))
+        using (var acc = new Pen(blue, Math.Max(2f, ScaleF(2f))))
             g.DrawLine(acc, card.X + Scale(16), sepY, card.X + Scale(56), sepY);
+        using (var acc = new Pen(Primary, Math.Max(2f, ScaleF(2f))))
+            g.DrawLine(acc, card.Right - Scale(56), sepY, card.Right - Scale(16), sepY);
         g.Restore(state);
     }
 
@@ -268,18 +273,20 @@ public sealed partial class PopupRenderer
         var state = g.Save();
         g.SetClip(path, CombineMode.Intersect);
 
-        // Ahşap damarları
+        // Deri dokusu: sabit tohumlu koyu ve açık benekler
         var rnd = new Random(99);
-        for (int i = 0; i < 26; i++)
+        for (int i = 0; i < 1100; i++)
         {
-            int x = card.X + rnd.Next(card.Width);
-            using var pen = new Pen(Color.FromArgb(rnd.Next(14, 34), 0, 0, 0), 1f);
-            g.DrawLine(pen, x, card.Y, x + rnd.Next(-6, 7), card.Bottom);
+            Color speck = i % 3 == 0 ? Color.FromArgb(22, 255, 220, 170) : Color.FromArgb(48, 0, 0, 0);
+            using var b = new SolidBrush(speck);
+            g.FillEllipse(b, card.X + rnd.Next(card.Width), card.Y + rnd.Next(card.Height), Scale(3), Scale(2));
         }
 
-        // Koyu başlık bandı ve altın alt çizgisi
+        // Bronz başlık bandı ve altın alt çizgisi
         var header = new Rectangle(card.X, card.Y, card.Width, Scale(50));
-        using (var hb = new SolidBrush(Color.FromArgb(120, 10, 5, 0))) g.FillRectangle(hb, header);
+        using (var hb = Grad(header, 90f,
+            (0f, Color.FromArgb(150, 130, 96, 48)), (0.5f, Color.FromArgb(110, 70, 48, 22)), (1f, Color.FromArgb(150, 20, 12, 4))))
+            g.FillRectangle(hb, header);
         using (var gold = new Pen(Primary, Math.Max(1.5f, ScaleF(1.6f))))
             g.DrawLine(gold, header.X, header.Bottom, header.Right, header.Bottom);
         using (var dark = new Pen(Color.FromArgb(160, 0, 0, 0), 1f))
@@ -307,18 +314,23 @@ public sealed partial class PopupRenderer
         using (var inPen = new Pen(Color.FromArgb(150, 20, 10, 4), 1f))
             g.DrawPath(inPen, path);
 
-        // Köşe perçinleri
-        int r = Math.Max(2, Scale(3));
-        foreach (var (x, y) in new[]
+        // Metal köşe plakaları ve perçinleri
+        int len = Scale(20), thick = Scale(7), r = Math.Max(2, Scale(2));
+        foreach (var (x, y, dx, dy) in new[]
         {
-            (card.X + Scale(9), card.Y + Scale(9)), (card.Right - Scale(9), card.Y + Scale(9)),
-            (card.X + Scale(9), card.Bottom - Scale(9)), (card.Right - Scale(9), card.Bottom - Scale(9)),
+            (card.X, card.Y, 1, 1), (card.Right - 1, card.Y, -1, 1),
+            (card.X, card.Bottom - 1, 1, -1), (card.Right - 1, card.Bottom - 1, -1, -1),
         })
         {
-            using var rb = new SolidBrush(Lighten(gold, 40));
-            g.FillEllipse(rb, x - r, y - r, r * 2, r * 2);
-            using var rp = new Pen(Color.FromArgb(200, 40, 24, 8), 1f);
-            g.DrawEllipse(rp, x - r, y - r, r * 2, r * 2);
+            var plate = new[]
+            {
+                new Point(x, y), new Point(x + dx * len, y), new Point(x + dx * len, y + dy * thick),
+                new Point(x + dx * thick, y + dy * thick), new Point(x + dx * thick, y + dy * len), new Point(x, y + dy * len),
+            };
+            using (var metal = new SolidBrush(gold)) g.FillPolygon(metal, plate);
+            using (var edge = new Pen(Color.FromArgb(220, 40, 24, 8), 1f)) g.DrawPolygon(edge, plate);
+            using var rivet = new SolidBrush(Lighten(gold, 60));
+            g.FillEllipse(rivet, x + dx * thick / 2 + dx - r, y + dy * thick / 2 + dy - r, r * 2, r * 2);
         }
     }
 

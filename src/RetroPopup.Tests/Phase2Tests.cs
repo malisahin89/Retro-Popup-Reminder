@@ -24,7 +24,7 @@ public class ThemeCatalogTests
         Assert.False(ThemeCatalog.ThemeUsesBlur(ThemeCatalog.WindowsXp));
         Assert.Equal(3, ThemeCatalog.MaxRadius(ThemeCatalog.Windows8));
         Assert.Equal(12, ThemeCatalog.MaxRadius(ThemeCatalog.WindowsXp));
-        Assert.Equal(14, ThemeCatalog.MaxRadius(ThemeCatalog.Windows10));
+        Assert.Equal(0, ThemeCatalog.MaxRadius(ThemeCatalog.Windows10));
     }
 
     [Theory]

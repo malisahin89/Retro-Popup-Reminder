@@ -116,7 +116,7 @@ public sealed partial class PopupRenderer
                 int cx = card.X + card.Width / 2;
                 int rr = (int)(card.Height * 0.30);
                 var sun = new Rectangle(cx - rr, hy - rr, rr * 2, rr * 2);
-                using (var sg = Grad(sun, 90f, (0f, Color.FromArgb(130, Accent)), (1f, Color.FromArgb(130, Primary))))
+                using (var sg = Grad(sun, 90f, (0f, Color.FromArgb(70, Accent)), (1f, Color.FromArgb(70, Primary))))
                     g.FillEllipse(sg, sun);
                 var floor = new Rectangle(card.X, hy, card.Width, card.Bottom - hy);
                 using (var fb = new SolidBrush(Color.FromArgb(235, Mix(sec, Color.Black, 0.5f)))) g.FillRectangle(fb, floor);
@@ -153,7 +153,7 @@ public sealed partial class PopupRenderer
                     int n = rnd.Next(3, 9);
                     for (int j = 0; j < n; j++)
                     {
-                        using var b = new SolidBrush(Color.FromArgb(Math.Max(6, 70 - j * 9), Primary));
+                        using var b = new SolidBrush(Color.FromArgb(Math.Max(4, 42 - j * 6), Primary));
                         g.FillRectangle(b, x, head - j * cs, cs - 3, cs - 3);
                     }
                 }
@@ -214,6 +214,12 @@ public sealed partial class PopupRenderer
                 using var pen = new Pen(Color.FromArgb(22, 140, 140, 150), 1f);
                 for (int y = card.Y; y < card.Bottom; y += Math.Max(3, Scale(4)))
                     g.DrawLine(pen, card.X, y, card.Right, y);
+                break;
+            }
+            case XOverlay.TopStripe:
+            {
+                using var b = new SolidBrush(Primary);
+                g.FillRectangle(b, card.X, card.Y, card.Width, Math.Max(3, Scale(5)));
                 break;
             }
             case XOverlay.Vignette:
@@ -278,6 +284,12 @@ public sealed partial class PopupRenderer
                 g.DrawLine(c, card.Right - 1, card.Bottom - 1, card.Right - 1, card.Bottom - 1 - len);
                 break;
             }
+            case XBorder.Dialog:
+                DrawDialogBorder(g, card, path, bc);
+                break;
+            case XBorder.Ornate:
+                DrawOrnateBorder(g, card, path, bc);
+                break;
             case XBorder.Glow:
             {
                 using (var wide = new Pen(Color.FromArgb(40, bc), Math.Max(5f, ScaleF(8f)))) g.DrawPath(wide, path);
@@ -415,6 +427,23 @@ public sealed partial class PopupRenderer
                 using (var br = new SolidBrush(fill)) g.FillRectangle(br, body);
                 using var pen = new Pen(bc, Math.Max(2f, ScaleF(2.4f)));
                 g.DrawRectangle(pen, body.X + 1, body.Y + 1, body.Width - 2, body.Height - 2);
+                break;
+            }
+            case XButton.Plain:
+            {
+                // Siyah çerçeveli beyaz düğme; çerçeve rengi dolgudan bağımsız olduğu için hep görünür.
+                using (var br = new SolidBrush(hover ? Mix(fill, bc, 0.14f) : fill)) FillRoundedBrush(g, br, b, Scale(9));
+                using var pen = new Pen(bc, Math.Max(1.4f, ScaleF(1.6f)));
+                DrawRounded(g, pen, b, Scale(9));
+                break;
+            }
+            case XButton.Chunky:
+            {
+                int r = Scale(8);
+                using (var br = new SolidBrush(fill)) FillRoundedBrush(g, br, b, r);
+                using (var black = new Pen(Color.Black, Math.Max(1f, ScaleF(1.2f)))) DrawRounded(g, black, Rectangle.Inflate(b, 1, 1), r + 1);
+                using var white = new Pen(Color.White, Math.Max(2.4f, ScaleF(3f)));
+                DrawRounded(g, white, Rectangle.Inflate(b, -1, -1), r);
                 break;
             }
             case XButton.Glass:

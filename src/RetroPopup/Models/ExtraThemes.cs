@@ -4,10 +4,12 @@ using System.Linq;
 
 namespace RetroPopup.Models;
 
-public enum XOverlay { None, Scanlines, Grid, Dots, Diagonal, Horizon, Stars, Rain, Checker, Lined, Noise, Blobs, Pinstripes, Vignette, ScanVignette }
+public enum XOverlay { None, Scanlines, Grid, Dots, Diagonal, Horizon, Stars, Rain, Checker, Lined, Noise, Blobs, Pinstripes, Vignette, ScanVignette, TopStripe }
 public enum XTitleBar { None, Solid, Gradient }
-public enum XBorder { Thin, Thick, Double, Bevel, Corners, Glow, Pixel, Hard }
-public enum XButton { Flat, Rounded, Pill, Bevel, Skew, Notched, Framed, Outline, Neon, Glossy, Pixel, Hard, Glass }
+public enum XBorder { Thin, Thick, Double, Bevel, Corners, Glow, Pixel, Hard, Dialog, Ornate }
+public enum XButton { Flat, Rounded, Pill, Bevel, Skew, Notched, Framed, Outline, Neon, Glossy, Pixel, Hard, Glass, Plain, Chunky }
+public enum XDecor { None, Winamp, Visor }
+public enum XChrome { Default, ClassicMac, Aqua, Amiga }
 
 /// <summary>Veri odaklı ek temaların çizim tarifi. Renkler ThemeDefinition'dan (ve kullanıcı özelleştirmesinden) gelir.</summary>
 public sealed class ExtraStyle
@@ -16,6 +18,8 @@ public sealed class ExtraStyle
     public XTitleBar TitleBar { get; init; } = XTitleBar.None;
     public XBorder Border { get; init; } = XBorder.Thin;
     public XButton Button { get; init; } = XButton.Rounded;
+    public XChrome Chrome { get; init; } = XChrome.Default;
+    public XDecor Decor { get; init; } = XDecor.None;
     public string[] Fonts { get; init; } = Array.Empty<string>();
     public bool Sharp { get; init; }
     public int Lift { get; init; } = 10;
@@ -64,19 +68,19 @@ public static class ExtraThemes
         Add("League of Legends", "#C8AA6E", "#0A1428", "#1E3A5F", "#F0E6D2", "#A09B8C", "#C8AA6E", 2,
             new() { Overlay = XOverlay.Vignette, Border = XBorder.Double, Button = XButton.Framed, Fonts = serif, Lift = 16, ButtonText = "#F0E6D2" });
         Add("Among Us", "#C51111", "#1D1F3A", "#50EF39", "#FFFFFF", "#C9D1F0", "#7A83B8", 18,
-            new() { Overlay = XOverlay.Stars, Border = XBorder.Thick, Button = XButton.Pill, Fonts = new[] { "Segoe UI Black", "Segoe UI Semibold" }, ButtonText = "#0B1A08", Shadow = true });
-        Add("Roblox", "#00A2FF", "#232527", "#00A2FF", "#FFFFFF", "#BDBEBE", "#3B3D40", 10,
-            new() { Overlay = XOverlay.Checker, Border = XBorder.Thin, Button = XButton.Rounded, Fonts = new[] { "Segoe UI Semibold", "Segoe UI" }, ButtonText = "#FFFFFF" });
-        Add("Zelda", "#7A5C2E", "#E8D9B0", "#4E7C45", "#3A2A12", "#5A4524", "#8A6A2F", 6,
-            new() { Overlay = XOverlay.Noise, Border = XBorder.Double, Button = XButton.Framed, Fonts = serif, Lift = 8, Shade = 0.12f, ButtonText = "#F6EBC8" });
-        Add("Pokemon", "#CC0000", "#F8F8F8", "#3B4CCA", "#222222", "#555555", "#222222", 14,
-            new() { TitleBar = XTitleBar.Solid, Border = XBorder.Thick, Button = XButton.Pill, Fonts = new[] { "Segoe UI Semibold", "Segoe UI" }, Lift = 0, Shade = 0.06f, ButtonText = "#FFFFFF" });
+            new() { Decor = XDecor.Visor, Overlay = XOverlay.Stars, Border = XBorder.Thick, Button = XButton.Chunky, Fonts = new[] { "Segoe UI Black", "Segoe UI Semibold" }, ButtonText = "#0B1A08", Shadow = true });
+        Add("Roblox", "#00A2FF", "#232527", "#FFFFFF", "#FFFFFF", "#BDBEBE", "#3B3D40", 10,
+            new() { Border = XBorder.Thin, Button = XButton.Rounded, Fonts = new[] { "Segoe UI Semibold", "Segoe UI" }, Lift = 0, Shade = 0f });
+        Add("Zelda", "#C8A84E", "#14181C", "#2C333B", "#F4EBD0", "#D8CFB4", "#C8A84E", 6,
+            new() { Overlay = XOverlay.Vignette, Border = XBorder.Ornate, Button = XButton.Framed, Fonts = serif, Lift = 6, ButtonText = "#F4EBD0" });
+        Add("Pokemon", "#CC0000", "#F8F8F8", "#FFFFFF", "#222222", "#444444", "#222222", 14,
+            new() { TitleBar = XTitleBar.Solid, Border = XBorder.Dialog, Button = XButton.Plain, Fonts = mono, Lift = 0, Shade = 0f });
         Add("Elden Ring", "#D4B46A", "#0B0B0B", "#3A3322", "#E8DCB8", "#A89A78", "#8A7340", 0,
             new() { Overlay = XOverlay.Vignette, Border = XBorder.Double, Button = XButton.Framed, Fonts = serif, Sharp = true, Lift = 14, ButtonText = "#E8DCB8" });
         Add("Cyberpunk", "#FCEE0A", "#0B0E14", "#FCEE0A", "#F5F5F5", "#5FE7F2", "#FCEE0A", 0,
             new() { Overlay = XOverlay.Scanlines, Border = XBorder.Corners, Button = XButton.Notched, Fonts = bahn, Sharp = true, Lift = 10, ButtonText = "#0B0E14" });
-        Add("GTA", "#FF4FA3", "#2B0F4E", "#FF8A3D", "#FFFFFF", "#FFD6EC", "#00E5FF", 2,
-            new() { Overlay = XOverlay.Diagonal, Border = XBorder.Thick, Button = XButton.Skew, Fonts = new[] { "Segoe UI Black", "Bahnschrift" }, GradEnd = "#FF4FA3", Shade = 0.45f, Shadow = true, ButtonText = "#2B0F4E" });
+        Add("GTA", "#72CC72", "#101010", "#F0F0F0", "#FFFFFF", "#C8C8C8", "#000000", 0,
+            new() { Overlay = XOverlay.TopStripe, Border = XBorder.Thin, Button = XButton.Flat, Fonts = bahn, Sharp = true, Lift = 4 });
 
         // ===== RETRO / SİSTEM =====
         Add("Windows 98", "#000080", "#C0C0C0", "#C0C0C0", "#000000", "#202020", "#404040", 0,
@@ -84,15 +88,15 @@ public static class ExtraThemes
         Add("Windows ME", "#0A246A", "#D4D0C8", "#D4D0C8", "#000000", "#202020", "#404040", 0,
             new() { TitleBar = XTitleBar.Gradient, TitleEnd = "#A6CAF0", Border = XBorder.Bevel, Button = XButton.Bevel, Fonts = tahoma, Sharp = true, Lift = 0, Shade = 0f, ButtonText = "#000000" });
         Add("macOS Aqua", "#DADADA", "#ECECEC", "#3B8EEA", "#222222", "#555555", "#8A8A8A", 8,
-            new() { TitleBar = XTitleBar.Gradient, TitleEnd = "#A8A8A8", Overlay = XOverlay.Pinstripes, Border = XBorder.Thin, Button = XButton.Glossy, Fonts = new[] { "Segoe UI", "Tahoma" }, Lift = 4, Shade = 0.04f, ButtonText = "#FFFFFF" });
+            new() { Chrome = XChrome.Aqua, TitleBar = XTitleBar.Gradient, TitleEnd = "#A8A8A8", Overlay = XOverlay.Pinstripes, Border = XBorder.Thin, Button = XButton.Glossy, Fonts = new[] { "Segoe UI", "Tahoma" }, Lift = 4, Shade = 0.04f, ButtonText = "#FFFFFF" });
         Add("Classic Mac", "#FFFFFF", "#FFFFFF", "#FFFFFF", "#000000", "#222222", "#000000", 0,
-            new() { TitleBar = XTitleBar.Solid, Overlay = XOverlay.Dots, Border = XBorder.Thick, Button = XButton.Outline, Fonts = new[] { "Segoe UI", "Tahoma" }, Sharp = true, Lift = 0, Shade = 0f, ButtonText = "#000000" });
+            new() { Chrome = XChrome.ClassicMac, TitleBar = XTitleBar.Solid, Overlay = XOverlay.Dots, Border = XBorder.Thick, Button = XButton.Plain, Fonts = new[] { "Segoe UI", "Tahoma" }, Sharp = true, Lift = 0, Shade = 0f, ButtonText = "#000000" });
         Add("Amiga", "#FFFFFF", "#0055AA", "#FF8800", "#FFFFFF", "#DDEEFF", "#FFFFFF", 0,
-            new() { TitleBar = XTitleBar.Solid, Border = XBorder.Pixel, Button = XButton.Pixel, Fonts = new[] { "Consolas", "Courier New" }, Sharp = true, Lift = 0, Shade = 0f, ButtonText = "#000000" });
-        Add("ICQ", "#3AA935", "#FFFFFF", "#3AA935", "#1E3A1E", "#4A5F4A", "#2E7D2A", 8,
-            new() { TitleBar = XTitleBar.Gradient, TitleEnd = "#7FD36B", Border = XBorder.Thin, Button = XButton.Rounded, Fonts = tahoma, Lift = 0, Shade = 0.08f, ButtonText = "#FFFFFF" });
+            new() { Chrome = XChrome.Amiga, TitleBar = XTitleBar.Solid, Border = XBorder.Pixel, Button = XButton.Pixel, Fonts = new[] { "Consolas", "Courier New" }, Sharp = true, Lift = 0, Shade = 0f, ButtonText = "#000000" });
+        Add("ICQ", "#0A246A", "#D4D0C8", "#2E8B2A", "#111111", "#333333", "#404040", 0,
+            new() { TitleBar = XTitleBar.Gradient, TitleEnd = "#3A6EA5", Border = XBorder.Bevel, Button = XButton.Bevel, Fonts = tahoma, Sharp = true, Lift = 0, Shade = 0f });
         Add("Winamp", "#3A3A4E", "#232334", "#3A3A4E", "#00E000", "#00B000", "#6A6A80", 0,
-            new() { TitleBar = XTitleBar.Gradient, TitleEnd = "#14141E", Overlay = XOverlay.Scanlines, Border = XBorder.Bevel, Button = XButton.Bevel, Fonts = mono, Sharp = true, Lift = 6, ButtonText = "#00E000" });
+            new() { Decor = XDecor.Winamp, TitleBar = XTitleBar.Gradient, TitleEnd = "#14141E", Overlay = XOverlay.Scanlines, Border = XBorder.Bevel, Button = XButton.Bevel, Fonts = mono, Sharp = true, Lift = 6, ButtonText = "#00E000" });
         Add("Game Boy", "#0F380F", "#9BBC0F", "#306230", "#0F380F", "#306230", "#0F380F", 0,
             new() { Overlay = XOverlay.Dots, Border = XBorder.Pixel, Button = XButton.Pixel, Fonts = mono, Sharp = true, Lift = 0, Shade = 0.05f, ButtonText = "#9BBC0F" });
         Add("NES", "#D82800", "#2C2C2C", "#D82800", "#FFFFFF", "#BCBCBC", "#000000", 0,
