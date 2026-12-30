@@ -106,7 +106,6 @@ public sealed class ReminderScheduler : IDisposable
     {
         public DateTime SortDue;
         public int ReminderOrder;
-        public int SubOrder;
         public Reminder Reminder = null!;
         public bool SnoozeReopened;
         public bool FromChainPending;
@@ -172,7 +171,6 @@ public sealed class ReminderScheduler : IDisposable
                 {
                     SortDue = trigger.Value,
                     ReminderOrder = order,
-                    SubOrder = 0,
                     Reminder = reminder,
                 });
             }
@@ -188,8 +186,7 @@ public sealed class ReminderScheduler : IDisposable
         {
             foreach (var due in events
                          .OrderBy(e => e.SortDue)
-                         .ThenBy(e => e.ReminderOrder)
-                         .ThenBy(e => e.SubOrder))
+                         .ThenBy(e => e.ReminderOrder))
             {
                 if (_disposed) return;
                 try
@@ -210,25 +207,24 @@ public sealed class ReminderScheduler : IDisposable
         var duePending = ReminderSchedule.GetPendingTriggersDue(reminder, now);
         if (duePending.Count == 0) return;
 
-        int subOrder = 0;
+        // Birikmiş tetiklemeler aynı popup'ı art arda açmasın: hepsi tüketilir, yalnız sonuncusu gösterilir.
         foreach (var pending in duePending)
-        {
             reminder.PendingTriggers!.Remove(pending);
-            reminder.LastTriggeredAt = now;
-            reminder.SnoozeCount = 0;
-            reminder.TriggerCount = Math.Max(0, reminder.TriggerCount) + 1;
-            stateChanged = true;
 
-            events.Add(new DueEvent
-            {
-                SortDue = pending.DueAt,
-                ReminderOrder = reminderOrder,
-                SubOrder = subOrder++,
-                Reminder = reminder,
-                FromChainPending = true,
-                Pending = pending,
-            });
-        }
+        var latest = duePending[^1];
+        reminder.LastTriggeredAt = now;
+        reminder.SnoozeCount = 0;
+        reminder.TriggerCount = Math.Max(0, reminder.TriggerCount) + 1;
+        stateChanged = true;
+
+        events.Add(new DueEvent
+        {
+            SortDue = latest.DueAt,
+            ReminderOrder = reminderOrder,
+            Reminder = reminder,
+            FromChainPending = true,
+            Pending = latest,
+        });
     }
 
     private void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e)

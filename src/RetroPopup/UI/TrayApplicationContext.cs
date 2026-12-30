@@ -22,9 +22,8 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private readonly ReminderScheduler _scheduler;
     private readonly EventWaitHandle _showSettingsEvent;
     private readonly RegisteredWaitHandle _showSettingsWait;
-    private readonly Queue<QueuedPopup> _queue = new();
+    private readonly ReminderPopupQueue _queue = new();
 
-    private sealed record QueuedPopup(Reminder Reminder, bool SnoozeReopened);
     private ToolStripMenuItem _menuPause = null!;
     private ToolStripMenuItem _menuStartup = null!;
     private Font? _menuBoldFont;
@@ -34,6 +33,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private ReminderStore _store;
     private Icon _icon;
     private Program.PopupForm? _activePopup;
+    private Guid? _activeReminderId;
     private SettingsForm? _settingsForm;
     private bool _exiting;
 
@@ -195,8 +195,8 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private void OnReminderDue(ReminderDueEventArgs e)
     {
         if (_exiting) return;
-        _queue.Enqueue(new QueuedPopup(e.Reminder, e.SnoozeReopened));
-        PumpQueue();
+        if (_queue.TryEnqueue(e.Reminder, e.SnoozeReopened, _activeReminderId))
+            PumpQueue();
     }
 
     private void PumpQueue()
@@ -231,13 +231,18 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
         popup.FormClosed += (_, _) =>
         {
-            if (ReferenceEquals(_activePopup, popup)) _activePopup = null;
+            if (ReferenceEquals(_activePopup, popup))
+            {
+                _activePopup = null;
+                _activeReminderId = null;
+            }
             try { popup.Dispose(); } catch { }
             // Yeniden girişi ve iç içe modal yığılmasını önlemek için sıradakini asenkron aç.
             if (!_exiting) PostToUi(PumpQueue);
         };
 
         _activePopup = popup;
+        _activeReminderId = reminderId;
         // Ayarlar penceresi açıkken (modal) popup görünmüyordu; sahibine bağlı
         // modal olarak göster ki pencerenin üzerinde ve etkileşimli kalsın.
         if (_settingsForm != null)
